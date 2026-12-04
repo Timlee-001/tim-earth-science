@@ -32,16 +32,22 @@ a{color:#0e1a2b}
 .hero{background:#0e1a2b;color:#eef1f5;padding:56px 5vw 40px}
 .wrap{max-width:1180px;margin:0 auto}
 .bar{position:sticky;top:0;z-index:10;background:#0e1a2b;border-bottom:1px solid #22324a}
-.bar .wrap{display:flex;align-items:center;gap:14px;padding:10px 5vw}
-.mini{flex:none;color:#eef1f5;font-weight:700;font-size:16px;white-space:nowrap;max-width:0;opacity:0;overflow:hidden;transition:max-width .25s,opacity .25s}
+.bar .wrap{display:flex;align-items:flex-start;gap:12px;padding:10px 5vw}
+.mini{flex:none;align-self:center;color:#eef1f5;font-weight:700;font-size:16px;white-space:nowrap;max-width:0;opacity:0;overflow:hidden;transition:max-width .25s,opacity .25s}
 .bar.stuck .mini{max-width:140px;opacity:1}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:#18283e;color:#cfd8e3;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
-.chip.cat{background:transparent;border:1px solid #4b6283;color:#eef1f5;font-weight:700}
-.chip.on{background:#f5c451;color:#0e1a2b;border-color:#f5c451}
-.sep{flex:none;width:1px;height:24px;background:#3a4f6e;margin:0 4px;align-self:center}
-.card,.sec{scroll-margin-top:76px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px;flex:1 1 auto;min-width:0}
+.chip{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:0 15px;border-radius:999px;background:#18283e;color:#cfd8e3;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+.chip.on{background:#f5c451;color:#0e1a2b}
+.catwrap{position:relative;flex:none;align-self:flex-start}
+.catbtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px 0 16px;border-radius:999px;border:1px solid #4b6283;background:transparent;color:#eef1f5;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.catbtn[aria-expanded="true"]{background:#eef1f5;color:#0e1a2b}
+.catbtn:focus-visible,.opt:focus-visible{outline:3px solid #f5c451;outline-offset:2px}
+.menu{position:absolute;top:calc(100% + 6px);left:0;min-width:160px;margin:0;padding:6px;list-style:none;background:#ffffff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:30}
+.opt{display:block;width:100%;text-align:left;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#172131;font:inherit;font-size:16px;cursor:pointer}
+.opt:hover{background:#f0f2f5}
+.opt[aria-checked="true"]{background:#fdf1d4;font-weight:700}
+.card,.sec{scroll-margin-top:var(--barh,76px)}
+.sec{padding-bottom:96px !important}
 .sec{padding:40px 5vw 8px}
 .cat-h{margin:0 0 20px;font-size:26px;display:flex;align-items:baseline;gap:12px}
 .cat-h span{font-size:15px;font-weight:500;color:#566274}
@@ -49,7 +55,7 @@ a{color:#0e1a2b}
 .empty{background:#fff;border:1px dashed #c5ccd6;border-radius:16px;padding:32px 28px;color:#566274}
 .top{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;border:0;background:#0e1a2b;color:#f5c451;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 .top.show{opacity:1;pointer-events:auto}
-@media (max-width:600px){.hero{padding:36px 20px 28px}.bar .wrap{padding:8px 12px;gap:10px}.sec{padding:28px 16px 4px}.grid{grid-template-columns:minmax(0,1fr)}.bar.stuck .mini{max-width:100px;font-size:14px}}
+@media (max-width:600px){.hero{padding:36px 20px 28px}.bar .wrap{padding:8px 12px;gap:10px}.sec{padding:28px 16px 4px}.grid{grid-template-columns:minmax(0,1fr)}.bar.stuck .mini{max-width:0;opacity:0}}
 </style>
 </head>
 <body>
@@ -66,27 +72,19 @@ a{color:#0e1a2b}
   <nav class="bar" id="bar" aria-label="教具分類">
     <div class="wrap">
       <span class="mini">Tim地科教具</span>
-      <div class="chips" id="chips">
-        <a class="chip cat" href="#astro" data-t="astro">天文</a>
-        <a class="chip" href="#seasons" data-t="seasons">四季</a>
-        <a class="chip" href="#moon" data-t="moon">月相</a>
-        <a class="chip" href="#day-month" data-t="day-month">日與月</a>
-        <a class="chip" href="#eclipse" data-t="eclipse">日月食</a>
-        <a class="chip" href="#tide" data-t="tide">潮汐</a>
-        <a class="chip" href="#telescope" data-t="telescope">望遠鏡</a>
-        <span class="sep" aria-hidden="true"></span>
-        <a class="chip cat" href="#geo" data-t="geo">地質</a>
-        <a class="chip" href="#quake-locate" data-t="quake-locate">地震定位</a>
-        <a class="chip" href="#quake-waves" data-t="quake-waves">地震波</a>
+      <div class="catwrap">
+        <button type="button" class="catbtn" id="catBtn" aria-haspopup="true" aria-expanded="false" aria-controls="catMenu"><span id="catLabel">類別</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+        <ul class="menu" id="catMenu" role="menu" aria-label="選擇類別" hidden></ul>
       </div>
+      <div class="chips" id="chips"></div>
     </div>
   </nav>
 <main>
-  <section class="sec" id="astro">
+  <section class="sec" id="astro" data-cat="天文">
     <div class="wrap">
       <h2 class="cat-h">天文<span>6 個教具</span></h2>
       <div class="grid">
-      <article id="seasons" class="card" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <article id="seasons" class="card" data-label="四季" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
         <div style="background: #0e1a2b; padding: 8px"><svg viewBox="0 0 360 200" width="100%" style="display: block; height: auto" role="img" aria-label="示意圖：地球繞太陽公轉，地軸傾斜方向固定，形成夏至、冬至、春分、秋分">
 <g fill="#ffffff" opacity="0.5"><circle cx="24" cy="22" r="1.2"></circle><circle cx="330" cy="30" r="1"></circle><circle cx="300" cy="182" r="1.2"></circle><circle cx="60" cy="176" r="1"></circle><circle cx="120" cy="18" r="0.9"></circle></g>
 <ellipse cx="180" cy="100" rx="130" ry="58" fill="none" stroke="#4b5f7d" stroke-width="1.5" stroke-dasharray="4 5"></ellipse>
@@ -106,7 +104,7 @@ a{color:#0e1a2b}
         <a class="open" href="https://claude.ai/artifact/Hf4KvhAKdKHRbQ3oYjJrFp" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #f5c451; color: #0e1a2b; font-weight: 700; text-decoration: none">開啟教具 →</a>
         </div>
       </article>
-      <article id="moon" class="card" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <article id="moon" class="card" data-label="月相" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
         <div style="background: #0e1a2b; padding: 8px"><svg viewBox="0 0 360 200" width="100%" style="display: block; height: auto" role="img" aria-label="示意圖：太陽光從左方照來，月球繞地球一圈，亮面永遠朝向太陽">
 <g stroke="#f5c451" stroke-width="2" stroke-linecap="round" fill="none"><path d="M16 60h40M48 54l8 6-8 6"></path><path d="M16 100h40M48 94l8 6-8 6"></path><path d="M16 140h40M48 134l8 6-8 6"></path></g>
 <text x="36" y="176" fill="#f5c451" font-size="12" text-anchor="middle">太陽光</text>
@@ -127,7 +125,7 @@ a{color:#0e1a2b}
         <a class="open" href="https://claude.ai/artifact/8kGSdD8JS4eFhC9j1JURMq" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #f5c451; color: #0e1a2b; font-weight: 700; text-decoration: none">開啟教具 →</a>
         </div>
       </article>
-      <article id="day-month" class="card" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <article id="day-month" class="card" data-label="日與月" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
         <div style="background: #0e1a2b; padding: 8px"><svg viewBox="0 0 360 200" width="100%" style="display: block; height: auto" role="img" aria-label="示意圖：地球公轉時，對準遠方恆星與對準太陽的方向逐漸錯開">
 <g fill="#8fe3ff"><path d="M336 14l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"></path></g>
 <ellipse cx="170" cy="118" rx="120" ry="66" fill="none" stroke="#4b5f7d" stroke-width="1.5" stroke-dasharray="4 5"></ellipse>
@@ -149,7 +147,7 @@ a{color:#0e1a2b}
         <a class="open" href="https://claude.ai/artifact/8p2ckYr9Us7q2WkA78Tw1B" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #f5c451; color: #0e1a2b; font-weight: 700; text-decoration: none">開啟教具 →</a>
         </div>
       </article>
-      <article id="eclipse" class="card" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <article id="eclipse" class="card" data-label="日月食" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
         <div style="background: #0e1a2b; padding: 8px"><svg viewBox="0 0 360 200" width="100%" style="display: block; height: auto" role="img" aria-label="示意圖：上方是日食，月球的影子落在地球上；下方是月食，月球走進地球的影子">
 <g fill="#ffffff" opacity="0.5"><circle cx="120" cy="18" r="1"></circle><circle cx="250" cy="190" r="1.1"></circle><circle cx="330" cy="100" r="0.9"></circle></g>
 <line x1="12" y1="100" x2="348" y2="100" stroke="#2a3a52" stroke-width="1" stroke-dasharray="3 5"></line>
@@ -176,7 +174,7 @@ a{color:#0e1a2b}
         <a class="open" href="https://claude.ai/artifact/EfdUKWUqimYMtrX7vMtBxY" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #f5c451; color: #0e1a2b; font-weight: 700; text-decoration: none">開啟教具 →</a>
         </div>
       </article>
-      <article id="tide" class="card" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <article id="tide" class="card" data-label="潮汐" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
         <div style="background: #0e1a2b; padding: 8px"><svg viewBox="0 0 360 200" width="100%" style="display: block; height: auto" role="img" aria-label="示意圖：月球的潮汐力讓地球朝向月球和背對月球的兩側海水都鼓起">
 <g fill="#ffffff" opacity="0.5"><circle cx="110" cy="24" r="1"></circle><circle cx="260" cy="180" r="1.1"></circle><circle cx="300" cy="30" r="0.9"></circle></g>
 <circle cx="22" cy="100" r="34" fill="#f5c451" opacity="0.18"></circle><circle cx="22" cy="100" r="24" fill="#f5c451"></circle>
@@ -197,7 +195,7 @@ a{color:#0e1a2b}
         <a class="open" href="https://claude.ai/artifact/MBm1ZG8RWt2Vu3PmN5Puxa" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #f5c451; color: #0e1a2b; font-weight: 700; text-decoration: none">開啟教具 →</a>
         </div>
       </article>
-      <article id="telescope" class="card" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <article id="telescope" class="card" data-label="望遠鏡" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
         <div style="background: #0e1a2b; padding: 8px"><svg viewBox="0 0 360 200" width="100%" style="display: block; height: auto" role="img" aria-label="示意圖：平行的星光經過物鏡聚到焦點，再經過目鏡變回平行光進入眼睛">
 <g fill="#ffffff" opacity="0.5"><circle cx="40" cy="24" r="1"></circle><circle cx="200" cy="184" r="1.1"></circle><circle cx="330" cy="40" r="0.9"></circle></g>
 <rect x="76" y="54" width="206" height="92" rx="4" fill="none" stroke="#4b5f7d" stroke-width="1.5"></rect>
@@ -222,11 +220,11 @@ a{color:#0e1a2b}
       </div>
     </div>
   </section>
-  <section class="sec" id="geo" style="padding-bottom: 96px">
+  <section class="sec" id="geo" data-cat="地質">
     <div class="wrap">
       <h2 class="cat-h">地質<span>2 個教具</span></h2>
       <div class="grid">
-      <article id="quake-locate" class="card" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <article id="quake-locate" class="card" data-label="地震定位" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
         <div style="background: #0e1a2b; padding: 8px"><svg viewBox="0 0 360 200" width="100%" style="display: block; height: auto" role="img" aria-label="示意圖：三個測站各畫一個圓，三圓的公共弦交會處就是震央">
 <g stroke="#22324a" stroke-width="1"><line x1="30" y1="0" x2="30" y2="200"></line><line x1="80" y1="0" x2="80" y2="200"></line><line x1="130" y1="0" x2="130" y2="200"></line><line x1="180" y1="0" x2="180" y2="200"></line><line x1="230" y1="0" x2="230" y2="200"></line><line x1="280" y1="0" x2="280" y2="200"></line><line x1="330" y1="0" x2="330" y2="200"></line><line x1="0" y1="4" x2="360" y2="4"></line><line x1="0" y1="54" x2="360" y2="54"></line><line x1="0" y1="104" x2="360" y2="104"></line><line x1="0" y1="154" x2="360" y2="154"></line></g>
 <circle cx="96" cy="66" r="97.0" fill="none" stroke="#8fe3ff" stroke-width="1.6" opacity="0.85"></circle><circle cx="270" cy="78" r="98.4" fill="none" stroke="#f5c451" stroke-width="1.6" opacity="0.85"></circle><circle cx="170" cy="182" r="84.2" fill="none" stroke="#ff9b7a" stroke-width="1.6" opacity="0.85"></circle><path d="M96 58L103 71L89 71Z" fill="#8fe3ff"></path><path d="M270 70L277 83L263 83Z" fill="#f5c451"></path><path d="M170 174L177 187L163 187Z" fill="#ff9b7a"></path>
@@ -244,7 +242,7 @@ a{color:#0e1a2b}
         <a class="open" href="https://claude.ai/artifact/79mZFwhxJNcGZERWmwbNCt" target="_blank" rel="noopener" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 10px; background: #f5c451; color: #0e1a2b; font-weight: 700; text-decoration: none">開啟教具 →</a>
         </div>
       </article>
-      <article id="quake-waves" class="card" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+      <article id="quake-waves" class="card" data-label="地震波" style="background: #ffffff; border: 1px solid #dfe3e8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
         <div style="background: #0e1a2b; padding: 8px"><svg viewBox="0 0 360 200" width="100%" style="display: block; height: auto" role="img" aria-label="示意圖：P 波讓岩石一疏一密前後推拉，S 波讓岩石上下擺動">
 <g stroke="#8fe3ff" stroke-width="2" stroke-linecap="round"><line x1="20.0" y1="34" x2="20.0" y2="80"></line><line x1="32.9" y1="34" x2="32.9" y2="80"></line><line x1="43.9" y1="34" x2="43.9" y2="80"></line><line x1="52.2" y1="34" x2="52.2" y2="80"></line><line x1="58.0" y1="34" x2="58.0" y2="80"></line><line x1="62.9" y1="34" x2="62.9" y2="80"></line><line x1="68.8" y1="34" x2="68.8" y2="80"></line><line x1="77.1" y1="34" x2="77.1" y2="80"></line><line x1="88.2" y1="34" x2="88.2" y2="80"></line><line x1="101.1" y1="34" x2="101.1" y2="80"></line><line x1="113.9" y1="34" x2="113.9" y2="80"></line><line x1="124.9" y1="34" x2="124.9" y2="80"></line><line x1="133.1" y1="34" x2="133.1" y2="80"></line><line x1="138.9" y1="34" x2="138.9" y2="80"></line><line x1="143.8" y1="34" x2="143.8" y2="80"></line><line x1="149.7" y1="34" x2="149.7" y2="80"></line><line x1="158.1" y1="34" x2="158.1" y2="80"></line><line x1="169.3" y1="34" x2="169.3" y2="80"></line><line x1="182.2" y1="34" x2="182.2" y2="80"></line><line x1="195.0" y1="34" x2="195.0" y2="80"></line><line x1="205.9" y1="34" x2="205.9" y2="80"></line><line x1="214.1" y1="34" x2="214.1" y2="80"></line><line x1="219.8" y1="34" x2="219.8" y2="80"></line><line x1="224.7" y1="34" x2="224.7" y2="80"></line><line x1="230.7" y1="34" x2="230.7" y2="80"></line><line x1="239.1" y1="34" x2="239.1" y2="80"></line><line x1="250.4" y1="34" x2="250.4" y2="80"></line><line x1="263.3" y1="34" x2="263.3" y2="80"></line><line x1="276.1" y1="34" x2="276.1" y2="80"></line><line x1="287.0" y1="34" x2="287.0" y2="80"></line><line x1="295.0" y1="34" x2="295.0" y2="80"></line><line x1="300.7" y1="34" x2="300.7" y2="80"></line><line x1="305.6" y1="34" x2="305.6" y2="80"></line><line x1="311.6" y1="34" x2="311.6" y2="80"></line><line x1="320.2" y1="34" x2="320.2" y2="80"></line><line x1="331.5" y1="34" x2="331.5" y2="80"></line></g>
 <path d="M20.0 130.0 L24.0 133.6 L28.0 137.1 L32.0 140.4 L36.0 143.3 L40.0 145.8 L44.0 147.7 L48.0 149.1 L52.0 149.9 L56.0 150.0 L60.0 149.4 L64.0 148.2 L68.0 146.4 L72.0 144.0 L76.0 141.2 L80.0 138.1 L84.0 134.6 L88.0 131.0 L92.0 127.4 L96.0 123.8 L100.0 120.5 L104.0 117.5 L108.0 114.9 L112.0 112.7 L116.0 111.2 L120.0 110.3 L124.0 110.0 L128.0 110.4 L132.0 111.4 L136.0 113.1 L140.0 115.3 L144.0 117.9 L148.0 121.0 L152.0 124.4 L156.0 128.0 L160.0 131.6 L164.0 135.2 L168.0 138.6 L172.0 141.7 L176.0 144.5 L180.0 146.7 L184.0 148.4 L188.0 149.5 L192.0 150.0 L196.0 149.8 L200.0 148.9 L204.0 147.5 L208.0 145.4 L212.0 142.8 L216.0 139.9 L220.0 136.6 L224.0 133.0 L228.0 129.4 L232.0 125.8 L236.0 122.3 L240.0 119.1 L244.0 116.3 L248.0 113.9 L252.0 112.0 L256.0 110.7 L260.0 110.1 L264.0 110.1 L268.0 110.8 L272.0 112.1 L276.0 114.0 L280.0 116.4 L284.0 119.3 L288.0 122.5 L292.0 126.0 L296.0 129.6 L300.0 133.2 L304.0 136.7 L308.0 140.0 L312.0 143.0 L316.0 145.5 L320.0 147.5 L324.0 149.0 L328.0 149.8 L332.0 150.0 L336.0 149.5 L340.0 148.4 L344.0 146.6" fill="none" stroke="#f5c451" stroke-width="1.6" opacity="0.6"></path>
@@ -271,35 +269,67 @@ a{color:#0e1a2b}
 <button class="top" id="toTop" aria-label="回到頂端"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
 <script>
 (function(){
-  var bar=document.getElementById('bar'),hero=document.getElementById('top'),toTop=document.getElementById('toTop'),chips=document.getElementById('chips');
-  var links=[].slice.call(chips.querySelectorAll('.chip'));
-  var targets=links.map(function(a){return document.getElementById(a.getAttribute('data-t'));});
+  var bar=document.getElementById('bar'),hero=document.getElementById('top'),toTop=document.getElementById('toTop');
+  var chips=document.getElementById('chips'),btn=document.getElementById('catBtn'),btnLabel=document.getElementById('catLabel'),menu=document.getElementById('catMenu');
+  var secs=[].slice.call(document.querySelectorAll('.sec[data-cat]'));
+  var current=null,links=[],targets=[],lock=null;
+
+  secs.forEach(function(sec,i){
+    var cards=sec.querySelectorAll('.card');
+    var li=document.createElement('li');
+    var b=document.createElement('button');
+    b.type='button';b.setAttribute('role','menuitemradio');b.className='opt';
+    b.textContent=sec.getAttribute('data-cat')+'（'+cards.length+'）';
+    b.addEventListener('click',function(){choose(i,false);closeMenu();btn.focus();});
+    li.appendChild(b);menu.appendChild(li);
+  });
+
+  function choose(i,keep){
+    if(current===i&&!keep){return;}
+    var wasBelow=hero.getBoundingClientRect().bottom<0;
+    current=i;
+    secs.forEach(function(s,k){s.hidden=(k!==i);});
+    [].slice.call(menu.querySelectorAll('.opt')).forEach(function(o,k){o.setAttribute('aria-checked',k===i?'true':'false');});
+    btnLabel.textContent=secs[i].getAttribute('data-cat');
+    chips.innerHTML='';links=[];targets=[];
+    [].slice.call(secs[i].querySelectorAll('.card')).forEach(function(c){
+      var a=document.createElement('a');
+      a.className='chip';a.href='#'+c.id;a.textContent=c.getAttribute('data-label');
+      var idx=links.length;
+      a.addEventListener('click',function(){lock=idx;update();});
+      chips.appendChild(a);links.push(a);targets.push(c);
+    });
+    setBarH();
+    if(wasBelow&&!keep){window.scrollTo({top:secs[i].getBoundingClientRect().top+window.scrollY-bar.offsetHeight,behavior:'auto'});}
+    lock=null;update();
+  }
+
+  function setBarH(){document.documentElement.style.setProperty('--barh',(bar.offsetHeight+12)+'px');}
+  window.addEventListener('resize',setBarH);
+  function openMenu(){menu.hidden=false;btn.setAttribute('aria-expanded','true');}
+  function closeMenu(){menu.hidden=true;btn.setAttribute('aria-expanded','false');}
+  btn.addEventListener('click',function(e){e.stopPropagation();if(menu.hidden){openMenu();}else{closeMenu();}});
+  document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn){closeMenu();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){closeMenu();btn.focus();}});
+
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(e){var off=!e[0].isIntersecting;bar.classList.toggle('stuck',off);toTop.classList.toggle('show',off);}).observe(hero);
   }
   toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+
   function update(){
-    var line=bar.getBoundingClientRect().bottom+80,cur=null,cat=null;
-    targets.forEach(function(t,i){
-      if(!t)return;
-      var r=t.getBoundingClientRect(),isCat=links[i].classList.contains('cat');
-      if(r.top<=line&&r.bottom>line){if(isCat){if(cat===null)cat=i;}else if(cur===null){cur=i;}}
-    });
-    var sel=cur!==null?cur:cat;
+    var line=bar.getBoundingClientRect().bottom+80,sel=null;
+    targets.forEach(function(t,i){var r=t.getBoundingClientRect();if(sel===null&&r.top<=line&&r.bottom>line){sel=i;}});
     if(lock!==null){sel=lock;}
     links.forEach(function(a,i){a.classList.toggle('on',i===sel);});
-    var act=links[sel];
-    if(act){
-      var cl=act.offsetLeft-chips.offsetLeft,w=chips.clientWidth;
-      if(cl<chips.scrollLeft||cl+act.offsetWidth>chips.scrollLeft+w){chips.scrollTo({left:cl-w/2+act.offsetWidth/2,behavior:'smooth'});}
-    }
   }
-  var lock=null,lockTimer=null;
-  links.forEach(function(a,i){a.addEventListener('click',function(){lock=i;update();});});
-  ['wheel','touchstart','keydown'].forEach(function(ev){window.addEventListener(ev,function(e){if(lock!==null&&!(e.target&&e.target.closest&&e.target.closest('#chips'))){lock=null;update();}},{passive:true});});
+  ['wheel','touchstart','keydown'].forEach(function(ev){window.addEventListener(ev,function(e){if(lock!==null&&!(e.target&&e.target.closest&&e.target.closest('#bar'))){lock=null;update();}},{passive:true});});
   var pending=false;
   window.addEventListener('scroll',function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;update();});},{passive:true});
-  update();
+
+  var start=0,h=location.hash.slice(1);
+  if(h){secs.forEach(function(s,i){if(s.id===h||s.querySelector('#'+CSS.escape(h))){start=i;}});}
+  choose(start,true);
 })();
 </script>
 </body>
