@@ -56,6 +56,11 @@ a{color:#0e1a2b}
 .top{position:fixed;right:20px;bottom:20px;width:48px;height:48px;border-radius:50%;border:0;background:#0e1a2b;color:#f5c451;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 .top.show{opacity:1;pointer-events:auto}
 @media (max-width:600px){.hero{padding:36px 20px 28px}.bar .wrap{padding:8px 12px;gap:10px}.sec{padding:28px 16px 4px}.grid{grid-template-columns:minmax(0,1fr)}.bar.stuck .mini{max-width:0;opacity:0}}
+
+@keyframes cardflash{0%,45%{border-color:#f5c451;box-shadow:0 0 0 3px #f5c451,0 0 22px 6px rgba(245,196,81,.45)}100%{border-color:#dfe3e8;box-shadow:0 0 0 3px rgba(245,196,81,0),0 0 22px 6px rgba(245,196,81,0)}}
+@keyframes cardflash-still{0%{border-color:#f5c451;box-shadow:0 0 0 3px #f5c451}100%{border-color:#dfe3e8;box-shadow:none}}
+.card.flash{animation:cardflash 2.2s ease-out}
+@media (prefers-reduced-motion:reduce){.card.flash{animation:cardflash-still 1.2s step-end}}
 </style>
 </head>
 <body>
@@ -284,6 +289,24 @@ a{color:#0e1a2b}
     li.appendChild(b);menu.appendChild(li);
   });
 
+  var desk=window.matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)');
+  var flashing=null,flashTimer=null;
+  function flashWhenStill(card){
+    if(!desk.matches){return;}
+    if(flashing){flashing.classList.remove('flash');}
+    clearInterval(flashTimer);
+    var last=-1,same=0,tries=0;
+    flashTimer=setInterval(function(){
+      tries++;
+      var y=window.scrollY;
+      if(y===last){same++;}else{same=0;last=y;}
+      if(same>=2||tries>25){
+        clearInterval(flashTimer);
+        card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');flashing=card;
+      }
+    },80);
+  }
+  document.addEventListener('animationend',function(e){if(e.target.classList&&e.target.classList.contains('flash')){e.target.classList.remove('flash');}});
   function choose(i,keep){
     if(current===i&&!keep){return;}
     var wasBelow=hero.getBoundingClientRect().bottom<0;
@@ -296,7 +319,7 @@ a{color:#0e1a2b}
       var a=document.createElement('a');
       a.className='chip';a.href='#'+c.id;a.textContent=c.getAttribute('data-label');
       var idx=links.length;
-      a.addEventListener('click',function(){lock=idx;update();});
+      a.addEventListener('click',function(){lock=idx;update();flashWhenStill(c);});
       chips.appendChild(a);links.push(a);targets.push(c);
     });
     setBarH();
