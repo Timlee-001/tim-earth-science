@@ -2,7 +2,7 @@
 """把設計工具的 .dc.html 轉成可在 GitHub Pages 執行的一般網頁。
 用法：build_dc.py <來源資料夾> <輸出資料夾> <教具名稱>
 來源資料夾裡的 Main.dc.html 會變成 index.html，其他畫面變成小寫檔名 .html。"""
-import json, os, re, sys, html
+import json, os, re, sys, html, hashlib
 
 src, dst, tool_name = sys.argv[1], sys.argv[2], sys.argv[3]
 os.makedirs(dst, exist_ok=True)
@@ -13,6 +13,8 @@ def page_name(f):
     return 'index.html' if stem == 'Main' else stem.lower() + '.html'
 
 names = {f: page_name(f) for f in files}
+lite = os.path.join(os.path.dirname(os.path.abspath(dst)), 'dc-lite.js')
+ver = hashlib.sha1(open(lite, 'rb').read()).hexdigest()[:8]
 
 for f in files:
     s = open(os.path.join(src, f), encoding='utf-8').read()
@@ -63,7 +65,7 @@ html,body{{height:100%;margin:0;overflow:hidden;background:#0e1a2b}}
 <div id="dc-stage"><div id="dc-root" data-w="{w}" data-h="{h}"></div></div>
 <template id="dc-tpl">{tpl}</template>
 <script type="text/plain" id="dc-logic" data-props='{props_raw}'>{logic}</script>
-<script src="../dc-lite.js"></script>
+<script src="../dc-lite.js?v={ver}"></script>
 </body>
 </html>
 '''
