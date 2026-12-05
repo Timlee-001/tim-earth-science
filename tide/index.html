@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潮汐成因｜潮汐成因與大潮小潮教學模型｜Tim地科教具</title>
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="潮汐成因｜潮汐成因與大潮小潮教學模型｜Tim地科教具">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a2b}
+.dc-top{position:fixed;left:0;right:0;top:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0e1a2b;z-index:5}
+.dc-top a{color:#cfd8e3;font:500 14px/1 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.dc-top a:hover{color:#f5c451}
+#dc-stage{position:fixed;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+#dc-root{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0}
+.dc-rotate{display:none;position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:12px;background:#18283e;color:#eef1f5;font:500 15px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;z-index:6}
+@media (orientation:portrait) and (max-width:700px){.dc-rotate{display:block}}
+</style>
+</head>
+<body>
+<div class="dc-top"><a href="../">← Tim地科教具</a></div>
+<div class="dc-rotate">把手機轉成橫向，畫面會更大、更好操作</div>
+<div id="dc-stage"><div id="dc-root" data-w="1440" data-h="860"></div></div>
+<template id="dc-tpl">
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: baseline; gap: 16px; height: 40px">
+    <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">潮汐成因</h1>
+    <p style="margin: 0; font-size: 16px; color: #4b6670">月球對地球近側的海水拉得比較用力、對遠側拉得比較小，所以地球兩邊都鼓起來。地球自轉一圈，海邊會經過兩次滿潮。</p>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670; align-self: center">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="align-self: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">從北極上方往下看</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+        <a href="centrifugal.html" style="height: 36px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px; white-space: nowrap">為什麼背對月球也會漲？<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg></a>
+        <a href="spring.html" style="height: 36px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; background: #e9c46a; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px; white-space: nowrap">大潮與小潮<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg></a>
+      </div>
+
+      <svg width="688" height="420" viewBox="0 0 700 427" role="img" aria-label="{{leftAria}}" style="display: block; border-radius: 10px; background: #0f2128">
+        <sc-for list="{{stars}}" as="st" hint-placeholder-count="30">
+          <circle cx="{{st.x}}" cy="{{st.y}}" r="{{st.r}}" fill="#e4f2f5" style="opacity: 0.6"></circle>
+        </sc-for>
+        <path d="{{moonLine}}" fill="none" stroke="#a3adbd" style="stroke-width: 1px; stroke-dasharray: 4 6; opacity: 0.6"></path>
+        <path d="{{waterD}}" fill="#63d8c8" stroke="#9fe0d3" style="fill-opacity: 0.4; stroke-width: 1.5px"></path>
+        <circle cx="300" cy="213" r="92" fill="none" stroke="#ffffff" style="stroke-width: 1px; stroke-dasharray: 3 5; opacity: 0.45"></circle>
+        <circle cx="300" cy="213" r="78" fill="#3a6577"></circle>
+        <path d="{{landD}}" fill="#5b7f66"></path>
+        <circle cx="300" cy="213" r="4" fill="#ffffff"></circle>
+        <text x="300" y="238" fill="#ffffff" style="font-size: 12px; text-anchor: middle; opacity: 0.85">北極</text>
+        <path d="{{obsLine}}" fill="none" stroke="#ffffff" style="stroke-width: 1.5px; stroke-dasharray: 3 4; opacity: 0.6"></path>
+
+        <sc-if value="{{showTidal}}" hint-placeholder-val="{{ true }}">
+          <g>
+            <path d="{{tidalD}}" fill="none" stroke="#ff8566" style="stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round"></path>
+            <text x="{{tNearX}}" y="{{tNearY}}" fill="#ff8566" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">朝向月球</text>
+            <text x="{{tFarX}}" y="{{tFarY}}" fill="#ff8566" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">背離月球</text>
+          </g>
+        </sc-if>
+        <sc-if value="{{showGrav}}" hint-placeholder-val="{{ false }}">
+          <g>
+            <path d="{{gravD}}" fill="none" stroke="#ffd84d" style="stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round"></path>
+            <sc-for list="{{gravLabels}}" as="gl" hint-placeholder-count="3">
+              <text x="{{gl.x}}" y="{{gl.y}}" fill="#ffd84d" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">{{gl.t}}</text>
+            </sc-for>
+          </g>
+        </sc-if>
+
+        <circle cx="{{obsX}}" cy="{{obsY}}" r="6" fill="#f2d3b8" stroke="#12303a" style="stroke-width: 2px"></circle>
+        <text x="{{obsLX}}" y="{{obsLY}}" fill="#ffb877" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">你（海邊）</text>
+
+        <path d="{{rotD}}" fill="none" stroke="#ffffff" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; opacity: 0.8"></path>
+        <text x="186" y="378" fill="#ffffff" style="font-size: 12px; text-anchor: middle; opacity: 0.85">地球自轉（約 24 小時一圈）</text>
+
+        <circle cx="{{mX}}" cy="{{mY}}" r="20" fill="#f3efe0"></circle>
+        <text x="{{mX}}" y="{{mLY}}" fill="#ffffff" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">月球</text>
+        <path d="{{mOrbD}}" fill="none" stroke="#a3adbd" style="stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round"></path>
+        <text x="{{mOrbX}}" y="{{mOrbY}}" fill="#cfd6df" style="font-size: 12px; text-anchor: middle">公轉（一天只走 13°）</text>
+
+        <text x="12" y="418" fill="#a3adbd" style="font-size: 12px">虛線圓＝沒有潮汐時的海面</text>
+        <text x="688" y="418" fill="#a3adbd" style="font-size: 12px; text-anchor: end">示意圖：海水隆起大幅放大，月地距離已壓縮</text>
+      </svg>
+
+      <div style="display: flex; align-items: center; gap: 6px; height: 40px">
+        <span style="font-size: 13px; color: #4b6670; margin-right: 2px">顯示</span>
+        <sc-for list="{{views}}" as="v" hint-placeholder-count="3">
+          <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid {{v.border}}; background: {{v.bg}}; color: {{v.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{v.name}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 23px; color: #264653">{{viewNote}}</p>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">為什麼地球兩邊都有滿潮？</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>1. 引力隨距離變小。</b>地球直徑約 12,742 公里。面向月球的海水離月球最近，被拉得最用力；地心次之；背對月球的海水最遠，被拉得最小。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>2. 潮汐力＝各處受的引力 − 地心受的引力。</b>整個地球都被月球拉著走，真正讓海水變形的是「差別」。近側比地心多被拉一點 → 朝月球鼓起；遠側比地心少被拉一點 → 好像被留在後面，背著月球鼓起。兩側的上下方向則被往內擠。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>3. 潮汐力和距離的三次方成反比。</b>潮汐力 ≈ 2GMR ÷ d³。月球的質量 M 約 7.35×10²² 公斤，距離 d 約 384,400 公里，算出來約 1.1×10⁻⁶ 公尺/秒²，只有地表重力的千萬分之一。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>4. 理論上的隆起很小。</b>如果整個地球都被海洋覆蓋，月球造成的隆起只比平均海面高約 0.27 公尺，滿潮和乾潮只差約半公尺。真正的海岸受海底地形和海灣形狀放大：台中港附近大潮時潮差可達 4 到 5 公尺，加拿大芬地灣更可達約 16 公尺。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">模型把海水畫成一層均勻的水，月球放在赤道正上方。真實的海水要繞過陸地，滿潮會比月球經過頭頂晚一段時間，各地都不一樣。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">你在海邊看到的水位</h2>
+        <span style="flex-grow: 1; font-size: 13px; color: #4b6670">水位高低是相對的，真實高度看地方</span>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="644" height="200" viewBox="0 0 600 186" role="img" aria-label="{{sceneAria}}" style="display: block; border-radius: 10px; background: #cfe6ea">
+        <rect x="0" y="{{wl}}" width="600" height="{{wlH}}" fill="#2a9d8f"></rect>
+        <path d="{{waveD}}" fill="none" stroke="#9fe0d3" style="stroke-width: 2px"></path>
+        <path d="M 330 186 L 600 64 L 600 186 Z" fill="#d9c9a3" stroke="#b8a57c" style="stroke-width: 1.5px"></path>
+        <rect x="84" y="30" width="12" height="156" fill="#6b5844"></rect>
+        <rect x="100" y="48" width="26" height="126" fill="#ffffff" stroke="#264653" style="stroke-width: 1px"></rect>
+        <path d="M 100 58 L 112 58 M 100 72 L 108 72 M 100 86 L 112 86 M 100 100 L 108 100 M 100 114 L 112 114 M 100 128 L 108 128 M 100 142 L 112 142 M 100 156 L 108 156 M 100 170 L 112 170" fill="none" stroke="#264653" style="stroke-width: 1.5px"></path>
+        <path d="M 0 62 L 600 62" fill="none" stroke="#e76f51" style="stroke-width: 1.5px; stroke-dasharray: 6 5"></path>
+        <path d="M 0 158 L 600 158" fill="none" stroke="#264653" style="stroke-width: 1.5px; stroke-dasharray: 6 5"></path>
+        <text x="140" y="57" fill="#b5573f" style="font-size: 13px; font-weight: 700">滿潮線</text>
+        <text x="140" y="153" fill="#ffffff" style="font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #264653; stroke-width: 3px">乾潮線</text>
+        <text x="300" y="34" fill="#264653" style="font-size: 22px; font-weight: 700; text-anchor: middle">{{stateName}}</text>
+        <text x="586" y="24" fill="#264653" style="font-size: 14px; font-weight: 700; text-anchor: end">{{clockNow}}</text>
+      </svg>
+
+      <svg width="644" height="204" viewBox="0 0 600 190" role="img" aria-label="兩天內海邊水位的變化曲線" style="display: block; border-radius: 10px; background: #ffffff; border: 1px solid #d3dfdc; box-sizing: border-box">
+        <text x="12" y="18" fill="#264653" style="font-size: 13px; font-weight: 700">兩天內的水位變化</text>
+        <path d="M 44 30 L 588 30 M 44 140 L 588 140" fill="none" stroke="#e6eeec" style="stroke-width: 1px"></path>
+        <path d="M 44 85 L 588 85" fill="none" stroke="#aebfbb" style="stroke-width: 1px; stroke-dasharray: 4 4"></path>
+        <text x="38" y="34" fill="#4b6670" style="font-size: 12px; text-anchor: end">高</text>
+        <text x="38" y="89" fill="#4b6670" style="font-size: 12px; text-anchor: end">平均</text>
+        <text x="38" y="144" fill="#4b6670" style="font-size: 12px; text-anchor: end">低</text>
+        <path d="{{curveD}}" fill="none" stroke="#2a9d8f" style="stroke-width: 2.5px"></path>
+        <sc-for list="{{marks}}" as="mk" hint-placeholder-count="8">
+          <g>
+            <circle cx="{{mk.x}}" cy="{{mk.y}}" r="3.5" fill="{{mk.c}}"></circle>
+            <text x="{{mk.x}}" y="{{mk.ty}}" fill="{{mk.c}}" style="font-size: 11px; font-weight: 700; text-anchor: middle">{{mk.t}}</text>
+          </g>
+        </sc-for>
+        <sc-for list="{{ticks}}" as="tk" hint-placeholder-count="5">
+          <text x="{{tk.x}}" y="176" fill="#4b6670" style="font-size: 11px; text-anchor: middle">{{tk.t}}</text>
+        </sc-for>
+        <path d="{{nowD}}" fill="none" stroke="#e76f51" style="stroke-width: 2px"></path>
+        <circle cx="{{nowX}}" cy="{{nowY}}" r="5" fill="#e76f51" stroke="#ffffff" style="stroke-width: 1.5px"></circle>
+      </svg>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="8">
+          <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 5px 8px"><div style="font-size: 13px; line-height: 18px; color: #4b6670; white-space: nowrap">{{c.k}}</div><div style="font-size: 16px; line-height: 22px; font-weight: 700; color: #b5573f; white-space: nowrap">{{c.v}}</div></div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">說明：海邊的水位</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>名詞</b>：水位最高叫<b>滿潮</b>，最低叫<b>乾潮</b>；從乾潮到滿潮是<b>漲潮</b>，從滿潮到乾潮是<b>退潮</b>。滿潮和乾潮的高度差叫<b>潮差</b>。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>一天兩次滿潮</b>：地球自轉時，你會先轉進朝向月球的隆起，再轉進背對月球的隆起，所以一天大約有兩次滿潮、兩次乾潮（半日潮）。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>為什麼每天晚約 50 分鐘？</b>地球轉一圈的這段時間，月球也往東公轉了約 13°。地球要再多轉約 50 分鐘才能再次對準月球，所以「月球日」約 24 小時 50 分，兩次滿潮相隔約 12 小時 25 分。（可以對照恆星日與太陽日的教具。）</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>真實海岸更複雜</b>：月球常在赤道南北兩側，兩次滿潮的高度會不一樣；有些地方一天只有一次明顯的滿潮（全日潮）。到海邊玩之前，要查中央氣象署的潮汐預報。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">這裡畫的是只有月球、沒有陸地阻擋時的理想水位。太陽也會造成潮汐，請看「大潮與小潮」。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>時間：拖曳讓地球自轉</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{tLabel}}</span></span>
+      <input type="range" min="0" max="50" step="0.05" value="{{t}}" onChange="{{onT}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>第 1 天 0:00</span><span>第 2 天 0:00</span><span>第 3 天 2:00</span></span>
+    </label>
+
+    <button type="button" onClick="{{toHigh}}" style="height: 52px; padding: 0 16px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">跳到下次滿潮</button>
+
+    <div style="display: flex; gap: 8px">
+      <div style="width: 132px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">現在</div><div style="font-size: 19px; font-weight: 700; color: #264653; white-space: nowrap">{{stateName}}</div></div>
+      <div style="width: 132px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">已經歷滿潮</div><div style="font-size: 19px; font-weight: 700; color: #b5573f">{{highCount}} 次</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</template>
+<script type="text/plain" id="dc-logic" data-props='{"$preview":{"width":1440,"height":860}}'>
+var D2R = Math.PI / 180;
+var W = 14.4921;                 // 地球相對月球的轉速（度/小時）：15.0411 − 0.5490
+var WM = 0.5490;                 // 月球公轉（度/小時）
+var WE = 15.0411;                // 地球自轉（度/小時）
+var M0 = -6;                     // t = 0 時月球方向
+var CX = 300, CY = 213, R = 78, SEA = 14, AMP = 16;
+
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function pt(a, r) { return [CX + r * Math.cos(a * D2R), CY - r * Math.sin(a * D2R)]; }
+function arrow(x1, y1, x2, y2, hs) {
+  var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+  if (L < 1.5) return '';
+  var ux = dx / L, uy = dy / L, h = Math.min(hs, L * 0.6);
+  var bx = x2 - ux * h, by = y2 - uy * h, px = -uy * h * 0.55, py = ux * h * 0.55;
+  return 'M ' + f2(x1) + ' ' + f2(y1) + ' L ' + f2(x2) + ' ' + f2(y2) + ' M ' + f2(bx + px) + ' ' + f2(by + py) + ' L ' + f2(x2) + ' ' + f2(y2) + ' L ' + f2(bx - px) + ' ' + f2(by - py) + ' ';
+}
+function arcArrow(cx, cy, r, a1, a2) {
+  var d = '', p = null, q = null;
+  for (var i = 0; i <= 24; i++) {
+    var a = (a1 + (a2 - a1) * i / 24) * D2R;
+    q = p; p = [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+    d += (i ? ' L ' : 'M ') + f2(p[0]) + ' ' + f2(p[1]);
+  }
+  return d + ' ' + arrow(q[0], q[1], p[0], p[1], 9);
+}
+function clock(t) {
+  var day = Math.floor(t / 24), m = Math.round((t - day * 24) * 60);
+  if (m >= 1440) { day++; m -= 1440; }
+  var h = Math.floor(m / 60), mm = m - h * 60;
+  return '第 ' + (day + 1) + ' 天 ' + h + ':' + (mm < 10 ? '0' : '') + mm;
+}
+function shortClock(t) {
+  var day = Math.floor(t / 24), m = Math.round((t - day * 24) * 60);
+  if (m >= 1440) { day++; m -= 1440; }
+  var h = Math.floor(m / 60), mm = m - h * 60;
+  return h + ':' + (mm < 10 ? '0' : '') + mm;
+}
+function span(hrs) {
+  var m = Math.round(hrs * 60), h = Math.floor(m / 60);
+  return (h ? h + ' 時 ' : '') + (m - h * 60) + ' 分';
+}
+function level(t) { return Math.cos(2 * (-90 + W * t) * D2R); }
+
+var HIGHS = [], LOWS = [];
+for (var k = 0; k < 5; k++) { var th = (90 + 180 * k) / W, tl = 180 * k / W; if (th <= 50) HIGHS.push(th); if (tl <= 50) LOWS.push(tl); }
+function cx(t) { return 44 + 544 * t / 50; }
+function cy(h) { return 85 - 55 * h; }
+var CURVE = (function () { var d = ''; for (var i = 0; i <= 250; i++) { var t = 50 * i / 250; d += (i ? ' L ' : 'M ') + f2(cx(t)) + ' ' + f2(cy(level(t))); } return d; })();
+var MARKS = HIGHS.map(function (t) { return { x: f2(cx(t)), y: f2(cy(1)), ty: f2(cy(1) - 8), t: shortClock(t), c: '#b5573f' }; })
+  .concat(LOWS.map(function (t) { return { x: f2(cx(t)), y: f2(cy(-1)), ty: f2(cy(-1) + 18), t: shortClock(t), c: '#264653' }; }));
+var TICKS = [0, 12, 24, 36, 48].map(function (t) { return { x: f2(cx(t)), t: t % 24 === 0 ? '第 ' + (t / 24 + 1) + ' 天 0:00' : '12:00' }; });
+var STARS = (function () { var s = 23, out = []; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; } for (var i = 0; i < 40; i++) out.push({ x: f2(r() * 700), y: f2(r() * 400), r: f2(r() * 1.1 + 0.4) }); return out; })();
+var WAVE = function (y) { var d = ''; for (var x = 0; x <= 600; x += 10) d += (x ? ' L ' : 'M ') + x + ' ' + f2(y + 2.5 * Math.sin(x / 18)); return d; };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { t: 0, view: 'tide', playing: false, help: null };
+    this.timer = null;
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+  stopPlay() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  togglePlay() {
+    var self = this;
+    if (this.timer) { this.stopPlay(); this.setState({ playing: false }); return; }
+    if (this.state.t >= 49.9) this.setState({ t: 0 });
+    this.timer = setInterval(function () {
+      self.setState(function (s) {
+        var nt = s.t + 0.1;
+        if (nt >= 50) { self.stopPlay(); return { t: 50, playing: false }; }
+        return { t: nt };
+      });
+    }, 50);
+    this.setState({ playing: true });
+  }
+
+  renderVals() {
+    var self = this, s = this.state, t = s.t;
+    var am = M0 + WM * t, ao = M0 - 90 + WE * t;
+    var h = level(t), dh = -Math.sin(2 * (-90 + W * t) * D2R);
+
+    var wd = '';
+    for (var i = 0; i <= 144; i++) {
+      var a = 360 * i / 144, p = pt(a, R + SEA + AMP * Math.cos(2 * (a - am) * D2R));
+      wd += (i ? ' L ' : 'M ') + f2(p[0]) + ' ' + f2(p[1]);
+    }
+    wd += ' Z';
+    var ld = '', a1 = ao - 35, a2 = ao + 35;
+    for (var j = 0; j <= 20; j++) { var pp = pt(a1 + (a2 - a1) * j / 20, R); ld += (j ? ' L ' : 'M ') + f2(pp[0]) + ' ' + f2(pp[1]); }
+    var lc = pt(ao, R * 0.55);
+    ld += ' L ' + f2(lc[0]) + ' ' + f2(lc[1]) + ' Z';
+
+    var td = '';
+    for (var n = 0; n < 16; n++) {
+      var a3 = am + n * 22.5, th = (a3 - am) * D2R;
+      var base = pt(a3, R + 3);
+      var ur = [Math.cos(am * D2R), -Math.sin(am * D2R)], vr = [-Math.sin(am * D2R), -Math.cos(am * D2R)];
+      var ax = 2 * Math.cos(th), ay = -Math.sin(th), sc = 20;
+      td += arrow(base[0], base[1], base[0] + sc * (ax * ur[0] + ay * vr[0]), base[1] + sc * (ax * ur[1] + ay * vr[1]), 8);
+    }
+    var tn = pt(am, R + SEA + AMP + 34), tf = pt(am + 180, R + SEA + AMP + 34);
+
+    var u = [Math.cos(am * D2R), -Math.sin(am * D2R)], vv = [u[1], -u[0]];
+    var gp = [[pt(am, R), 78, '近側：最用力'], [[CX, CY], 58, '地心'], [pt(am + 180, R), 44, '遠側：最小']];
+    var gd = '', gl = [];
+    gp.forEach(function (g, idx) {
+      gd += arrow(g[0][0], g[0][1], g[0][0] + u[0] * g[1], g[0][1] + u[1] * g[1], 11);
+      var off = idx === 1 ? -22 : 26;
+      gl.push({ x: f2(g[0][0] + u[0] * g[1] * 0.5 + vv[0] * off), y: f2(g[0][1] + u[1] * g[1] * 0.5 + vv[1] * off + 4), t: g[2] });
+    });
+
+    var mp = pt(am, 300), op = pt(ao, R), ol = pt(ao, R + SEA + AMP * Math.cos(2 * (ao - am) * D2R) + 22);
+    var wl = 110 - 48 * h;
+    var name = h > 0.97 ? '滿潮' : h < -0.97 ? '乾潮' : dh > 0 ? '漲潮中' : '退潮中';
+    var nh = null, nl = null;
+    for (var k2 = 0; k2 < 8; k2++) { var a5 = (90 + 180 * k2) / W, b5 = 180 * k2 / W; if (nh === null && a5 > t + 0.02) nh = a5; if (nl === null && b5 > t + 0.02) nl = b5; }
+    var count = HIGHS.filter(function (x) { return x <= t + 0.02; }).length;
+    var rel = ((ao - am) % 360 + 360) % 360;
+    var facing = rel < 20 || rel > 340 ? '正對月球' : Math.abs(rel - 180) < 20 ? '背對月球' : Math.abs(rel - 90) < 20 || Math.abs(rel - 270) < 20 ? '側對月球' : '轉動中';
+
+    var notes = {
+      tide: '紅箭頭是潮汐力：朝向和背離月球的兩側被往外拉，上下兩側被往內擠，海水就變成兩頭鼓起的橢圓。',
+      grav: '黃箭頭是月球的引力：三個都指向月球，但離月球越近越大。近側比地心多被拉，遠側比地心少被拉，差別就是潮汐力。',
+      water: '地球在海水「隆起」的下面轉動。你轉到隆起處就是滿潮，轉到凹下處就是乾潮。'
+    };
+    var vlist = [{ id: 'tide', name: '潮汐力' }, { id: 'grav', name: '月球引力' }, { id: 'water', name: '只看海水' }].map(function (v) {
+      var on = s.view === v.id;
+      return { name: v.name, on: on, bg: on ? '#264653' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#264653' : '#aebfbb', pick: function () { self.setState({ view: v.id }); } };
+    });
+
+    return {
+      stars: STARS, waterD: wd, landD: ld, tidalD: td, gravD: gd, gravLabels: gl,
+      tNearX: f2(tn[0]), tNearY: f2(tn[1] + 4), tFarX: f2(tf[0]), tFarY: f2(tf[1] + 4),
+      showTidal: s.view === 'tide', showGrav: s.view === 'grav',
+      moonLine: 'M ' + CX + ' ' + CY + ' L ' + f2(mp[0]) + ' ' + f2(mp[1]),
+      obsLine: 'M ' + CX + ' ' + CY + ' L ' + f2(op[0]) + ' ' + f2(op[1]),
+      obsX: f2(op[0]), obsY: f2(op[1]), obsLX: f2(ol[0]), obsLY: f2(ol[1] + 5),
+      rotD: arcArrow(CX, CY, R + 66, 200, 245),
+      mX: f2(mp[0]), mY: f2(mp[1]), mLY: f2(mp[1] - 30),
+      mOrbD: arcArrow(CX, CY, 300, am + 6, am + 13), mOrbX: f2(pt(am + 10, 300)[0] - 30), mOrbY: f2(pt(am + 10, 300)[1] - 18),
+      leftAria: '從北極上方看地球、海水的兩個隆起與月球',
+      views: vlist, viewNote: notes[s.view],
+      wl: f2(wl), wlH: f2(186 - wl), waveD: WAVE(wl),
+      stateName: name, clockNow: clock(t),
+      sceneAria: '海邊的水位：' + name,
+      curveD: CURVE, marks: MARKS, ticks: TICKS,
+      nowD: 'M ' + f2(cx(t)) + ' 26 L ' + f2(cx(t)) + ' 148', nowX: f2(cx(t)), nowY: f2(cy(h)),
+      cells: [
+        { k: '下一次滿潮', v: nh !== null ? shortClock(nh) : '—' },
+        { k: '距離下次滿潮', v: nh !== null ? span(nh - t) : '—' },
+        { k: '下一次乾潮', v: nl !== null ? shortClock(nl) : '—' },
+        { k: '你和月球', v: facing },
+        { k: '兩次滿潮相隔', v: '12 時 25 分' },
+        { k: '每天滿潮延後', v: '約 50 分' },
+        { k: '月球潮汐力', v: '約 1.1×10⁻⁶ m/s²' },
+        { k: '理論潮差', v: '約 0.5 公尺' }
+      ],
+      t: t, tLabel: clock(t), highCount: count,
+      toHigh: function () { self.stopPlay(); self.setState({ t: nh !== null ? Math.round(nh * 100) / 100 : t, playing: false }); },
+      onT: function (e) { self.stopPlay(); self.setState({ t: parseFloat(e.target.value), playing: false }); },
+      togglePlay: function () { self.togglePlay(); },
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); },
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || ''
+    };
+  }
+}
+</script>
+<script src="../dc-lite.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>月球反面為什麼也鼓起｜潮汐成因與大潮小潮教學模型｜Tim地科教具</title>
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="月球反面為什麼也鼓起｜潮汐成因與大潮小潮教學模型｜Tim地科教具">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a2b}
+.dc-top{position:fixed;left:0;right:0;top:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0e1a2b;z-index:5}
+.dc-top a{color:#cfd8e3;font:500 14px/1 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.dc-top a:hover{color:#f5c451}
+#dc-stage{position:fixed;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+#dc-root{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0}
+.dc-rotate{display:none;position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:12px;background:#18283e;color:#eef1f5;font:500 15px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;z-index:6}
+@media (orientation:portrait) and (max-width:700px){.dc-rotate{display:block}}
+</style>
+</head>
+<body>
+<div class="dc-top"><a href="index.html">← 回到潮汐成因與大潮小潮教學模型</a></div>
+<div class="dc-rotate">把手機轉成橫向，畫面會更大、更好操作</div>
+<div id="dc-stage"><div id="dc-root" data-w="1440" data-h="860"></div></div>
+<template id="dc-tpl">
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: baseline; gap: 16px; height: 40px">
+    <a href="index.html" style="align-self: center; height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2 L4 6 L8 10" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>回潮汐成因</a>
+    <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">背對月球那一側為什麼也鼓起？</h1>
+    <p style="margin: 0; font-size: 16px; color: #4b6670">用離心力來解釋：月球引力 ＋ 離心力 ＝ 潮汐力</p>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670; align-self: center">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="align-self: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">① 地球也在繞圈</h2>
+        <span style="flex-grow: 1"></span>
+        <sc-for list="{{toggles}}" as="tg" hint-placeholder-count="2">
+          <button type="button" onClick="{{tg.pick}}" aria-pressed="{{tg.on}}" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid {{tg.border}}; background: {{tg.bg}}; color: {{tg.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{tg.name}}</button>
+        </sc-for>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="688" height="420" viewBox="0 0 700 427" role="img" aria-label="地球和月球繞著共同質心轉，地球上三個點畫出一樣大的圓" style="display: block; border-radius: 10px; background: #0f2128">
+        <circle cx="300" cy="213" r="190" fill="none" stroke="#a3adbd" style="stroke-width: 1px; stroke-dasharray: 3 6; opacity: 0.45"></circle>
+        <path d="{{axisD}}" fill="none" stroke="#a3adbd" style="stroke-width: 1px; stroke-dasharray: 4 6; opacity: 0.6"></path>
+
+        <circle cx="{{eX}}" cy="{{eY}}" r="60" fill="#3a6577" stroke="#a3adbd" style="stroke-width: 1px; stroke-opacity: 0.5"></circle>
+        <path d="{{flagD}}" fill="none" stroke="#ffffff" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85"></path>
+        <path d="{{flagTri}}" fill="#ffffff" style="opacity: 0.85"></path>
+
+        <sc-if value="{{showPaths}}" hint-placeholder-val="{{ true }}">
+          <g>
+            <sc-for list="{{pts}}" as="p" hint-placeholder-count="3">
+              <circle cx="{{p.ox}}" cy="213" r="44" fill="none" stroke="{{p.c}}" style="stroke-width: 1.5px; stroke-dasharray: 5 4; opacity: 0.9"></circle>
+            </sc-for>
+          </g>
+        </sc-if>
+        <sc-if value="{{showForce}}" hint-placeholder-val="{{ true }}">
+          <path d="{{cfD}}" fill="none" stroke="#ff8566" style="stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round"></path>
+        </sc-if>
+        <sc-for list="{{pts}}" as="p" hint-placeholder-count="3">
+          <circle cx="{{p.x}}" cy="{{p.y}}" r="5.5" fill="{{p.c}}" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        </sc-for>
+
+        <path d="M 294 207 L 306 219 M 306 207 L 294 219" fill="none" stroke="#ffd84d" style="stroke-width: 2.5px"></path>
+        <text x="{{bLX}}" y="{{bLY}}" fill="#ffd84d" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">共同質心</text>
+
+        <circle cx="{{mX}}" cy="{{mY}}" r="14" fill="#f3efe0"></circle>
+        <text x="{{mX}}" y="{{mLY}}" fill="#ffffff" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">月球</text>
+
+        <text x="16" y="26" fill="#9fe0d3" style="font-size: 13px; font-weight: 700">● 左邊的點</text>
+        <text x="16" y="46" fill="#ffffff" style="font-size: 13px; font-weight: 700">● 地心</text>
+        <text x="16" y="66" fill="#ffb877" style="font-size: 13px; font-weight: 700">● 右邊的點</text>
+        <text x="12" y="418" fill="#a3adbd" style="font-size: 12px">白色旗子：地球的方向一直不變（這裡先不看地球自轉）</text>
+        <text x="688" y="418" fill="#a3adbd" style="font-size: 12px; text-anchor: end">地球大小與質心位置為真實比例，月地距離已壓縮</text>
+      </svg>
+
+      <p style="margin: 0; font-size: 15px; line-height: 23px; color: #264653">地球和月球互相拉著，一起繞著<b>共同質心</b>轉，就像兩個人手拉手轉圈。共同質心在地球裡面，所以地球只是繞一個小圈。按播放看看：地球上每一點畫出的圓<b>大小都一樣</b>，所以每一點受的離心力<b>大小一樣、方向一樣</b>，都是背對月球。</p>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">說明：地球怎麼繞圈</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>共同質心在哪裡？</b>地球質量是月球的 81 倍，所以共同質心靠近地球：離地心 384,400 × 1/82 ≈ <b>4,670 公里</b>。地球半徑 6,371 公里，所以它在地表下約 1,700 公里處。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>像用手推硬幣畫圈</b>：把硬幣放在桌上，用手指推著它畫小圓圈，但不讓硬幣轉動。硬幣上每一點都畫出一樣大的圓，只是圓心不同。地球繞共同質心也是這樣，每 27.3 天繞一圈。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>一樣大的圓 → 一樣大的離心力</b>：每一點繞圈的半徑都是 4,670 公里、週期都是 27.3 天，所以離心力處處相等，方向都和地心到共同質心的方向相反，也就是背對月球。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #b5573f"><b>常見的錯誤說法</b>：「地球繞共同質心旋轉，離質心越遠離心力越大，所以遠側鼓起。」如果是這樣，地球就得像月球一樣，永遠用同一面對著月球，事實並非如此。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">地球每天自轉也有離心力，但它對著地軸、各處對稱，只讓地球赤道稍微鼓一點，不會造成每天漲退的潮汐。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">② 兩個力相加</h2>
+        <span style="flex-grow: 1"></span>
+        <sc-for list="{{steps}}" as="sp" hint-placeholder-count="3">
+          <button type="button" onClick="{{sp.pick}}" aria-pressed="{{sp.on}}" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid {{sp.border}}; background: {{sp.bg}}; color: {{sp.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{sp.name}}</button>
+        </sc-for>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="644" height="322" viewBox="0 0 600 300" role="img" aria-label="{{rightAria}}" style="display: block; border-radius: 10px; background: #0f2128">
+        <sc-if value="{{showBulge}}" hint-placeholder-val="{{ false }}">
+          <ellipse cx="210" cy="150" rx="122" ry="98" fill="#63d8c8" stroke="#9fe0d3" style="fill-opacity: 0.35; stroke-width: 1.5px"></ellipse>
+        </sc-if>
+        <circle cx="210" cy="150" r="90" fill="#3a6577" stroke="#a3adbd" style="stroke-width: 1px; stroke-opacity: 0.5"></circle>
+        <circle cx="560" cy="150" r="18" fill="#f3efe0"></circle>
+        <text x="560" y="190" fill="#ffffff" style="font-size: 14px; font-weight: 700; text-anchor: middle">月球</text>
+        <text x="560" y="208" fill="#cfd6df" style="font-size: 12px; text-anchor: middle">（在右邊很遠處）</text>
+
+        <sc-if value="{{showGrav}}" hint-placeholder-val="{{ true }}">
+          <g style="opacity: {{gravOp}}">
+            <path d="M 120 132 L 160 132 M 152 127 L 160 132 L 152 137 M 210 132 L 266 132 M 258 127 L 266 132 L 258 137 M 300 132 L 376 132 M 368 127 L 376 132 L 368 137" fill="none" stroke="#ffd84d" style="stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round"></path>
+            <text x="140" y="122" fill="#ffd84d" style="font-size: 12px; font-weight: 700; text-anchor: middle">3.21</text>
+            <text x="238" y="122" fill="#ffd84d" style="font-size: 12px; font-weight: 700; text-anchor: middle">3.32</text>
+            <text x="338" y="122" fill="#ffd84d" style="font-size: 12px; font-weight: 700; text-anchor: middle">3.43</text>
+          </g>
+        </sc-if>
+        <sc-if value="{{showCf}}" hint-placeholder-val="{{ false }}">
+          <g style="opacity: {{cfOp}}">
+            <path d="M 120 168 L 64 168 M 72 163 L 64 168 L 72 173 M 210 168 L 154 168 M 162 163 L 154 168 L 162 173 M 300 168 L 244 168 M 252 163 L 244 168 L 252 173" fill="none" stroke="#ff8566" style="stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round"></path>
+            <text x="92" y="188" fill="#ff8566" style="font-size: 12px; font-weight: 700; text-anchor: middle">3.32</text>
+            <text x="182" y="188" fill="#ff8566" style="font-size: 12px; font-weight: 700; text-anchor: middle">3.32</text>
+            <text x="272" y="188" fill="#ff8566" style="font-size: 12px; font-weight: 700; text-anchor: middle">3.32</text>
+          </g>
+        </sc-if>
+        <sc-if value="{{showSum}}" hint-placeholder-val="{{ false }}">
+          <g>
+            <path d="M 300 150 L 328 150 M 319 144 L 328 150 L 319 156 M 120 150 L 94 150 M 103 144 L 94 150 L 103 156" fill="none" stroke="#63d8c8" style="stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round"></path>
+            <text x="352" y="155" fill="#63d8c8" style="font-size: 14px; font-weight: 700; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">朝月球</text>
+            <text x="22" y="155" fill="#63d8c8" style="font-size: 14px; font-weight: 700; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">背月球</text>
+            <text x="210" y="105" fill="#ffffff" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">地心：剛好抵消</text>
+          </g>
+        </sc-if>
+        <circle cx="120" cy="150" r="5.5" fill="#9fe0d3" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        <circle cx="210" cy="150" r="5.5" fill="#ffffff" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        <circle cx="300" cy="150" r="5.5" fill="#ffb877" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        <text x="120" y="270" fill="#9fe0d3" style="font-size: 13px; font-weight: 700; text-anchor: middle">遠側</text>
+        <text x="210" y="270" fill="#ffffff" style="font-size: 13px; font-weight: 700; text-anchor: middle">地心</text>
+        <text x="300" y="270" fill="#ffb877" style="font-size: 13px; font-weight: 700; text-anchor: middle">近側</text>
+        <text x="12" y="292" fill="#a3adbd" style="font-size: 11px">數字單位：10⁻⁵ 公尺/秒²</text>
+        <text x="588" y="292" fill="#a3adbd" style="font-size: 11px; text-anchor: end">箭頭長短的差別已放大</text>
+      </svg>
+
+      <p style="margin: 0; font-size: 15px; line-height: 23px; color: #264653">{{stepNote}}</p>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="8">
+          <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 5px 8px"><div style="font-size: 13px; line-height: 18px; color: #4b6670; white-space: nowrap">{{c.k}}</div><div style="font-size: 16px; line-height: 22px; font-weight: 700; color: #b5573f; white-space: nowrap">{{c.v}}</div></div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">說明：算算看</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>月球引力 ＝ GM ÷ 距離²</b>（GM ＝ 4.90×10¹² m³/s²）。距離分別是：近側 378,029 公里、地心 384,400 公里、遠側 390,771 公里。算出來是 3.43、3.32、3.21（×10⁻⁵ 公尺/秒²）。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>離心力</b>：地心沒有被甩出去，也沒有掉向月球，因為地心受的離心力剛好等於月球對地心的引力：3.32。而每一點的離心力都一樣，所以全部都是 3.32，方向背對月球。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>相加</b>：近側 3.43 − 3.32 ＝ <b>+0.11</b>，朝向月球；遠側 3.21 − 3.32 ＝ <b>−0.11</b>，背對月球。兩邊差不多一樣大，所以兩側鼓起的高度也差不多。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>0.11×10⁻⁵ 有多小？</b>只有地表重力（9.8）的約千萬分之一。但它作用在整片海洋上，就能推動海水形成潮汐。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">補充：離心力是跟著地球一起繞圈時才「感覺得到」的力。從太空中不動的地方看，沒有離心力，只有「近側被拉得多、遠側被拉得少」，就是潮汐成因頁的說法。兩種看法算出來的結果完全一樣。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>時間：拖曳讓地球和月球繞共同質心轉</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">第 {{dayLabel}} 天</span></span>
+      <input type="range" min="0" max="27.32" step="0.02" value="{{d}}" onChange="{{onD}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>0 天</span><span>13.7 天</span><span>27.3 天（繞一圈）</span></span>
+    </label>
+
+    <div style="display: flex; gap: 8px">
+      <div style="width: 150px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">地心繞圈半徑</div><div style="font-size: 19px; font-weight: 700; color: #b5573f; white-space: nowrap">4,670 公里</div></div>
+      <div style="width: 150px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">繞一圈</div><div style="font-size: 19px; font-weight: 700; color: #b5573f; white-space: nowrap">27.3 天</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</template>
+<script type="text/plain" id="dc-logic" data-props='{"$preview":{"width":1440,"height":860}}'>
+var D2R = Math.PI / 180;
+var P = 27.32, BX = 300, BY = 213, OFF = 44, ER = 60, MD = 190;
+var PTS = [{ dx: -40, c: '#9fe0d3' }, { dx: 0, c: '#ffffff' }, { dx: 40, c: '#ffb877' }];
+
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function arrow(x1, y1, x2, y2, hs) {
+  var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+  if (L < 1.5) return '';
+  var ux = dx / L, uy = dy / L, h = Math.min(hs, L * 0.6);
+  var bx = x2 - ux * h, by = y2 - uy * h, px = -uy * h * 0.55, py = ux * h * 0.55;
+  return 'M ' + f2(x1) + ' ' + f2(y1) + ' L ' + f2(x2) + ' ' + f2(y2) + ' M ' + f2(bx + px) + ' ' + f2(by + py) + ' L ' + f2(x2) + ' ' + f2(y2) + ' L ' + f2(bx - px) + ' ' + f2(by - py) + ' ';
+}
+var NOTES = {
+  1: '月球引力隨距離變小：近側被拉得最用力（3.43），地心中等（3.32），遠側最小（3.21），全部指向月球。',
+  2: '離心力處處一樣大（3.32），全部背對月球。它剛好等於月球對地心的引力，所以地心不會被拉走也不會被甩走。',
+  3: '相加之後：近側引力比較大，多出的 0.11 朝向月球；遠側離心力比較大，多出的 0.11 背對月球。所以地球兩邊的海水都鼓起來。'
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { d: 0, step: 1, showPaths: true, showForce: true, playing: false, help: null };
+    this.timer = null;
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+  stopPlay() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  togglePlay() {
+    var self = this;
+    if (this.timer) { this.stopPlay(); this.setState({ playing: false }); return; }
+    this.timer = setInterval(function () {
+      self.setState(function (s) { return { d: (s.d + 0.05) % P }; });
+    }, 50);
+    this.setState({ playing: true });
+  }
+
+  renderVals() {
+    var self = this, s = this.state;
+    var th = 360 * s.d / P * D2R, u = [Math.cos(th), -Math.sin(th)];
+    var ex = BX - OFF * u[0], ey = BY - OFF * u[1], mx = BX + MD * u[0], my = BY + MD * u[1];
+    var cf = '';
+    var pts = PTS.map(function (p) {
+      var x = ex + p.dx, y = ey;
+      cf += arrow(x, y, x - 38 * u[0], y - 38 * u[1], 9);
+      return { x: f2(x), y: f2(y), ox: f2(BX + p.dx), c: p.c };
+    });
+    var fx = ex, fy = ey - ER;
+    var tg = [{ id: 'showPaths', name: '軌跡圓' }, { id: 'showForce', name: '離心力' }].map(function (x) {
+      var on = s[x.id];
+      return { name: x.name, on: on, bg: on ? '#264653' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#264653' : '#aebfbb', pick: function () { var o = {}; o[x.id] = !s[x.id]; self.setState(o); } };
+    });
+    var steps = [{ n: 1, name: '月球引力' }, { n: 2, name: '＋離心力' }, { n: 3, name: '＝合力' }].map(function (x) {
+      var on = s.step === x.n;
+      return { name: x.name, on: on, bg: on ? '#264653' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#264653' : '#aebfbb', pick: function () { self.setState({ step: x.n }); } };
+    });
+    return {
+      toggles: tg, steps: steps, showPaths: s.showPaths, showForce: s.showForce,
+      eX: f2(ex), eY: f2(ey), mX: f2(mx), mY: f2(my), mLY: f2(my - 22),
+      axisD: 'M ' + f2(ex) + ' ' + f2(ey) + ' L ' + f2(mx) + ' ' + f2(my),
+      flagD: 'M ' + f2(fx) + ' ' + f2(fy) + ' L ' + f2(fx) + ' ' + f2(fy - 26),
+      flagTri: 'M ' + f2(fx) + ' ' + f2(fy - 26) + ' L ' + f2(fx + 16) + ' ' + f2(fy - 20) + ' L ' + f2(fx) + ' ' + f2(fy - 14) + ' Z',
+      pts: pts, cfD: cf,
+      bLX: BX, bLY: BY + 28,
+      showGrav: true, showCf: s.step >= 2, showSum: s.step === 3, showBulge: s.step === 3,
+      gravOp: s.step === 3 ? 0.35 : 1, cfOp: s.step === 3 ? 0.35 : 1,
+      stepNote: NOTES[s.step],
+      rightAria: '地球近側、地心、遠側所受的月球引力與離心力',
+      cells: [
+        { k: '共同質心離地心', v: '4,670 公里' },
+        { k: '在地表下約', v: '1,700 公里' },
+        { k: '地球質量是月球', v: '81 倍' },
+        { k: '各處離心力', v: '都是 3.32' },
+        { k: '近側引力', v: '3.43' },
+        { k: '遠側引力', v: '3.21' },
+        { k: '近側合力', v: '+0.11 朝月' },
+        { k: '遠側合力', v: '0.11 背月' }
+      ],
+      d: s.d, dayLabel: (Math.round(s.d * 10) / 10).toFixed(1),
+      onD: function (e) { self.stopPlay(); self.setState({ d: parseFloat(e.target.value), playing: false }); },
+      togglePlay: function () { self.togglePlay(); },
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); },
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || ''
+    };
+  }
+}
+</script>
+<script src="../dc-lite.js"></script>
+</body>
+</html>

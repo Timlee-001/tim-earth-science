@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>太陽日／恆星日、朔望月／恆星月｜Tim地科教具</title>
+<meta name="description" content="恆星日與太陽日、恆星月與朔望月的互動教具，附計算步驟。">
+<meta name="theme-color" content="#0a1416">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="太陽日／恆星日、朔望月／恆星月｜Tim地科教具">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 給學生的天文教具，清楚、耐心、不花俏
+   IDEA: 天文館的俯視軌道儀：太陽在中心，地球與月球照時間轉動
+   PICTURE: 大型可播放的俯視圖，標出「對準恆星」與「對準太陽」的方向差
+   COLOUR and TYPE: 深青黑太空、太陽黃、恆星青、觀察者珊瑚紅；Noto Sans TC
+   LAYOUT: 標題 + 分頁 → 模型（左）＋控制與讀數（右）→ 計算步驟 → 總表 */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f6,#0d1517);--ink:light-dark(#142024,#e6eeec);--mut:light-dark(#566469,#9fb0b0);--card:light-dark(#ffffff,#152226);--line:light-dark(#dbe3e2,#26383b);--sun:#f2b632;--star:light-dark(#0f7fa6,#8fe3ff);--obs:#ff6b5b;--deep:#0a1416}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1720px;margin:0 auto}
+header{background:var(--deep);color:#e9f2f0;padding-bottom:0}
+header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 32px}
+h1{font-size:clamp(28px,3.4vw,44px);line-height:1.1;margin:0 0 8px;text-wrap:balance;font-weight:700}
+header p{margin:0 0 22px;color:#a9bdbb;max-width:62ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.cap{font-size:15px;font-weight:700;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px}
+.cap span{font-weight:400;color:var(--mut);font-size:14px}
+#msg{min-height:24px;font-size:15px;font-weight:700;color:var(--obs);margin-top:4px}
+.tabs button{font:inherit;font-weight:500;border:0;background:#17282b;color:#cfe0de;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;min-height:44px}
+.tabs button.on{background:var(--bg);color:var(--ink)}
+.stage .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px;gap:24px;align-items:start}
+.fig{position:relative;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:var(--deep)}
+.sumgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.sumgrid .formula{margin-top:0}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.panel{display:grid;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:6px}
+select,button.b{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px}
+select{width:100%}
+button.b{cursor:pointer;font-weight:500}
+button.b.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.big{font-size:clamp(26px,3.4vw,34px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--mut);font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--obs)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.read{display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.row span:last-child{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap;text-align:right}
+.ev{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:10px 12px;border-radius:10px;background:light-dark(#eef2f1,#1b2c30);opacity:.55;transition:opacity .3s}
+.ev.hit{opacity:1}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px}
+.calc{border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 22px;max-width:70ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.step b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px}
+.step h3{font-size:17px;margin:10px 0 6px}
+.step p{margin:0 0 8px}
+.f{display:block;font-variant-numeric:tabular-nums;background:light-dark(#f0f4f3,#0f1b1e);border-radius:8px;padding:8px 10px;margin:6px 0;font-weight:500;overflow-wrap:anywhere}
+.formula{margin-top:18px;padding:18px 20px;border-radius:14px;background:var(--deep);color:#e9f2f0}
+.formula .eq{font-size:clamp(18px,2.4vw,24px);font-weight:700;margin:4px 0}
+.formula p{margin:6px 0 0;color:#a9bdbb}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:500}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+.foot{font-size:14px;color:var(--mut);margin-top:14px;max-width:80ch}
+@media(max-width:1180px){.stage .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.panel{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+@media(max-width:760px){.stage .wrap,.sumgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-6.5em;color:var(--mut);font-weight:400;white-space:normal}}
+@media(prefers-reduced-motion:reduce){.ev{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav style="background:#0a1416;padding:10px max(5vw,16px) 0"><a href="../" style="color:#a9bdbb;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;min-height:32px">← Tim地科教具</a></nav>
+<header class="band"><div class="wrap">
+  <h1>地球轉一圈，為什麼不是一天？</h1>
+  <p>恆星日與太陽日、恆星月與朔望月，差別都來自同一件事：地球同時在繞太陽公轉，「對準太陽」得多轉一點。</p>
+  <nav class="tabs" role="tablist">
+    <button id="tab-day" class="on" data-v="day" role="tab">日：恆星日 vs 太陽日</button>
+    <button id="tab-month" data-v="month" role="tab">月：恆星月 vs 朔望月</button>
+  </nav>
+</div></header>
+
+<main>
+<section class="band stage"><div class="wrap">
+  <div><div class="cap">太空俯視圖<span id="scap">從北極上方往下看</span></div>
+  <div class="fig"><canvas id="cv" aria-label="俯視太陽、地球與月球的軌道模型"></canvas></div></div>
+  <div><div class="cap">地面視角<span id="gcap">面向南方，左東右西</span></div>
+  <div class="fig"><canvas id="gv" aria-label="從地面看天空與每日時刻表"></canvas></div>
+  <p class="note" id="gnote" style="font-size:15px;color:var(--ink)"></p></div>
+  <div class="panel">
+    <div class="box">
+      <div class="sub" id="tlabel">經過時間</div>
+      <div class="big" id="tnow">0 時 00 分 00 秒</div>
+      <div id="msg"></div>
+      <input type="range" id="sl" min="0" step="0.01" value="0" aria-label="時間">
+      <div class="btns">
+        <button class="b pri" id="play">播放</button>
+        <button class="b" id="rst">歸零</button>
+        <button class="b" id="j1"></button>
+        <button class="b" id="j2"></button>
+      </div>
+    </div>
+    <div class="box" id="exbox">
+      <label for="ex">速度比例</label>
+      <select id="ex"></select>
+      <p class="note" id="exnote"></p>
+    </div>
+    <div class="read" id="read"></div>
+  </div>
+</div></section>
+
+<section class="band calc"><div class="wrap" id="calc"></div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>四個名詞一次看</h2>
+  <p class="lead">「恆星」開頭的，都是以遙遠恆星為準；「太陽」「朔望」的，都是以太陽為準。以太陽為準的總是比較長。</p>
+  <div class="sumgrid"><div>
+  <table class="stack">
+    <thead><tr><th>名稱</th><th>以誰為準</th><th>長度</th><th>生活中看到的</th></tr></thead>
+    <tbody>
+      <tr><td><b>恆星日</b></td><td>遠方恆星再次過正南方</td><td class="n">23 時 56 分 04 秒</td><td>同一顆星每晚提早約 4 分鐘升起</td></tr>
+      <tr><td><b>太陽日</b></td><td>太陽再次過正南方（正午）</td><td class="n">24 時（平均）</td><td>鐘錶上的一天</td></tr>
+      <tr><td><b>恆星月</b></td><td>月球回到同一群恆星旁</td><td class="n">27.32 天</td><td>月球真正繞地球一圈</td></tr>
+      <tr><td><b>朔望月</b></td><td>月相再次相同（新月到新月）</td><td class="n">29.53 天</td><td>農曆一個月有 29 或 30 天</td></tr>
+    </tbody>
+  </table></div>
+  <div class="formula">
+    <div>兩組都用同一條「追趕」公式</div>
+    <div class="eq">1 ÷ 以太陽為準 ＝ 1 ÷ 以恆星為準 − 1 ÷ 一年</div>
+    <p>就像時鐘的分針追時針：分針 60 分鐘轉一圈、時針 720 分鐘轉一圈，分針要 1 ÷ (1/60 − 1/720) ≈ 65.45 分鐘才會再追上時針，而不是 60 分鐘。地球自轉（或月球公轉）是分針，太陽在天上的位置是慢慢走的時針。</p>
+  </div></div>
+  <p class="foot">說明：真實的太陽日因地球軌道是橢圓、地軸又傾斜，每天會長短不一（差最多約 30 秒），24 小時是一年平均。恆星日計算使用回歸年 365.2422 天，月份計算使用恆星年 365.2564 天。模型中的月球軌道與天體大小都放大了，距離不按比例。</p>
+</div></section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),c1=cv.getContext('2d'),gv=$('gv'),c2=gv.getContext('2d');let ctx=c1;
+const TAU=Math.PI*2,PSM=27.32166;
+const V={
+  day:{max:72,step:.01,speed:3,exi:2,ex:[[365.2422,'圖：真實比例'],[30,'圖：誇張（一年畫成 30 天）'],[12,'圖：很誇張（一年畫成 12 天）']]},
+  month:{max:7.999,step:.01,speed:1.5,exi:0,ex:[[365.2564,'真實比例：一年 365.26 天'],[120,'誇張：假裝一年只有 120 天']]}
+};
+let view='day',t=0,playing=false,last=0;
+const Y=()=>view==='day'?365.2422:V[view].ex[V[view].exi][0];
+const Ydraw=()=>V[view].ex[V[view].exi][0];
+const sidDay=()=>24*Y()/(Y()+1);
+const mag=()=>Y()/Ydraw();
+const VIS=20; // 時刻表中恆星與太陽標記的間距放大倍數（僅畫法，時間文字為真實值）
+// 圖中公轉角度放大 MAG 倍：把真實時間對應到「放大後的圖」時間，讓對準恆星、對準太陽的瞬間與真實數字同步
+function knots(){const sr=sidDay(),Yd=Ydraw(),sd=24*Yd/(Yd+1),a=[[0,0]];for(let n=1;n<=4;n++){a.push([n*sr,n*sd],[24*n,24*n])}return a}
+function interp(a,x,i0,i1){for(let i=1;i<a.length;i++)if(x<=a[i][i0]){const p=a[i-1],q=a[i];return p[i1]+(q[i1]-p[i1])*(x-p[i0])/((q[i0]-p[i0])||1)}return x}
+const tDraw=tr=>interp(knots(),tr,0,1),tReal=td=>interp(knots(),td,1,0);
+const synMon=()=>1/(1/PSM-1/Y());
+const pad=n=>String(n).padStart(2,'0');
+const fh=h=>{let s=Math.round(h*3600);const H=Math.floor(s/3600);s-=H*3600;const M=Math.floor(s/60);s-=M*60;return `${H} 時 ${pad(M)} 分 ${pad(s)} 秒`};
+const fd=d=>`${d.toFixed(2)} 天`;
+const deg=r=>(r*180/Math.PI);
+const md=a=>((a%TAU)+TAU)%TAU;
+const PH=['新月（朔）','眉月','上弦月','盈凸月','滿月（望）','虧凸月','下弦月','殘月'];
+
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const BG=Array.from({length:170},()=>[rnd(),rnd(),rnd()*1.2+.3,rnd()*.6+.25]);
+const SKY=Array.from({length:320},()=>[rnd()*TAU,rnd()*1.45+.08,rnd()*1.1+.4,rnd()*.6+.35]);
+
+function P(cx,cy,a,r){return [cx+r*Math.cos(a),cy-r*Math.sin(a)]}
+function line(a,b,col,w,dash){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])}
+function arrow(a,b,col,w){line(a,b,col,w);const an=Math.atan2(b[1]-a[1],b[0]-a[0]),s=8+w*2;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(b[0]-s*Math.cos(an-.45),b[1]-s*Math.sin(an-.45));ctx.lineTo(b[0]-s*Math.cos(an+.45),b[1]-s*Math.sin(an+.45));ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+function label(txt,x,y,col,al,size){ctx.font=`500 ${size||13}px "Noto Sans TC",sans-serif`;ctx.textAlign=al||'left';ctx.textBaseline='middle';const w=ctx.measureText(txt).width,x0=al==='center'?x-w/2:al==='right'?x-w:x;ctx.fillStyle='rgba(10,20,22,.72)';ctx.fillRect(x0-4,y-10,w+8,20);ctx.fillStyle=col;ctx.fillText(txt,x,y)}
+function sun(x,y,r){const g=ctx.createRadialGradient(x,y,r*.2,x,y,r*2.2);g.addColorStop(0,'rgba(255,214,90,.55)');g.addColorStop(1,'rgba(255,214,90,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.2,0,TAU);ctx.fill();const g2=ctx.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g2.addColorStop(0,'#fff3c2');g2.addColorStop(1,'#f2b632');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
+function body(x,y,r,toSun,lit,dark,alpha){ctx.globalAlpha=alpha??1;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=dark;ctx.fill();ctx.beginPath();ctx.arc(x,y,r,-(toSun-Math.PI/2),-(toSun+Math.PI/2),true);ctx.closePath();ctx.fillStyle=lit;ctx.fill();ctx.globalAlpha=1}
+function star(x,y,r,col){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;ctx.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a))}ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+function wedge(x,y,r,a1,a2,col,txt){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,r,-a1,-a2,a2>a1);ctx.closePath();ctx.fillStyle=col;ctx.globalAlpha=.28;ctx.fill();ctx.globalAlpha=1;if(txt){const m=(a1+a2)/2,p=P(x,y,m,r+16);label(txt,p[0],p[1],'#ffe7a3','center',12)}}
+
+function prep(c,x){const W=c.clientWidth,H=c.clientHeight,d=window.devicePixelRatio||1;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}x.setTransform(d,0,0,d,0,0);return [W,H]}
+const fc=(h,sec)=>{h=((h%24)+24)%24;let s=Math.round(h*3600)%86400;const H=Math.floor(s/3600);s-=H*3600;const M=Math.floor(s/60);s-=M*60;return `${pad(H)}:${pad(M)}`+(sec?`:${pad(s)}`:'')};
+const mix=(a,b,k)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`};
+function phaseDisc(x,y,r,e,a){ctx.globalAlpha=a??1;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle='#2b2f31';ctx.fill();const wax=e<Math.PI;ctx.beginPath();ctx.arc(x,y,r,-Math.PI/2,Math.PI/2,!wax);ctx.closePath();ctx.fillStyle='#f1ecdc';ctx.fill();const c=Math.cos(e);ctx.beginPath();ctx.ellipse(x,y,r*Math.abs(c)+.01,r,0,0,TAU);ctx.fillStyle=c>0?'#2b2f31':'#f1ecdc';ctx.fill();ctx.globalAlpha=1}
+const hn=h=>md(h+Math.PI)-Math.PI;
+
+function drawGround(){
+  ctx=c2;const [W,H]=prep(gv,c2),small=W<420;
+  // 示意圖：面向北方，右東左西；所有天體繞「北極（軸）」畫正圓、逆時針轉
+  const hy=H*.5,ax=W/2,py=hy-H*.1,R0=py-H*.1,amax=R0;
+  const pos=h=>[ax-R0*Math.sin(h),py-R0*Math.cos(h)];
+  const vis=h=>pos(h)[1]<hy-4;
+  const sdw=24*Ydraw()/(Ydraw()+1),sunH=view==='day'?hn(TAU*tDraw(t)/24):hn(Math.PI+TAU*t);
+  const k=Math.max(0,Math.min(1,(Math.cos(sunH)+.12)/.4));
+  const g=ctx.createLinearGradient(0,0,0,hy);g.addColorStop(0,mix('#060d16','#2f6ea5',k));g.addColorStop(1,mix('#1b2b3c',view==='day'?'#a6cfe8':'#e9a46a',k));
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,hy);
+  const rot=view==='day'?TAU*tDraw(t)/sdw:TAU*t*(1+1/Y());
+  if(k<.7){ctx.fillStyle='#e4f2f5';
+    for(const s of SKY){const a=s[0]+rot,rr=s[1]/1.53*R0*1.55,x=ax-rr*Math.sin(a),y=py-rr*Math.cos(a);if(y<0||y>hy-2||x<0||x>W)continue;ctx.globalAlpha=(1-k)*s[3];ctx.beginPath();ctx.arc(x,y,s[2],0,TAU);ctx.fill()}ctx.globalAlpha=1}
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,hy);ctx.clip();
+  ctx.beginPath();ctx.arc(ax,py,R0,0,TAU);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.setLineDash([4,6]);ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);ctx.restore();
+  line([ax,py],[ax,py-R0],'rgba(255,255,255,.3)',1,[2,4]);
+  star(ax,py,7,k<.6?'#ffffff':'rgba(255,255,255,.6)');label('北極（旋轉軸）',ax+10,py-12,'#cfe0de','left',11);
+  ctx.fillStyle='#1f3326';ctx.fillRect(0,hy,W,H*.08);
+  label('西',W*.08,hy+14,'#e6eeec','center');label('北',ax,hy+14,'#e6eeec','center');label('東',W*.92,hy+14,'#e6eeec','center');
+  if(vis(sunH)){const p=pos(sunH);sun(p[0],p[1],W*.03)}
+  if(view==='day'){
+    const sd=sidDay(),dH=TAU*24/sd-TAU;
+    label(`時鐘 ${fc(12+t,true)}`,12,18,'#ffffff','left',14);
+    for(let j=2;j>=0;j--){if(t-24*j<0)continue;const h=hn(TAU*tDraw(t-24*j)/sdw);if(!vis(h))continue;const p=pos(h);
+      star(p[0],p[1],j?8:12,j?'rgba(143,227,255,.45)':'#8fe3ff');
+      label(j===0?(k>.5?'今天（白天看不見）':'今天'):j===1?'昨天':'前天',p[0],p[1]-20,j?'#9fc9d6':'#8fe3ff','center',12)}
+    $('gnote').textContent=`同一時刻，星星每天往西移 ${deg(dH).toFixed(3)}°，每天提早 ${fh(24-sd).replace(/^0 時 /,'')}（約 4 分鐘）升起`+(mag()>1.01?`。圖中昨天、前天的位移放大約 ${Math.round(mag())} 倍示意。`:'。');
+  }else{
+    const sm=synMon(),mh=t=>hn(TAU*t*(1-1/sm)),eOf=t=>md(Math.PI+TAU*t/sm),ref=pos(0),n=Math.floor(t+.5);
+    label(`第 ${Math.floor(t)+1} 天 ${fc(24*t)}`,12,18,'#ffffff','left',14);
+    ctx.beginPath();ctx.arc(ref[0],ref[1],W*.03,0,TAU);ctx.strokeStyle='rgba(255,231,163,.8)';ctx.setLineDash([3,3]);ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
+    label('基準：正頭頂（滿月午夜）',ref[0],ref[1]-W*.03-14,'#ffe7a3','center',12);
+    const NM=['今天','昨天','前天'];
+    for(let j=Math.min(n,7);j>=0;j--){const tj=t-j,h=mh(tj);if(!vis(h))continue;const p=pos(h),rr=W*(j?.019:.026);
+      phaseDisc(p[0],p[1],rr,eOf(tj),j?.45:1);
+      label(NM[j]||`${j} 天前`,p[0],j%2?p[1]-rr-12:p[1]+rr+12,j?'#c9c3b4':'#ffe7a3','center',j?11:13)}
+    const h0=mh(t),off=deg(-h0);
+    if(!vis(h0))label('月亮在地平線下（現在看不到）',ax,hy-16,'#ffd7a8','center',12);
+    else label(Math.abs(off)<.3?'月亮正在頭頂（過中天）':off>0?`月亮在頭頂偏東 ${off.toFixed(1)}°`:`月亮已過頭頂，偏西 ${(-off).toFixed(1)}°`,ax,hy-16,'#ffd7a8','center',12);
+    $('gnote').textContent=`同一時刻，月亮每天往東移 ${(360/sm).toFixed(1)}°，到頭頂晚約 ${(360/sm*4).toFixed(1)} 分（精算約 50 分）`;
+  }
+  // timetable strip
+  const y0=H*.6,L=small?54:76,R=W-16,rows=4,rh=(H-y0-50)/rows,X=c=>L+(R-L)*c/24;
+  const sd=sidDay(),sm=synMon(),ld=sm/(sm-1),pg=Math.max(0,Math.floor((t+.5)/4))*4;
+  ctx.fillStyle='#0a1416';ctx.fillRect(0,y0-8,W,H-y0+8);
+  label(view==='day'?'每天到正頭頂（中天）的時刻（間距放大示意，時間為真實值）':'每天月亮到正頭頂（過中天）的時刻',12,y0+6,'#cfe0de','left',13);
+  const tk=view==='day'?['0','6','12','18','24']:['12','18','0','6','12'];
+  tk.forEach((s0,i)=>{if(view==='day'&&i!==2)return;const x=X(i*6);label(s0,x,y0+24,'#9fb0b0','center',11);line([x,y0+32],[x,H-8],'rgba(255,255,255,.12)',1)});
+  const dot=(x,y)=>{ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle='#0a1416';ctx.lineWidth=2;ctx.stroke()};
+  for(let r=0;r<rows;r++){
+    const yy=y0+36+rh*(r+.5);
+    line([L,yy],[R,yy],'rgba(255,255,255,.3)',4);
+    if(view==='day'){
+      label(`第 ${r+1} 天`,6,yy,'#cfe0de','left',small?11:12);
+      const sT=12-r*(24-sd),sTd=12-r*(24-sd)*VIS,sx=X(sTd);
+      line([X(12),yy-9],[X(12),yy+9],'#f2b632',3);label('太陽 12:00',X(12)+6,yy+13,'#ffe7a3','left',11);
+      line([sx,yy-9],[sx,yy+9],'#8fe3ff',3);label(`恆星 ${fc(sT,true)}`,sx-6,yy-13,'#8fe3ff','right',11);
+      const c=12+t;if(Math.floor(c/24)===r){const h=c%24,k=[[0,0],[sT,sTd],[12,12],[24,24]];let hd=h;for(let i=1;i<k.length;i++)if(h<=k[i][0]){hd=k[i-1][1]+(k[i][1]-k[i-1][1])*(h-k[i-1][0])/(k[i][0]-k[i-1][0]||1);break}dot(X(hd),yy)}
+    }else{
+      const nn=pg+r;label(`第 ${nn+1} 天`,6,yy,'#cfe0de','left',small?11:12);
+      const tt=nn*ld,start=nn-.5,xr=X((tt-start)*24);
+      line([X(12),yy-9],[X(12),yy+9],'rgba(255,231,163,.6)',2);
+      line([xr,yy-9],[xr,yy+9],'#ff6b5b',3);
+      label(`到頭頂 ${fc(24*tt)}`+(nn?`（比前一天 +${Math.round((ld-1)*1440)} 分）`:'（滿月）'),Math.min(xr+6,R-(small?150:190)),yy-13,'#ffb3aa','left',11);
+      if(t>=start&&t<start+1)dot(X((t-start)*24),yy);
+    }
+  }
+  ctx=c1;
+}
+
+function draw(){
+  ctx=c1;const [W,H]=prep(cv,c1);ctx.fillStyle='#0a1416';ctx.fillRect(0,0,W,H);
+  for(const s of BG){ctx.globalAlpha=s[3];ctx.fillStyle='#cfe8ee';ctx.beginPath();ctx.arc(s[0]*W,s[1]*H,s[2],0,TAU);ctx.fill()}ctx.globalAlpha=1;
+  const m=Math.min(W,H),small=m<420,cx=W/2,cy=H/2;
+  view==='day'?drawDay(W,H,m,cx,cy,small):drawMonth(W,H,m,cx,cy,small);
+  drawGround();
+}
+
+function drawDay(W,H,m,cx,cy,small){
+  const Yd=Ydraw(),td=tDraw(t),R=m*.3,re=m*.12,th0=-Math.PI/2,th=th0+TAU*td/(24*Yd),phi=Math.PI/2+TAU*td/(24*Yd/(Yd+1));
+  ctx.beginPath();ctx.arc(cx,cy-m*.06,R,0,TAU);ctx.strokeStyle='rgba(200,230,230,.25)';ctx.setLineDash([4,6]);ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+  const sy=cy-m*.06;
+  ctx.beginPath();ctx.arc(cx,sy,R,-th0,-th,true);ctx.strokeStyle='rgba(143,227,255,.8)';ctx.lineWidth=3;ctx.stroke();
+  sun(cx,sy,m*.06);label('太陽',cx,sy-m*.06-14,'#ffe7a3','center');
+  const E=P(cx,sy,th,R),E0=P(cx,sy,th0,R),toSun=th+Math.PI;
+  if(t>0.05){body(E0[0],E0[1],re,Math.PI/2,'#7fb8d6','#1d3a4c',.28);arrow(E0,P(E0[0],E0[1],Math.PI/2,re*1.35),'rgba(255,107,91,.45)',2)}
+  // star direction (fixed in space)
+  line(E,[E[0],8],'rgba(143,227,255,.9)',1.5,[6,5]);star(E[0],22,11,'#8fe3ff');
+  {const tx=small?'遠方恆星':'遠方恆星（方向永遠不變）',rt=E[0]>W*.55;label(tx,rt?E[0]-16:E[0]+16,22,'#8fe3ff',rt?'right':'left')}
+  line(E,[cx,sy],'rgba(242,182,50,.9)',1.5,[3,4]);
+  const gap=md(toSun-Math.PI/2),realGap=deg(TAU*t/(24*Y()));if(gap>0.002)wedge(E[0],E[1],re*1.7,Math.PI/2,Math.PI/2+gap,'#f2b632',`實際 ${realGap.toFixed(2)}°`);
+  if(mag()>1.01)label(`公轉角度放大約 ${Math.round(mag())} 倍示意`,12,H-16,'#9fb0b0','left',12);
+  body(E[0],E[1],re,toSun,'#7fb8d6','#1d3a4c');
+  ctx.beginPath();ctx.arc(E[0],E[1],re*.18,0,TAU);ctx.fillStyle='#e6eeec';ctx.fill();
+  const O=P(E[0],E[1],phi,re),O2=P(E[0],E[1],phi,re*1.55);
+  line([E[0],E[1]],O,'rgba(255,255,255,.7)',1.5);arrow(O,O2,'#ff6b5b',3);
+  ctx.beginPath();ctx.arc(O[0],O[1],5,0,TAU);ctx.fillStyle='#ff6b5b';ctx.fill();
+  const L=P(E[0],E[1],phi,re*1.55+18);label('觀察者頭頂',L[0],L[1],'#ffb3aa','center',12);
+  label('地球（俯視北極，逆時針自轉）',E[0],Math.min(H-14,E[1]+re+22),'#cfe0de','center',small?11:13);
+}
+
+function drawMonth(W,H,m,cx0,cy,small){
+  const cx=cx0+m*.07,R=m*.32,re=m*.035,rm=m*.115,rmo=m*.02,sy=cy;
+  const th0=Math.PI,th=th0+TAU*t/Y(),psi=Math.PI+TAU*t/PSM;
+  ctx.beginPath();ctx.arc(cx,sy,R,0,TAU);ctx.strokeStyle='rgba(200,230,230,.25)';ctx.setLineDash([4,6]);ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(cx,sy,R,-th0,-th,true);ctx.strokeStyle='rgba(143,227,255,.8)';ctx.lineWidth=3;ctx.stroke();
+  sun(cx,sy,m*.055);label('太陽',cx,sy-m*.055-14,'#ffe7a3','center');
+  const E=P(cx,sy,th,R),E0=P(cx,sy,th0,R);
+  if(t>.2){ctx.globalAlpha=.3;ctx.beginPath();ctx.arc(E0[0],E0[1],rm,0,TAU);ctx.strokeStyle='#cfe0de';ctx.stroke();ctx.globalAlpha=1;body(E0[0],E0[1],re,0,'#7fb8d6','#1d3a4c',.3);const M0=P(E0[0],E0[1],Math.PI,rm);body(M0[0],M0[1],rmo,0,'#e9e4d6','#3b3f42',.3);label('起點（滿月）',E0[0],E0[1]-rm-14,'#9fb0b0','center',12)}
+  ctx.beginPath();ctx.arc(E[0],E[1],rm,0,TAU);ctx.strokeStyle='rgba(207,224,222,.45)';ctx.setLineDash([3,5]);ctx.stroke();ctx.setLineDash([]);
+  const S=P(E[0],E[1],Math.PI,rm*1.6+12);
+  line(E,P(E[0],E[1],Math.PI,rm*1.6),'rgba(143,227,255,.95)',1.5,[6,5]);star(S[0],S[1],9,'#8fe3ff');
+  label(small?'恆星方向':'遠方恆星方向',Math.max(6,S[0]-10),S[1]+20,'#8fe3ff','left',12);
+  const toSun=Math.atan2(-(sy-E[1]),cx-E[0]);
+  line(E,P(E[0],E[1],toSun,rm*1.5),'rgba(242,182,50,.95)',1.5,[3,4]);
+  line(E,P(E[0],E[1],toSun+Math.PI,rm*1.3),'rgba(242,182,50,.6)',1.5,[2,4]);
+  const gap=md(toSun);if(gap>.002&&gap<Math.PI)wedge(E[0],E[1],rm*.55,Math.PI,Math.PI+gap,'#f2b632',`${deg(gap).toFixed(1)}°`);
+  body(E[0],E[1],re,toSun,'#7fb8d6','#1d3a4c');
+  const M=P(E[0],E[1],psi,rm);line(E,M,'rgba(255,107,91,.8)',2);
+  const mSun=Math.atan2(-(sy-M[1]),cx-M[0]);body(M[0],M[1],rmo,mSun,'#f1ecdc','#3b3f42');
+  ctx.beginPath();ctx.arc(M[0],M[1],rmo+3,0,TAU);ctx.strokeStyle='#ff6b5b';ctx.lineWidth=1.5;ctx.stroke();
+  const ML=P(E[0],E[1],psi,rm+22);label('月球',ML[0],ML[1],'#ffb3aa','center',12);
+  // phase inset
+  const e=md(psi-toSun),r=m*.06,bx=W-r-22,by=r+34;
+  ctx.fillStyle='rgba(10,20,22,.8)';ctx.fillRect(bx-r-14,by-r-28,2*r+28,2*r+56);
+  label('從地球看',bx,by-r-14,'#cfe0de','center',12);
+  phaseDisc(bx,by,r,e);
+  label(PH[Math.round(e/TAU*8)%8],bx,by+r+16,'#ffe7a3','center',12);
+}
+
+function readouts(){
+  const r=$('read');
+  if(view==='day'){
+    const sd=sidDay(),ns=t/sd,nd=t/24,orb=deg(TAU*t/(24*Y()));
+    r.innerHTML=`<div class="box"><div class="read">
+      <div class="row"><span>地球相對恆星自轉</span><span>${ns.toFixed(3)} 圈</span></div>
+      <div class="row"><span>地球相對太陽自轉</span><span>${nd.toFixed(3)} 圈</span></div>
+      <div class="row"><span>這段時間公轉了</span><span>${orb.toFixed(2)}°</span></div></div></div>
+      <div class="ev ${t>=sd-1e-6?'hit':''}"><span class="dot" style="background:var(--star)"></span><span><b>一個恆星日：${fh(sd)}</b><br>觀察者頭頂再次對準遠方恆星（地球真正轉了 360°）。</span></div>
+      <div class="ev ${t>=24-1e-6?'hit':''}"><span class="dot" style="background:var(--sun)"></span><span><b>一個太陽日：24 時 00 分 00 秒</b><br>還要多轉 ${deg(TAU/Y()).toFixed(3)}°（約 4 分鐘），頭頂才再次對準太陽（正午）。</span></div>`;
+  }else{
+    const sm=synMon(),orb=deg(TAU*t/Y());
+    r.innerHTML=`<div class="box"><div class="read">
+      <div class="row"><span>月球相對恆星繞了</span><span>${(t/PSM).toFixed(3)} 圈</span></div>
+      <div class="row"><span>月相循環了</span><span>${(t/sm).toFixed(3)} 次</span></div>
+      <div class="row"><span>地球這段時間公轉了</span><span>${orb.toFixed(1)}°</span></div></div></div>
+      <div class="ev hit"><span class="dot" style="background:var(--star)"></span><span><b>一個恆星月：${PSM.toFixed(2)} 天</b><br>月球回到遠方恆星方向，但地球已經往前走，此時還不是滿月。</span></div>
+      <div class="ev hit"><span class="dot" style="background:var(--sun)"></span><span><b>一個朔望月：${sm.toFixed(2)} 天</b><br>月球再次轉到太陽正對面，又是滿月。</span></div>`;
+  }
+}
+
+function calc(){
+  const y=Y(),c=$('calc');
+  if(view==='day'){
+    const sd=sidDay(),a=360/y;
+    c.innerHTML=`<h2>算算看：恆星日有多長？</h2>
+    <p class="lead">以下全是真實數字（一年 365.2422 天）；上方「速度比例」只改變圖的畫法，方便看清楚，不影響這裡的數字。</p>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>太陽日 = 24 小時</h3><p>太陽連續兩次到正南方（正午）的時間，一年平均正好 24 小時，也就是鐘錶的一天。</p></div>
+      <div class="step"><b>2</b><h3>地球每天沿軌道前進一小段</h3><p>一年繞太陽 360°，每天前進：</p><span class="f">360° ÷ ${y} ≈ ${a.toFixed(3)}°</span><p>所以地球轉完 360° 對準恆星後，還要多轉這 ${a.toFixed(2)}° 才對準太陽。</p></div>
+      <div class="step"><b>3</b><h3>一年裡偷偷多轉一圈</h3><p>一年有 ${y} 個太陽日，相對恆星卻轉了 ${y}+1 圈，多的那一圈被公轉「抵消」了。</p><span class="f">恆星日 = 24 時 × ${y} ÷ ${(y+1).toFixed(4).replace(/\.?0+$/,'')}<br>= ${fh(sd)}</span></div>
+      <div class="step"><b>4</b><h3>每天差多少？</h3><span class="f">24 時 − 恆星日 = 24 時 ÷ ${(y+1).toFixed(4).replace(/\.?0+$/,'')} = ${fh(24-sd).replace(/^0 時 /,'')}</span><p>真實世界約差 3 分 56 秒：同一顆星每天提早約 4 分鐘升起，一個月提早約 2 小時，所以不同季節看到的星空不一樣。</p></div>
+    </div>`;
+  }else{
+    const sm=synMon(),ms=360/PSM,ss=360/y,ang=360*PSM/y;
+    c.innerHTML=`<h2>算算看：朔望月有多長？</h2>
+    <p class="lead">以下數字跟著上方「速度比例」變動，目前用一年 ${y} 天計算。</p>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>恆星月 = 27.32 天</h3><p>月球相對遠方恆星繞地球一圈的時間，這是月球「真正」的公轉週期。</p></div>
+      <div class="step"><b>2</b><h3>但太陽的方向變了</h3><p>這 27.32 天裡地球也繞太陽走了：</p><span class="f">360° × 27.32 ÷ ${y} ≈ ${ang.toFixed(1)}°</span><p>所以月球還要再多走約 ${ang.toFixed(0)}° 才能再次轉到太陽正對面（滿月）。</p></div>
+      <div class="step"><b>3</b><h3>用「追趕」來算</h3><p>月球每天走 <b>${ms.toFixed(2)}°</b>，太陽方向每天移 <b>${ss.toFixed(3)}°</b>，月球每天只「追近」：</p><span class="f">${ms.toFixed(2)}° − ${ss.toFixed(3)}° = ${(ms-ss).toFixed(2)}°</span><span class="f">追滿 360°：360 ÷ ${(ms-ss).toFixed(2)} ≈ ${sm.toFixed(2)} 天</span></div>
+      <div class="step"><b>4</b><h3>寫成公式</h3><span class="f">1 ÷ 朔望月 = 1 ÷ 27.32 − 1 ÷ ${y}</span><span class="f">朔望月 ≈ ${sm.toFixed(2)} 天</span><p>朔望月就是新月到下一次新月，也是農曆的一個月，所以農曆月份有 29 天也有 30 天。</p></div>
+      <div class="step"><b>5</b><h3>月亮每天晚約 48 分鐘到頭頂</h3><p>月亮每天相對太陽往東移 ${(ms-ss).toFixed(2)}°。地球 24 小時自轉 360°，轉 1° 要 4 分鐘：</p><span class="f">${(ms-ss).toFixed(2)}° × 4 分 ≈ ${((ms-ss)*4).toFixed(1)} 分鐘</span><p>滿月那晚，午夜 12 點月亮正好在頭頂；之後每晚同一時刻，月亮都偏東一點，要晚約 48 分鐘才會到頭頂（升起、落下也一樣每天晚約 48 分）。精確算約 50 分，因為晚到的這段時間裡月亮又往東走了一點。請看地面視角下方的時刻表。</p></div>
+    </div>`;
+  }
+}
+
+function setup(){
+  const v=V[view];
+  $('ex').innerHTML=v.ex.map((e,i)=>`<option value="${i}" ${i===v.exi?'selected':''}>${e[1]}</option>`).join('');
+  $('sl').max=v.max;$('sl').step=v.step;
+  $('j1').textContent=view==='day'?'下一個恆星日':'下一個午夜 12 點';
+  $('j2').textContent=view==='day'?'下一個太陽日':'下一次月亮到頭頂';
+  $('tlabel').textContent=view==='day'?'經過時間（從某天正午、太陽與恆星同方向開始）':'經過天數（從滿月那天午夜 0 點開始）';
+  $('gcap').textContent=view==='day'?'面向北方，右東左西（示意圖）；下方為每日中天時刻':'面向北方，右東左西（示意圖）；跟著地球自轉，以滿月午夜正頭頂為基準';
+  $('scap').textContent=view==='day'?'從北極上方往下看；數字皆為真實值':'從北極上方往下看';
+  note();calc();refresh();
+}
+function note(){$('exnote').textContent=V[view].exi===0&&view==='day'?'真實比例下每天差距只有 0.986°，請看地球旁的黃色角度；換成誇張模式更容易看清楚。':V[view].exi===0?'真實比例：地球一個月大約公轉 30°，差距已經看得出來。':(view==='day'?`誇張模式：圖中公轉角度放大約 ${Math.round(mag())} 倍，讓差距看得清楚；所有文字和數字仍是真實值。`:'誇張模式：故意把公轉加快，讓差距變大，原理完全相同。')}
+function refresh(){
+  $('sl').value=t;$('tnow').textContent=view==='day'?fh(t):`第 ${Math.floor(t)+1} 天 ${fc(24*t)}`;
+  draw();readouts();
+}
+function events(t0,t1){const out=[];const per=view==='day'?[[sidDay(),'恆星日','觀察者頭頂對準遠方恆星'],[24,'太陽日','觀察者頭頂對準太陽（正午）']]:[[PSM,'恆星月','月球回到同一恆星方向'],[synMon(),'朔望月','又是滿月了']];
+  for(const [P,name,desc] of per){const k=Math.floor(t0/P+1e-9)+1;if(k*P<=t1)out.push([k*P,`第 ${k} 個${name}：${desc}`])}
+  if(view==='month'){const sm=synMon(),ld=sm/(sm-1);for(let j=0;j<8;j++){const e=j*ld;if(e>t0+1e-9&&e<=t1)out.push([e,`第 ${j+1} 天月亮到正頭頂（${fc(24*e)}）`]);
+    const mn=j;if(j>0&&mn>t0+1e-9&&mn<=t1)out.push([mn,`第 ${j+1} 天午夜 12 點：月亮還在頭頂偏東，要再約 ${Math.round((e-mn)*1440)} 分才到頭頂`])}}
+  return out.sort((a,b)=>a[0]-b[0])}
+function tick(ts){
+  if(playing){const dt=Math.min(.05,(ts-last)/1000),t0=t,slow=view==='month';let t1=view==='day'?tReal(tDraw(t)+dt*V[view].speed):t+dt*(slow?.21:V[view].speed);const hit=events(t0,t1)[0];
+    if(hit){t=hit[0];stop();$('msg').textContent='已自動暫停 — '+hit[1]}else{t=t1;if(t>=V[view].max){t=V[view].max;stop();$('msg').textContent=view==='month'?'已播到第 8 天結束，按「播放」從滿月重新開始':''}}
+    refresh()}
+  last=ts;requestAnimationFrame(tick);
+}
+function stop(){playing=false;$('play').textContent='播放'}
+$('play').onclick=()=>{if(t>=V[view].max-1e-6)t=0;playing=!playing;$('play').textContent=playing?'暫停':'播放';$('msg').textContent=''};
+$('rst').onclick=()=>{stop();$('msg').textContent='';t=0;refresh()};
+$('j1').onclick=()=>{stop();$('msg').textContent='';const P=view==='day'?sidDay():1;{let n=(Math.floor(t/P+1e-6)+1)*P;if(n>V[view].max+1e-6)n=P;t=n}refresh()};
+$('j2').onclick=()=>{stop();$('msg').textContent='';const P=view==='day'?24:synMon()/(synMon()-1);{let n=(Math.floor(t/P+1e-6)+1)*P;if(n>V[view].max+1e-6)n=P;t=n}refresh()};
+$('sl').oninput=e=>{stop();$('msg').textContent='';t=+e.target.value;refresh()};
+$('ex').onchange=e=>{V[view].exi=+e.target.value;note();calc();refresh()};
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  view=b.dataset.v;stop();t=0;$('msg').textContent='';setup();
+};
+const ro=new ResizeObserver(draw);ro.observe(cv);ro.observe(gv);
+if(document.fonts)document.fonts.ready.then(draw);
+setup();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
