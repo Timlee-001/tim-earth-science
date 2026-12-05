@@ -239,7 +239,20 @@
     var mount = document.getElementById('dc-root');
     var stage = document.getElementById('dc-stage');
     var w = +mount.getAttribute('data-w'), h = +mount.getAttribute('data-h');
+    var top = document.querySelector('.dc-top');
     function go() {
+      var fs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fs) {
+        // 全螢幕時交給教具自己縮放，外層不再縮放、也不留上方的返回列
+        stage.style.top = '0px';
+        if (top) top.style.display = 'none';
+        mount.style.transform = 'none';
+        mount.style.left = '0px';
+        mount.style.top = '0px';
+        return;
+      }
+      stage.style.top = '';
+      if (top) top.style.display = '';
       var sw = stage.clientWidth, sh = stage.clientHeight;
       var s = Math.min(sw / w, sh / h);
       mount.style.transform = 'scale(' + s + ')';
@@ -247,6 +260,8 @@
       mount.style.top = Math.max(0, (sh - h * s) / 2) + 'px';
     }
     window.addEventListener('resize', go);
+    document.addEventListener('fullscreenchange', go);
+    document.addEventListener('webkitfullscreenchange', go);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', go);
     go();
   }
