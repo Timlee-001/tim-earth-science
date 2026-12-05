@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>為什麼不是每個月都有日月食｜日食與月食教學模型｜Tim地科教具</title>
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="為什麼不是每個月都有日月食｜日食與月食教學模型｜Tim地科教具">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a2b}
+.dc-top{position:fixed;left:0;right:0;top:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0e1a2b;z-index:5}
+.dc-top a{color:#cfd8e3;font:500 14px/1 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.dc-top a:hover{color:#f5c451}
+#dc-stage{position:fixed;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+#dc-root{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0}
+.dc-rotate{display:none;position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:12px;background:#18283e;color:#eef1f5;font:500 15px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;z-index:6}
+@media (orientation:portrait) and (max-width:700px){.dc-rotate{display:block}}
+</style>
+</head>
+<body>
+<div class="dc-top"><a href="index.html">← 回到日食與月食教學模型</a></div>
+<div class="dc-rotate">把手機轉成橫向，畫面會更大、更好操作</div>
+<div id="dc-stage"><div id="dc-root" data-w="1440" data-h="860"></div></div>
+<template id="dc-tpl">
+<div style="width: 1440px; height: 860px; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px">
+
+  <div style="display: flex; align-items: baseline; gap: 16px; height: 40px">
+    <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">為什麼不是每個月都有日月食？</h1>
+    <p style="margin: 0; font-size: 16px; color: #4b6670">月球軌道（白道）和地球軌道（黃道）夾 5.14°，只有新月或滿月剛好落在兩者的交點附近，才會發生。</p>
+    <span style="flex-grow: 1"></span>
+    <a href="index.html" style="align-self: center; height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; background: #e9c46a; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M8 2 L4 6 L8 10" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>回到日食與月食</a>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700">地球繞太陽一年（從斜上方看）</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+      <svg width="688" height="580" viewBox="0 0 700 590" role="img" aria-label="斜上方看地球繞太陽，地球旁邊是傾斜的月球軌道與交點線" style="display: block; border-radius: 10px; background: #0f2128">
+        <ellipse cx="350" cy="285" rx="320" ry="134" fill="#2a9d8f" stroke="#9fe0d3" style="fill-opacity: 0.12; stroke-width: 1px; stroke-opacity: 0.3"></ellipse>
+        <ellipse cx="350" cy="285" rx="270" ry="113" fill="none" stroke="#ffffff" style="stroke-width: 1.2px; stroke-dasharray: 5 6; opacity: 0.45"></ellipse>
+        <text x="40" y="420" fill="#9fe0d3" style="font-size: 13px; opacity: 0.8">黃道面（地球軌道所在的平面）</text>
+        <path d="{{sunLineD}}" fill="none" stroke="#e9c46a" style="stroke-width: 1.5px; stroke-dasharray: 3 5; opacity: 0.6"></path>
+
+        <sc-for list="{{ghosts}}" as="g" hint-placeholder-count="4">
+          <g style="opacity: 0.55">
+            <path d="{{g.below}}" fill="none" stroke="#a3adbd" style="stroke-width: 1.2px; stroke-dasharray: 3 4"></path>
+            <path d="{{g.node}}" fill="none" stroke="#f4a261" style="stroke-width: 1.2px"></path>
+            <circle cx="{{g.x}}" cy="{{g.y}}" r="7" fill="#3a6577" stroke="#a3adbd" style="stroke-width: 1px"></circle>
+            <path d="{{g.above}}" fill="none" stroke="#9fe0d3" style="stroke-width: 1.5px"></path>
+            <text x="{{g.x}}" y="{{g.ly}}" fill="#ffffff" style="font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">{{g.label}}</text>
+          </g>
+        </sc-for>
+
+        <circle cx="350" cy="285" r="40" fill="#e9c46a" opacity="0.2"></circle>
+        <circle cx="350" cy="285" r="26" fill="#ffd84d"></circle>
+        <text x="350" y="332" fill="#ffd84d" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">太陽</text>
+
+        <path d="{{belowD}}" fill="none" stroke="#a3adbd" style="stroke-width: 2px; stroke-dasharray: 4 5"></path>
+        <path d="{{nodeD}}" fill="none" stroke="#f4a261" style="stroke-width: 2px"></path>
+        <path d="{{dropD}}" fill="none" stroke="#ffffff" style="stroke-width: 1px; stroke-dasharray: 2 3; opacity: 0.7"></path>
+        <circle cx="{{eX}}" cy="{{eY}}" r="13" fill="#3a6577" stroke="#a3adbd" style="stroke-width: 1px"></circle>
+        <path d="{{eNight}}" fill="#0f2128" style="opacity: 0.6"></path>
+        <path d="{{aboveD}}" fill="none" stroke="#9fe0d3" style="stroke-width: 2.5px"></path>
+        <circle cx="{{nmX}}" cy="{{nmY}}" r="7" fill="#2b3c42" stroke="#e9c46a" style="stroke-width: 2px"></circle>
+        <circle cx="{{fmX}}" cy="{{fmY}}" r="7" fill="#f3efe0" stroke="#ff8566" style="stroke-width: 2px"></circle>
+        <text x="{{nmLX}}" y="{{nmLY}}" fill="#ffd84d" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">新月位置</text>
+        <text x="{{fmLX}}" y="{{fmLY}}" fill="#ffb877" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">滿月位置</text>
+        <text x="{{anX}}" y="{{anY}}" fill="#f4a261" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">升交點</text>
+        <text x="{{dnX}}" y="{{dnY}}" fill="#f4a261" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">降交點</text>
+        <text x="{{eX}}" y="{{eLY}}" fill="#ffffff" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">地球</text>
+        <text x="16" y="30" fill="{{seasonCol}}" style="font-size: 16px; font-weight: 700">{{seasonText}}</text>
+        <text x="16" y="52" fill="#cfe0dd" style="font-size: 13px">交點線方向固定，地球繞太陽時，一年有兩次交點線對準太陽</text>
+        <text x="16" y="576" fill="#a3adbd" style="font-size: 12px">實線：白道在黃道面上方；虛線：在下方</text>
+        <text x="688" y="576" fill="#a3adbd" style="font-size: 12px; text-anchor: end">示意圖：白道傾角放大為 15°，月球軌道放大</text>
+      </svg>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">說明：交點與食季</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 3px solid #2a9d8f; flex-shrink: 0"></span>白道在黃道面上方的半圈</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 2px dashed #a3adbd; flex-shrink: 0"></span>白道在黃道面下方的半圈</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 3px solid #f4a261; flex-shrink: 0"></span>交點線：白道穿過黃道面的兩點（升交點、降交點）連成的線</div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">月球軌道傾斜 <b>5.14°</b>。月地距離 384,400 公里，所以月球最多可以在黃道面上方或下方約 <b>34,400 公里</b>，比地球直徑 12,742 公里大很多。新月時月影常從地球上方或下方掠過，滿月時月球也常從地球影子的上方或下方經過。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">只有交點線對準太陽的前後一段時間（<b>食季</b>）才可能發生日月食。食季大約每 <b>173.3 天</b>出現一次，一次約 <b>31 到 37 天</b>，比一個朔望月 29.53 天長，所以每個食季至少有一次日食，<b>每年至少 2 次日食</b>，最多 5 次；日食和月食合計每年 4 到 7 次。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">交點線並不是完全不動：它每年往西退約 <b>19.3°</b>，<b>18.6 年</b>轉一圈，所以食季每年大約提早 <b>19 天</b>。日月食大約每 <b>18 年 11 天 8 小時</b>（沙羅週期）重複一次相似的排列。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">本頁的日期依太陽、月球、交點的平均運動推算，和實際日期可能差 1 到 2 天，接近邊界的半影月食可能誤判。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700">從側面看：對不對得準？</h2>
+        <span style="font-size: 13px; color: #4b6670">上下方向為真實比例，左右距離已壓縮</span>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; line-height: 20px"><b>假如今天是新月（朔）</b><span style="font-weight: 700; color: {{solCol}}">{{solVerdict}}</span></div>
+      <svg width="600" height="155" viewBox="0 0 600 155" role="img" aria-label="新月時月球的影子與地球的側視圖" style="display: block; border-radius: 10px; background: #0f2128">
+        <circle cx="-70" cy="77" r="96" fill="#e9c46a"></circle>
+        <path d="M 0 77 L 600 77" fill="none" stroke="#9fe0d3" style="stroke-width: 1px; stroke-dasharray: 4 6; opacity: 0.5"></path>
+        <text x="596" y="70" fill="#9fe0d3" style="font-size: 11px; text-anchor: end; opacity: 0.8">黃道面</text>
+        <path d="{{sPenD}}" fill="#a3adbd" style="opacity: 0.22"></path>
+        <path d="{{sUmbD}}" fill="none" stroke="#e76f51" style="stroke-width: 1.5px"></path>
+        <circle cx="520" cy="77" r="20" fill="#3a6577" stroke="#a3adbd" style="stroke-width: 1px"></circle>
+        <path d="M 520 57 A 20 20 0 0 1 520 97 Z" fill="#0f2128" style="opacity: 0.6"></path>
+        <text x="520" y="116" fill="#ffffff" style="font-size: 12px; text-anchor: middle">地球</text>
+        <path d="{{sDrop}}" fill="none" stroke="#ffffff" style="stroke-width: 1px; stroke-dasharray: 2 3; opacity: 0.6"></path>
+        <circle cx="230" cy="{{sMY}}" r="5.5" fill="#f3efe0"></circle>
+        <path d="{{sMDark}}" fill="#2b3c42"></path>
+        <text x="244" y="{{sMLY}}" fill="#ffd84d" style="font-size: 12px; font-weight: 700; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">{{sMLabel}}</text>
+        <text x="6" y="144" fill="#264653" style="font-size: 12px; font-weight: 700">太陽</text>
+      </svg>
+
+      <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; line-height: 20px"><b>假如今天是滿月（望）</b><span style="font-weight: 700; color: {{lunCol}}">{{lunVerdict}}</span></div>
+      <svg width="600" height="155" viewBox="0 0 600 155" role="img" aria-label="滿月時月球與地球影子的側視圖" style="display: block; border-radius: 10px; background: #0f2128">
+        <circle cx="-70" cy="77" r="96" fill="#e9c46a"></circle>
+        <path d="M 0 77 L 600 77" fill="none" stroke="#9fe0d3" style="stroke-width: 1px; stroke-dasharray: 4 6; opacity: 0.5"></path>
+        <path d="M 240 57 L 600 46.9 L 600 107.1 L 240 97 Z" fill="#a3adbd" style="opacity: 0.16"></path>
+        <path d="M 240 57 L 600 63 L 600 91 L 240 97 Z" fill="#05090b" stroke="#e76f51" style="stroke-width: 1px; stroke-opacity: 0.7; fill-opacity: 0.8"></path>
+        <circle cx="240" cy="77" r="20" fill="#3a6577" stroke="#a3adbd" style="stroke-width: 1px"></circle>
+        <path d="M 240 57 A 20 20 0 0 1 240 97 Z" fill="#0f2128" style="opacity: 0.6"></path>
+        <text x="240" y="116" fill="#ffffff" style="font-size: 12px; text-anchor: middle">地球</text>
+        <text x="420" y="81" fill="#ff8566" style="font-size: 11px; text-anchor: middle">地球的本影</text>
+        <path d="{{lDrop}}" fill="none" stroke="#ffffff" style="stroke-width: 1px; stroke-dasharray: 2 3; opacity: 0.6"></path>
+        <circle cx="540" cy="{{lMY}}" r="5.5" fill="{{lMFill}}"></circle>
+        <text x="552" y="{{lMLY}}" fill="#ffb877" style="font-size: 12px; font-weight: 700; text-anchor: end; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">{{lMLabel}}</text>
+        <text x="6" y="144" fill="#264653" style="font-size: 12px; font-weight: 700">太陽</text>
+      </svg>
+
+      <div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; line-height: 20px"><b>{{year}} 年的食季</b><span style="font-size: 13px; color: #4b6670"><span style="display: inline-block; width: 10px; height: 10px; background: #e9c46a; margin-right: 4px"></span>新月可能有日食　<span style="display: inline-block; width: 10px; height: 10px; background: #e76f51; margin-right: 4px"></span>滿月可能有月食（本影）</span></div>
+      <svg width="600" height="90" viewBox="0 0 600 90" role="img" aria-label="這一年中可能發生日食與月食的日期範圍" style="display: block">
+        <rect x="20" y="20" width="560" height="20" fill="#ffffff" stroke="#d3dfdc"></rect>
+        <rect x="20" y="44" width="560" height="20" fill="#ffffff" stroke="#d3dfdc"></rect>
+        <path d="{{winS}}" fill="#e9c46a"></path>
+        <path d="{{winL}}" fill="#e76f51" style="opacity: 0.75"></path>
+        <sc-for list="{{nms}}" as="m" hint-placeholder-count="12">
+          <circle cx="{{m.x}}" cy="30" r="{{m.r}}" fill="#264653" stroke="#264653" style="stroke-width: {{m.sw}}"></circle>
+        </sc-for>
+        <sc-for list="{{fms}}" as="m" hint-placeholder-count="12">
+          <circle cx="{{m.x}}" cy="54" r="{{m.r}}" fill="#ffffff" stroke="#264653" style="stroke-width: {{m.sw}}"></circle>
+        </sc-for>
+        <path d="{{nowD}}" fill="none" stroke="#2a9d8f" style="stroke-width: 3px"></path>
+        <sc-for list="{{months}}" as="mo" hint-placeholder-count="12">
+          <text x="{{mo.x}}" y="82" fill="#4b6670" style="font-size: 11px; text-anchor: middle">{{mo.n}}</text>
+        </sc-for>
+      </svg>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <span style="font-size: 13px; line-height: 28px; color: #4b6670">推算結果：</span>
+        <sc-for list="{{events}}" as="ev" hint-placeholder-count="5">
+          <button type="button" onClick="{{ev.go}}" style="height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid {{ev.border}}; background: {{ev.bg}}; color: #264653; font: 700 13px/18px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{ev.text}}</button>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 18px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>日期</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{dateLabel}}</span></span>
+      <input type="range" min="1" max="{{nDays}}" step="1" value="{{doy}}" onChange="{{onDoy}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>1 月</span><span>4 月</span><span>7 月</span><span>10 月</span><span>12 月</span></span>
+    </label>
+    <label style="width: 210px; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>年份</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{year}} 年</span></span>
+      <input type="range" min="2026" max="2045" step="1" value="{{year}}" onChange="{{onYear}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>2026</span><span>2045</span></span>
+    </label>
+    <div style="display: flex; gap: 8px">
+      <div style="width: 128px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">太陽離交點</div><div style="font-size: 19px; font-weight: 700; color: #b5573f">{{uLabel}}</div></div>
+      <div style="width: 150px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670; white-space: nowrap">新月時離黃道面</div><div style="font-size: 19px; font-weight: 700; color: #b5573f; white-space: nowrap">{{zLabel}}</div></div>
+      <div style="width: 112px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">這天月齡</div><div style="font-size: 19px; font-weight: 700; color: #264653">{{ageLabel}}</div></div>
+    </div>
+  </div>
+</div>
+</template>
+<script type="text/plain" id="dc-logic" data-props='{"$preview":{"width":1440,"height":860}}'>
+var D2R = Math.PI / 180, SYN = 29.530589;
+var ZMAX = 384400 * Math.sin(5.14 * D2R);   // 約 34,440 公里
+var LIM_S = 6371 + 3500, LIM_P = 8340 + 1737, LIM_U = 4690 + 1737, LIM_T = 4690 - 1737;
+var INC = 15 * D2R;
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function comma(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function wrap(a) { return ((a % 360) + 360) % 360; }
+function nDays(y) { return (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 366 : 365; }
+function nOf(y, d) { return (y - 2000) * 365.25 - 1.5 + d; }
+function sunL(n) { return wrap(280.46 + 0.9856474 * n); }
+function nodeL(n) { return wrap(125.04 - 0.0529538 * n); }
+function md(y, d) { var t = new Date(Date.UTC(y, 0, 1) + (d - 1) * 864e5); return (t.getUTCMonth() + 1) + ' 月 ' + t.getUTCDate() + ' 日'; }
+function P(X, Y, Z) { return [350 + X, 285 - Y * 0.42 - Z * 0.9]; }
+function orbit(ex, ey, r, om, a0, a1) {
+  var d = '', n = 36;
+  for (var i = 0; i <= n; i++) {
+    var f = a0 + (a1 - a0) * i / n;
+    var X = r * (Math.cos(f) * Math.cos(om) - Math.sin(f) * Math.cos(INC) * Math.sin(om));
+    var Y = r * (Math.cos(f) * Math.sin(om) + Math.sin(f) * Math.cos(INC) * Math.cos(om));
+    var Z = r * Math.sin(f) * Math.sin(INC);
+    var p = P(ex + X, ey + Y, Z);
+    d += (i ? ' L ' : 'M ') + f2(p[0]) + ' ' + f2(p[1]);
+  }
+  return d;
+}
+function onOrbit(ex, ey, r, om, f) {
+  var X = r * (Math.cos(f) * Math.cos(om) - Math.sin(f) * Math.cos(INC) * Math.sin(om));
+  var Y = r * (Math.cos(f) * Math.sin(om) + Math.sin(f) * Math.cos(INC) * Math.cos(om));
+  return { s: P(ex + X, ey + Y, r * Math.sin(f) * Math.sin(INC)), g: P(ex + X, ey + Y, 0) };
+}
+function yearEvents(y) {
+  var n0 = nOf(y, 1), n1 = nOf(y, nDays(y) + 1), out = [];
+  var k = Math.floor((n0 - 5.26) / SYN * 2) / 2 - 0.5;
+  for (; ; k += 0.5) {
+    var n = 5.26 + k * SYN;
+    if (n >= n1) break;
+    if (n < n0) continue;
+    var full = Math.abs(k % 1) > 0.25;
+    var z = ZMAX * Math.sin((sunL(n) - nodeL(n)) * D2R), az = Math.abs(z), kind = '';
+    if (!full && az < LIM_S) kind = '日食';
+    if (full && az < LIM_P) kind = az < LIM_T ? '月全食' : az < LIM_U ? '月偏食' : '半影月食';
+    out.push({ d: n - n0 + 1, full: full, kind: kind });
+  }
+  return out;
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { year: 2026, doy: 48, playing: false, help: null };
+    this.timer = null;
+  }
+  componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
+  stopPlay() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  togglePlay() {
+    var self = this;
+    if (this.timer) { this.stopPlay(); this.setState({ playing: false }); return; }
+    this.timer = setInterval(function () {
+      self.setState(function (s) {
+        var d = s.doy + 1;
+        if (d > nDays(s.year)) { return s.year < 2045 ? { year: s.year + 1, doy: 1 } : { doy: 1 }; }
+        return { doy: d };
+      });
+    }, 90);
+    this.setState({ playing: true });
+  }
+  renderVals() {
+    var self = this, s = this.state, y = s.year, ND = nDays(y), doy = Math.min(s.doy, ND);
+    var n = nOf(y, doy), L = sunL(n), Om = nodeL(n), u = wrap(L - Om);
+    var zN = ZMAX * Math.sin(u * D2R), zF = -zN;
+    var near = Math.min(u % 180, 180 - (u % 180));
+    var lonE = (L + 180) * D2R, om = Om * D2R, R = 270;
+    var EX = R * Math.cos(lonE), EY = R * Math.sin(lonE), e = P(EX, EY, 0);
+    var rm = 64;
+    var fN = (L - Om) * D2R;
+    var nm = onOrbit(EX, EY, rm, om, fN), fm = onOrbit(EX, EY, rm, om, fN + Math.PI);
+    var an = P(EX + 1.25 * rm * Math.cos(om), EY + 1.25 * rm * Math.sin(om), 0), dn = P(EX - 1.25 * rm * Math.cos(om), EY - 1.25 * rm * Math.sin(om), 0);
+    var nd1 = P(EX + 1.1 * rm * Math.cos(om), EY + 1.1 * rm * Math.sin(om), 0), nd2 = P(EX - 1.1 * rm * Math.cos(om), EY - 1.1 * rm * Math.sin(om), 0);
+    var beyond = P(EX * 1.22, EY * 1.22, 0);
+    var ghosts = [0, 90, 180, 270].map(function (lg) {
+      var a = lg * D2R, gx = R * Math.cos(a), gy = R * Math.sin(a), p = P(gx, gy, 0);
+      var al = Math.abs(Math.sin(a - om)) < 0.29;
+      var q1 = P(gx + 48 * Math.cos(om), gy + 48 * Math.sin(om), 0), q2 = P(gx - 48 * Math.cos(om), gy - 48 * Math.sin(om), 0);
+      return {
+        x: f2(p[0]), y: f2(p[1]), ly: f2(p[1] + 34), label: al ? '食季' : '',
+        above: orbit(gx, gy, 38, om, 0, Math.PI), below: orbit(gx, gy, 38, om, Math.PI, 2 * Math.PI),
+        node: 'M ' + f2(q1[0]) + ' ' + f2(q1[1]) + ' L ' + f2(q2[0]) + ' ' + f2(q2[1])
+      };
+    });
+    var inSeason = near < 17;
+    // 側視
+    var k = 20 / 6371, clampY = function (z) { return Math.max(-70, Math.min(70, z * k)); };
+    var sY = 77 - clampY(zN), lY = 77 - clampY(zF);
+    var sPen = function (x) { return 5.5 + (x - 230) / 290 * (11 - 5.5); };
+    var sPenD = 'M 230 ' + f2(sY - 5.5) + ' L 600 ' + f2(sY - sPen(600)) + ' L 600 ' + f2(sY + sPen(600)) + ' L 230 ' + f2(sY + 5.5) + ' Z';
+    var sUmbD = 'M 230 ' + f2(sY) + ' L 600 ' + f2(sY);
+    var solHit = Math.abs(zN) < LIM_S, az = Math.abs(zN);
+    var lunKind = az < LIM_T ? '月全食' : az < LIM_U ? '月偏食' : az < LIM_P ? '半影月食' : '';
+    var side = function (z) { return z > 0 ? '上方' : '下方'; };
+    var ev = yearEvents(y), X = function (d) { return 20 + (d - 1) / (ND - 1) * 560; };
+    var nms = [], fms = [], events = [];
+    ev.forEach(function (o) {
+      var item = { x: f2(X(o.d)), r: o.kind ? 6 : 3.5, sw: o.kind ? 2.5 : 1 };
+      (o.full ? fms : nms).push(item);
+      if (o.kind) {
+        var dd = Math.round(o.d), on = Math.abs(dd - doy) <= 1;
+        events.push({ text: md(y, dd).replace(' 月 ', '/').replace(' 日', '') + ' ' + o.kind, bg: on ? '#e9c46a' : '#ffffff', border: on ? '#e9c46a' : '#aebfbb', go: function () { self.stopPlay(); self.setState({ doy: dd, playing: false }); } });
+      }
+    });
+    var winS = '', winL = '', st = -1, stL = -1;
+    for (var d = 1; d <= ND + 1; d++) {
+      var ok = false, okL = false;
+      if (d <= ND) { var nn = nOf(y, d), zz = Math.abs(ZMAX * Math.sin((sunL(nn) - nodeL(nn)) * D2R)); ok = zz < LIM_S; okL = zz < LIM_U; }
+      if (ok && st < 0) st = d; if (!ok && st > 0) { winS += 'M ' + f2(X(st)) + ' 20 H ' + f2(X(d - 1)) + ' V 40 H ' + f2(X(st)) + ' Z '; st = -1; }
+      if (okL && stL < 0) stL = d; if (!okL && stL > 0) { winL += 'M ' + f2(X(stL)) + ' 44 H ' + f2(X(d - 1)) + ' V 64 H ' + f2(X(stL)) + ' Z '; stL = -1; }
+    }
+    var months = [];
+    for (var m = 0; m < 12; m++) { var dm = (Date.UTC(y, m, 15) - Date.UTC(y, 0, 1)) / 864e5 + 1; months.push({ x: f2(X(dm)), n: (m + 1) + '月' }); }
+    var age = (((n - 5.26) / SYN) % 1 + 1) % 1 * SYN;
+    return {
+      sunLineD: 'M 350 285 L ' + f2(beyond[0]) + ' ' + f2(beyond[1]),
+      ghosts: ghosts,
+      eX: f2(e[0]), eY: f2(e[1]), eLY: f2(e[1] + 32),
+      eNight: (function () { var dx = Math.cos(lonE), dy = -Math.sin(lonE) * 0.42, l = Math.hypot(dx, dy); dx /= l; dy /= l; var a = Math.atan2(dy, dx) * 180 / Math.PI; return 'M ' + f2(e[0] - 13 * dy) + ' ' + f2(e[1] + 13 * dx) + ' A 13 13 0 0 0 ' + f2(e[0] + 13 * dy) + ' ' + f2(e[1] - 13 * dx) + ' Z'; })(),
+      aboveD: orbit(EX, EY, rm, om, 0, Math.PI), belowD: orbit(EX, EY, rm, om, Math.PI, 2 * Math.PI),
+      nodeD: 'M ' + f2(nd1[0]) + ' ' + f2(nd1[1]) + ' L ' + f2(nd2[0]) + ' ' + f2(nd2[1]),
+      dropD: 'M ' + f2(nm.s[0]) + ' ' + f2(nm.s[1]) + ' L ' + f2(nm.g[0]) + ' ' + f2(nm.g[1]) + ' M ' + f2(fm.s[0]) + ' ' + f2(fm.s[1]) + ' L ' + f2(fm.g[0]) + ' ' + f2(fm.g[1]),
+      nmX: f2(nm.s[0]), nmY: f2(nm.s[1]), fmX: f2(fm.s[0]), fmY: f2(fm.s[1]),
+      nmLX: f2(nm.s[0]), nmLY: f2(nm.s[1] - 13), fmLX: f2(fm.s[0]), fmLY: f2(fm.s[1] - 13),
+      anX: f2(an[0]), anY: f2(an[1] + 4), dnX: f2(dn[0]), dnY: f2(dn[1] + 4),
+      seasonText: inSeason ? '食季：交點線幾乎對準太陽，新月、滿月可能發生日月食' : '不是食季：交點線沒有對準太陽',
+      seasonCol: inSeason ? '#ffd84d' : '#cfe0dd',
+      sPenD: sPenD, sUmbD: sUmbD, sMY: f2(sY), sMDark: 'M 230 ' + f2(sY - 5.5) + ' A 5.5 5.5 0 0 1 230 ' + f2(sY + 5.5) + ' Z',
+      sDrop: 'M 230 77 L 230 ' + f2(sY), sMLY: f2(sY + (sY < 77 ? -8 : 16)),
+      sMLabel: Math.abs(zN) * k > 70 ? '月球（在畫面外，' + side(zN) + comma(az) + ' 公里）' : '月球：黃道面' + side(zN) + ' ' + comma(az) + ' 公里',
+      solVerdict: solHit ? '月影落在地球上：會有日食' : '月影從地球' + side(zN) + '經過：沒有日食',
+      solCol: solHit ? '#b5573f' : '#4b6670',
+      lMY: f2(lY), lDrop: 'M 540 77 L 540 ' + f2(lY), lMLY: f2(lY + (lY < 77 ? -10 : 18)),
+      lMFill: az < LIM_T ? '#a8502c' : az < LIM_U ? '#c9a48a' : '#f3efe0',
+      lMLabel: Math.abs(zF) * k > 70 ? '月球（在畫面外，' + side(zF) + comma(az) + ' 公里）' : '月球：黃道面' + side(zF) + ' ' + comma(az) + ' 公里',
+      lunVerdict: lunKind ? '會有' + lunKind : '從地影' + side(zF) + '經過：沒有月食',
+      lunCol: lunKind ? '#b5573f' : '#4b6670',
+      year: y, doy: doy, nDays: ND, dateLabel: y + ' 年 ' + md(y, doy),
+      winS: winS, winL: winL, nms: nms, fms: fms, events: events, months: months,
+      nowD: 'M ' + f2(X(doy)) + ' 14 V 70',
+      uLabel: near.toFixed(1) + '°', zLabel: comma(az) + ' 公里', ageLabel: age.toFixed(1) + ' 天',
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      helpLeft: s.help === 'left',
+      togglePlay: function () { self.togglePlay(); },
+      onDoy: function (e) { self.stopPlay(); self.setState({ doy: parseInt(e.target.value, 10), playing: false }); },
+      onYear: function (e) { self.setState({ year: parseInt(e.target.value, 10) }); },
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      closeHelp: function () { self.setState({ help: null }); }
+    };
+  }
+}
+</script>
+<script src="../dc-lite.js"></script>
+</body>
+</html>

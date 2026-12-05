@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>日食與月食教學模型</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+</helmet>
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: baseline; gap: 16px; height: 40px">
+    <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">日食與月食教學模型</h1>
+    <p style="margin: 0; font-size: 16px; color: #4b6670">日食：月球擋住太陽，影子落在地球上。月食：月球走進地球的影子。</p>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670; align-self: center">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="align-self: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">太空中的影子（側面看）</h2>
+        <span style="width: 4px"></span>
+        <button type="button" onClick="{{setSolar}}" aria-pressed="{{isSolar}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{solBorder}}; background: {{solBg}}; color: {{solFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">日食</button>
+        <button type="button" onClick="{{setLunar}}" aria-pressed="{{isLunar}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{lunBorder}}; background: {{lunBg}}; color: {{lunFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">月食</button>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+        <a href="Season.dc.html" style="height: 36px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; background: #e9c46a; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px; white-space: nowrap">為什麼不是每月都有<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg></a>
+      </div>
+
+      <svg width="688" height="420" viewBox="0 0 700 427" role="img" aria-label="{{leftAria}}" style="display: block; border-radius: 10px; background: #0f2128">
+        <defs>
+          <clipPath id="eclEarthClip"><circle cx="{{eX}}" cy="213" r="{{eR}}"></circle></clipPath>
+          <clipPath id="eclMoonClipL"><circle cx="{{mX}}" cy="{{mY}}" r="{{mR}}"></circle></clipPath>
+        </defs>
+        <circle cx="-150" cy="213" r="215" fill="#e9c46a" opacity="0.16"></circle>
+        <circle cx="-150" cy="213" r="200" fill="#e9c46a"></circle>
+        <text x="14" y="28" fill="#264653" style="font-size: 14px; font-weight: 700">太陽</text>
+        <text x="14" y="46" fill="#264653" style="font-size: 12px">（在很遠的地方）</text>
+        <path d="{{raysD}}" fill="none" stroke="#e9c46a" style="stroke-width: 1px; stroke-dasharray: 4 5; opacity: 0.55"></path>
+
+        <path d="{{penD}}" fill="#a3adbd" style="opacity: 0.16"></path>
+        <path d="{{penEdge}}" fill="none" stroke="#a3adbd" style="stroke-width: 1px; opacity: 0.6"></path>
+        <path d="{{umbD}}" fill="#05090b" stroke="#e76f51" style="stroke-width: 1px; stroke-opacity: 0.7; fill-opacity: 0.75"></path>
+        <path d="{{antD}}" fill="#05090b" stroke="#f4a261" style="stroke-width: 1px; stroke-opacity: 0.8; fill-opacity: 0.5"></path>
+
+        <circle cx="{{eX}}" cy="213" r="{{eR}}" fill="#3a6577" stroke="#a3adbd" style="stroke-width: 1px; stroke-opacity: 0.5"></circle>
+        <path d="{{eNight}}" fill="#0f2128" style="opacity: 0.6"></path>
+        <g style="clip-path: url(#eclEarthClip)">
+          <path d="{{penD}}" fill="#05090b" style="opacity: {{ePenOp}}"></path>
+          <path d="{{umbD}}" fill="#05090b" style="opacity: 0.85"></path>
+          <path d="{{antD}}" fill="#05090b" style="opacity: 0.6"></path>
+        </g>
+
+        <circle cx="{{mX}}" cy="{{mY}}" r="{{mR}}" fill="#f3efe0"></circle>
+        <path d="{{mDark}}" fill="#2b3c42"></path>
+        <g style="clip-path: url(#eclMoonClipL)">
+          <path d="{{lPenD}}" fill="#05090b" style="opacity: 0.35"></path>
+          <path d="{{lUmbD}}" fill="{{lUmbFill}}" style="opacity: 0.92"></path>
+        </g>
+
+        <path d="{{obsD}}" fill="none" stroke="#12303a" style="stroke-width: 5px; stroke-linecap: round"></path>
+        <path d="{{obsD}}" fill="none" stroke="#f4a261" style="stroke-width: 3px; stroke-linecap: round"></path>
+        <circle cx="{{obsHX}}" cy="{{obsHY}}" r="4.5" fill="#f2d3b8" stroke="#12303a" style="stroke-width: 1.5px"></circle>
+
+        <text x="{{lbAX}}" y="{{lbAY}}" fill="#ffffff" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">{{lbA}}</text>
+        <text x="{{lbBX}}" y="{{lbBY}}" fill="#ffffff" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">{{lbB}}</text>
+        <text x="{{lbUX}}" y="{{lbUY}}" fill="#ff8566" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">{{lbU}}</text>
+        <text x="{{lbPX}}" y="{{lbPY}}" fill="#cfd6df" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">{{lbP}}</text>
+        <text x="{{lbOX}}" y="{{lbOY}}" fill="#ffb877" style="font-size: 13px; font-weight: 700; text-anchor: {{lbOAnchor}}; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">{{lbO}}</text>
+
+        <path d="{{dimD}}" fill="none" stroke="#9fe0d3" style="stroke-width: 1.5px"></path>
+        <text x="{{dimX}}" y="396" fill="#9fe0d3" style="font-size: 13px; text-anchor: middle">{{dimLabel}}</text>
+        <text x="12" y="418" fill="#a3adbd" style="font-size: 12px">{{leftCaption}}</text>
+        <text x="688" y="418" fill="#a3adbd" style="font-size: 12px; text-anchor: end">示意圖：距離已壓縮，大小已放大</text>
+      </svg>
+
+      <div style="display: flex; align-items: center; gap: 6px; height: 40px">
+        <span style="font-size: 13px; color: #4b6670; margin-right: 2px">快速設定</span>
+        <sc-for list="{{presets}}" as="p" hint-placeholder-count="3">
+          <button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid {{p.border}}; background: {{p.bg}}; color: {{p.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{p.name}}</button>
+        </sc-for>
+        <span style="flex-grow: 1; font-size: 13px; line-height: 17px; color: #4b6670; text-align: right">{{presetNote}}</span>
+      </div>
+
+      <sc-if value="{{isSolar}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; gap: 16px">
+          <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+            <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>月地距離</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{distLabel}}</span></span>
+            <input type="range" min="356500" max="406700" step="100" value="{{dist}}" onChange="{{onDist}}" style="width: 100%; margin: 4px 0 0; height: 24px">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: #4b6670"><span>近 356,500</span><span>平均 384,400</span><span>遠 406,700 公里</span></span>
+          </label>
+          <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+            <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>你離月影中心線多遠</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{csLabel}}</span></span>
+            <input type="range" min="0" max="4200" step="10" value="{{cs}}" onChange="{{onCs}}" style="width: 100%; margin: 4px 0 0; height: 24px">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: #4b6670"><span>正中央 0</span><span>半影邊緣約 {{penEdgeKm}}</span></span>
+          </label>
+        </div>
+      </sc-if>
+      <sc-if value="{{isLunar}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; gap: 16px">
+          <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+            <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>月地距離</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{ldLabel}}</span></span>
+            <input type="range" min="356500" max="406700" step="100" value="{{ld}}" onChange="{{onLd}}" style="width: 100%; margin: 4px 0 0; height: 24px">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: #4b6670"><span>近 356,500</span><span>平均 384,400</span><span>遠 406,700 公里</span></span>
+          </label>
+          <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+            <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>食甚時月球離地影中心</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{clLabel}}</span></span>
+            <input type="range" min="0" max="11000" step="50" value="{{cl}}" onChange="{{onCl}}" style="width: 100%; margin: 4px 0 0; height: 24px">
+            <span style="display: flex; justify-content: space-between; font-size: 12px; line-height: 16px; color: #4b6670"><span>全食 &lt; {{limT}}</span><span>偏食 &lt; {{limU}}</span><span>半影 &lt; {{limP}}</span></span>
+          </label>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">圖例：太空中的影子</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 16px; background: #05090b; border: 1px solid #e76f51; flex-shrink: 0"></span><span><b>本影</b>：完全照不到太陽光。在月影本影裡看到日全食；月球在地影本影裡就是月全食。</span></div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 16px; background: #c8ced6; flex-shrink: 0"></span><span><b>半影</b>：只照到一部分太陽光。在月影半影裡看到日偏食；月球在地影半影裡只是稍微變暗（半影月食）。</span></div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 16px; background: #05090b; border: 1px solid #f4a261; flex-shrink: 0"></span><span><b>偽本影</b>：月球離地球太遠時，本影的尖端碰不到地面，延伸出去的區域。站在這裡看到日環食。</span></div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 2px dashed #e9c46a; flex-shrink: 0"></span><span>從太陽上下兩邊射來的光線，決定影子的形狀。</span></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">月球本影長約 <b>374,000 公里</b>，而月地距離在 <b>356,500 到 406,700 公里</b>之間變動。月球在近地點時，本影碰得到地面，可能出現日全食；在平均距離或遠地點時，本影碰不到地面，只能看到日環食。所以日環食比日全食更常發生。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">地球本影長約 <b>138 萬公里</b>，是月地距離的 3.6 倍。在月球的距離上，地球本影直徑約 <b>9,400 公里</b>（含大氣放大約 2%），大約是月球直徑的 2.7 倍，所以月全食可以持續很久。月球在遠地點時，地影本影稍微小一點，但月球走得比較慢，所以最長的月全食多半發生在月球接近遠地點的時候。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">圖中月球的高低，代表「此刻月球離太陽—地球連線多遠」。日食圖中本影的寬度另外放大，方便看見；判斷全食或偏食仍用真實數字。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">從地球上看</h2>
+        <span style="flex-grow: 1; font-size: 13px; color: #4b6670">{{rightSub}}</span>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="644" height="330" viewBox="0 0 600 308" role="img" aria-label="{{rightAria}}" style="display: block; border-radius: 10px; background: {{skyCol}}">
+        <defs>
+          <radialGradient id="eclCorona"><stop offset="0.45" style="stop-color: #ffffff; stop-opacity: 0.95"></stop><stop offset="0.6" style="stop-color: #dfe9ff; stop-opacity: 0.45"></stop><stop offset="1" style="stop-color: #9fb8ff; stop-opacity: 0"></stop></radialGradient>
+          <clipPath id="eclMoonClipR"><circle cx="{{rmX}}" cy="{{rmY}}" r="{{rmR}}"></circle></clipPath>
+        </defs>
+        <g style="opacity: {{starOp}}">
+          <sc-for list="{{stars}}" as="st" hint-placeholder-count="30">
+            <circle cx="{{st.x}}" cy="{{st.y}}" r="{{st.r}}" fill="#e4f2f5"></circle>
+          </sc-for>
+        </g>
+
+        <sc-if value="{{isSolar}}" hint-placeholder-val="{{ true }}">
+          <g>
+            <circle cx="300" cy="148" r="{{coronaR}}" fill="url(#eclCorona)" style="opacity: {{coronaOp}}"></circle>
+            <circle cx="300" cy="148" r="92" fill="#ffd84d" style="opacity: {{sunOp}}"></circle>
+            <circle cx="{{rmX}}" cy="{{rmY}}" r="{{rmR}}" fill="{{skyCol}}"></circle>
+            <circle cx="{{rmX}}" cy="{{rmY}}" r="{{rmR}}" fill="none" stroke="#9fe0d3" style="stroke-width: 1.5px; stroke-dasharray: 4 5; opacity: 0.75"></circle>
+            <text x="{{rmX}}" y="{{rmLY}}" fill="#9fe0d3" style="font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px; opacity: {{mLabOp}}">月球（新月，平常看不見）</text>
+            <rect x="0" y="268" width="600" height="40" fill="{{groundCol}}"></rect>
+            <text x="20" y="293" fill="#ffffff" style="font-size: 16px; font-weight: 700">東</text>
+            <text x="300" y="293" fill="#ffffff" style="font-size: 16px; font-weight: 700; text-anchor: middle">南方天空</text>
+            <text x="580" y="293" fill="#ffffff" style="font-size: 16px; font-weight: 700; text-anchor: end">西</text>
+            <path d="M 470 30 L 400 30 M 410 24 L 400 30 L 410 36" fill="none" stroke="#ffffff" style="stroke-width: 2px; opacity: 0.75"></path>
+            <text x="480" y="35" fill="#ffffff" style="font-size: 12px; opacity: 0.85">月球由西往東移動</text>
+          </g>
+        </sc-if>
+        <sc-if value="{{isLunar}}" hint-placeholder-val="{{ false }}">
+          <g>
+            <circle cx="300" cy="140" r="{{lPr}}" fill="#ffffff" stroke="#ffffff" style="fill-opacity: 0.05; stroke-width: 1px; stroke-dasharray: 3 5; stroke-opacity: 0.45"></circle>
+            <circle cx="300" cy="140" r="{{lUr}}" fill="#000000" stroke="#ff8566" style="fill-opacity: 0.3; stroke-width: 1.5px; stroke-dasharray: 5 5; stroke-opacity: 0.8"></circle>
+            <text x="300" y="{{lPLY}}" fill="#cfd6df" style="font-size: 12px; text-anchor: middle">地球的半影（眼睛看不到邊界）</text>
+            <text x="300" y="{{lULY}}" fill="#ff8566" style="font-size: 12px; text-anchor: middle">地球的本影</text>
+            <circle cx="{{rmX}}" cy="{{rmY}}" r="{{rmR}}" fill="#f3efe0"></circle>
+            <g style="clip-path: url(#eclMoonClipR)">
+              <circle cx="300" cy="140" r="{{lPr}}" fill="#0b1622" style="opacity: 0.3"></circle>
+              <circle cx="300" cy="140" r="{{lUr}}" fill="{{rUmbFill}}" style="opacity: 0.95"></circle>
+            </g>
+            <rect x="0" y="268" width="600" height="40" fill="#1a2b24"></rect>
+            <text x="20" y="293" fill="#ffffff" style="font-size: 16px; font-weight: 700">東</text>
+            <text x="300" y="293" fill="#ffffff" style="font-size: 16px; font-weight: 700; text-anchor: middle">夜空（滿月）</text>
+            <text x="580" y="293" fill="#ffffff" style="font-size: 16px; font-weight: 700; text-anchor: end">西</text>
+            <path d="M 470 30 L 400 30 M 410 24 L 400 30 L 410 36" fill="none" stroke="#ffffff" style="stroke-width: 2px; opacity: 0.75"></path>
+            <text x="480" y="35" fill="#ffffff" style="font-size: 12px; opacity: 0.85">月球由西往東移動</text>
+          </g>
+        </sc-if>
+        <text x="16" y="28" fill="#ffffff" style="font-size: 15px; font-weight: 700; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">{{phaseNow}}</text>
+      </svg>
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 13px; line-height: 18px; color: #4b6670">各階段時刻（相對於食甚，時:分）</div>
+        <div style="display: flex; gap: 6px">
+          <sc-for list="{{contacts}}" as="ct" hint-placeholder-count="5">
+            <div style="flex: 1 1 0; min-width: 0; border-radius: 8px; padding: 4px 6px; background: {{ct.bg}}; border: 1px solid {{ct.border}}; color: {{ct.fg}}; text-align: center"><div style="font-size: 13px; line-height: 17px; white-space: nowrap">{{ct.name}}</div><div style="font-size: 15px; line-height: 19px; font-weight: 700; white-space: nowrap">{{ct.time}}</div></div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="8">
+          <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 5px 8px"><div style="font-size: 13px; line-height: 18px; color: #4b6670; white-space: nowrap">{{c.k}}</div><div style="font-size: 16px; line-height: 22px; font-weight: 700; color: #b5573f; white-space: nowrap">{{c.v}}</div></div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 18px; color: {{noteCol}}; font-weight: {{noteWeight}}">{{rightNote}}</p>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">說明：從地球上看</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>日食五個階段</b>：初虧（月球剛碰到太陽）→ 食既（全食或環食開始）→ 食甚（遮得最多）→ 生光（全食或環食結束）→ 復圓（月球離開太陽）。日偏食沒有食既和生光。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>月食七個階段</b>：半影食始 → 初虧（碰到本影）→ 食既 → 食甚 → 生光 → 復圓 → 半影食終。半影食時月面只稍微變暗，肉眼常看不出來。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>為什麼月全食是紅色？</b>太陽光穿過地球大氣時，藍光被散射掉，紅光被折射進地球的影子裡，把月球照成紅銅色。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>食分</b>：被遮住的部分占直徑的比例。日食食分大於 1 表示月球看起來比太陽大（全食）。月食食分是月球進入本影的深度。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>時間</b>：月球相對影子每小時約移動 3,400 公里。模型沒有計算地球自轉，所以日食的實際時間會更長一些：真實的日全食最長約 7 分 32 秒，月全食最長約 1 小時 47 分。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #b5573f; font-weight: 700">看日食一定要用合格的日食眼鏡或減光濾鏡，不可以用肉眼、太陽眼鏡或望遠鏡直接看太陽。月食可以直接用眼睛看。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>時間：拖曳看月球移動（中間是食甚）</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{tLabel}}</span></span>
+      <input type="range" min="{{tMin}}" max="{{tMax}}" step="0.5" value="{{t}}" onChange="{{onT}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>{{tMinLabel}}</span><span>食甚</span><span>{{tMaxLabel}}</span></span>
+    </label>
+
+    <button type="button" onClick="{{toMax}}" style="height: 52px; padding: 0 16px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">跳到食甚</button>
+
+    <div style="display: flex; gap: 8px">
+      <div style="width: 132px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">這次是</div><div style="font-size: 19px; font-weight: 700; color: #264653; white-space: nowrap">{{typeName}}</div></div>
+      <div style="width: 132px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">{{coverKey}}</div><div style="font-size: 19px; font-weight: 700; color: #b5573f">{{coverNow}}</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+var AM = 10800 / Math.PI;           // 弧度換角分
+var RS = 696000, DS = 1.496e8;      // 太陽半徑、日地平均距離（公里）
+var RM = 1737.4, RE = 6371;         // 月球、地球半徑
+var V = 3400;                       // 月球相對影子的速度（公里/小時）
+// 月球距離 d 處的地球本影、半影半徑（含大氣放大約 2%），以及月球相對影子的速度（近地點較快）
+function lunGeo(d) { return { RU: 1.02 * (RE - d * (RS - RE) / DS), RP: 1.02 * (RE + d * (RS + RE) / DS), LV: V * 384400 / d }; }
+var CY = 213;
+
+function f1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function comma(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function mix(a, b, t) {
+  var o = '#';
+  for (var i = 1; i < 7; i += 2) {
+    var x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16);
+    var v = Math.round(x + (y - x) * t).toString(16); o += v.length < 2 ? '0' + v : v;
+  }
+  return o;
+}
+function hm(min) {
+  var a = Math.abs(min), h = Math.floor(a / 60), m = Math.round(a - h * 60);
+  if (m === 60) { h++; m = 0; }
+  return (min < -0.25 ? '−' : min > 0.25 ? '+' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
+function rel(min) {
+  if (Math.abs(min) < 0.25) return '食甚';
+  var a = Math.abs(min), h = Math.floor(a / 60), m = Math.round(a - h * 60);
+  if (m === 60) { h++; m = 0; }
+  return (min < 0 ? '食甚前 ' : '食甚後 ') + (h ? h + ' 時 ' : '') + m + ' 分';
+}
+function dur(min) {
+  if (min <= 0) return '—';
+  if (min < 10) { var mm = Math.floor(min), ss = Math.round((min - mm) * 60); if (ss === 60) { mm++; ss = 0; } return mm + ' 分 ' + ss + ' 秒'; }
+  var h = Math.floor(min / 60), m = Math.round(min - h * 60);
+  if (m === 60) { h++; m = 0; }
+  return (h ? h + ' 時 ' : '') + m + ' 分';
+}
+// 圓 2（半徑 r2）蓋住圓 1（半徑 r1）面積的比例
+function cover(r1, r2, d) {
+  if (d >= r1 + r2) return 0;
+  if (d <= Math.abs(r1 - r2)) return r2 >= r1 ? 1 : (r2 * r2) / (r1 * r1);
+  var a = r1 * r1 * Math.acos((d * d + r1 * r1 - r2 * r2) / (2 * d * r1)) + r2 * r2 * Math.acos((d * d + r2 * r2 - r1 * r1) / (2 * d * r2))
+    - 0.5 * Math.sqrt((-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2));
+  return a / (Math.PI * r1 * r1);
+}
+function solarGeo(dist) {
+  var x = dist - RE;
+  var Rs = Math.atan(RS / DS) * AM, Rm = Math.atan(RM / x) * AM;
+  var K = (1 / x - 1 / DS) * AM;     // 每公里偏移對應的角分
+  return { x: x, Rs: Rs, Rm: Rm, K: K, Pout: (Rs + Rm) / K, Pin: Math.abs(Rs - Rm) / K, total: Rm > Rs, umbKm: RM - x * (RS - RM) / DS };
+}
+function line(a, b) { return 'M ' + f2(a[0]) + ' ' + f2(a[1]) + ' L ' + f2(b[0]) + ' ' + f2(b[1]); }
+function poly(pts) { var d = ''; for (var i = 0; i < pts.length; i++) d += (i ? ' L ' : 'M ') + f2(pts[i][0]) + ' ' + f2(pts[i][1]); return d + ' Z'; }
+function halfDisk(x, y, r, right) { return 'M ' + f2(x) + ' ' + f2(y - r) + ' A ' + f2(r) + ' ' + f2(r) + ' 0 0 ' + (right ? 1 : 0) + ' ' + f2(x) + ' ' + f2(y + r) + ' Z'; }
+
+var STARS = (function () { var s = 11, out = []; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; } for (var i = 0; i < 46; i++) out.push({ x: f2(r() * 600), y: f2(r() * 262), r: f2(r() * 1.1 + 0.5) }); return out; })();
+
+var PRE = {
+  solar: [{ name: '日全食', dist: 363300, cs: 0 }, { name: '日環食', dist: 405500, cs: 0 }, { name: '日偏食', dist: 384400, cs: 2200 }],
+  lunar: [{ name: '月全食', cl: 1000 }, { name: '月偏食', cl: 4600 }, { name: '半影月食', cl: 7600 }]
+};
+var DSNAP = [{ d: 363300, n: '近地點' }, { d: 384400, n: '平均' }, { d: 405500, n: '遠地點' }];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'solar', t: -30, dist: 363300, cs: 0, cl: 1000, ld: 384400, playing: false, help: null };
+    this.timer = null;
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+  tMax(mode) { return mode === 'solar' ? 80 : 195; }
+  stopPlay() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  togglePlay() {
+    var self = this;
+    if (this.timer) { this.stopPlay(); this.setState({ playing: false }); return; }
+    var mx = this.tMax(this.state.mode);
+    if (this.state.t >= mx - 0.5) this.setState({ t: -mx });
+    this.timer = setInterval(function () {
+      self.setState(function (s) {
+        var m = self.tMax(s.mode), nt = s.t + (s.mode === 'solar' ? 0.4 : 1);
+        if (nt >= m) { self.stopPlay(); return { t: m, playing: false }; }
+        return { t: nt };
+      });
+    }, 50);
+    this.setState({ playing: true });
+  }
+  setMode(m) { this.stopPlay(); this.setState({ mode: m, playing: false, t: m === 'solar' ? -30 : -75, help: null }); }
+
+  solarVals(s) {
+    var g = solarGeo(s.dist), k = 60 / RE, xe = 600, re = 60, rm = RM * k;
+    var xm = xe - 380 * s.dist / 384400, xs = xe - re, xend = 700;
+    var sK = V * s.t / 60, c = s.cs, dd = Math.hypot(sK, c);
+    var Rud = Math.min(12, 3 + g.Pin * k * 6), Rpd = g.Pout * k, Pin = Math.max(g.Pin, 1);
+    function map(d) {
+      if (d < Pin) return d / Pin * Rud;
+      if (d < g.Pout) return Rud + (d - Pin) / (g.Pout - Pin) * (Rpd - Rud);
+      return Rpd + (d - g.Pout) * k;
+    }
+    var yoff = c > 0.5 ? map(dd) : -Math.sign(sK) * map(Math.abs(sK));
+    var ym = CY - yoff;
+    var rp = function (x) { return rm + (x - xm) / (xs - xm) * (Rpd - rm); };
+    var xt, umbD, antD = '', ru;
+    if (g.total) {
+      xt = xm + (xs - xm) * rm / (rm - Rud);
+      umbD = poly([[xm, ym - rm], [xt, ym], [xm, ym + rm]]);
+    } else {
+      xt = xm + (xs - xm) * rm / (rm + Rud);
+      umbD = poly([[xm, ym - rm], [xt, ym], [xm, ym + rm]]);
+      var ra = (xend - xt) / (xs - xt) * Rud;
+      antD = poly([[xt, ym], [xend, ym - ra], [xend, ym + ra]]);
+    }
+    ru = function (x) { return rm - (x - xm) / (xt - xm) * rm; };
+    var X0 = 30;
+    var rays = line([xm, ym - rm], [X0, ym - rp(X0)]) + ' ' + line([xm, ym + rm], [X0, ym + rp(X0)]) + ' ' +
+      line([xm, ym - rm], [X0, ym - ru(X0)]) + ' ' + line([xm, ym + rm], [X0, ym + ru(X0)]);
+    var penD = poly([[xm, ym - rm], [xend, ym - rp(xend)], [xend, ym + rp(xend)], [xm, ym + rm]]);
+    var penEdge = line([xm, ym - rm], [xend, ym - rp(xend)]) + ' ' + line([xm, ym + rm], [xend, ym + rp(xend)]);
+    var inUmb = dd < g.Pin, inPen = dd < g.Pout;
+    var where = inUmb ? (g.total ? '你在本影裡' : '你在偽本影裡') : inPen ? '你在半影裡' : '你在影子外';
+    var lbUx = g.total ? Math.min(xm + (xs - xm) * 0.55, (xm + xt) / 2) : (xm + xt) / 2;
+    var lbPx = xm + (xs - xm) * 0.6;
+    return {
+      eX: xe, eR: re, mX: f2(xm), mY: f2(ym), mR: f2(rm), mDark: halfDisk(xm, ym, rm, true),
+      raysD: rays, penD: penD, penEdge: penEdge, umbD: umbD, antD: antD, ePenOp: 0.45,
+      eNight: halfDisk(xe, CY, re, true), lPenD: '', lUmbD: '', lUmbFill: '#000000',
+      obsD: 'M ' + f2(xs - 1) + ' ' + (CY - 3) + ' L ' + f2(xs - 15) + ' ' + (CY - 3), obsHX: f2(xs - 20), obsHY: CY - 3,
+      lbA: '月球', lbAX: f2(xm), lbAY: f2(ym - rm - 12),
+      lbB: '地球', lbBX: xe + 22, lbBY: CY + re + 22,
+      lbU: g.total ? '本影' : '本影', lbUX: f2(lbUx), lbUY: f2(ym + 4),
+      lbP: '半影', lbPX: f2(lbPx), lbPY: f2(ym - rp(lbPx) - 10),
+      lbO: where, lbOX: f2(xs - 6), lbOY: CY + 64, lbOAnchor: 'end',
+      dimD: 'M ' + f2(xm) + ' 372 L ' + xe + ' 372 M ' + f2(xm) + ' 365 L ' + f2(xm) + ' 379 M ' + xe + ' 365 L ' + xe + ' 379',
+      dimX: f2((xm + xe) / 2), dimLabel: '月地距離 ' + comma(s.dist) + ' 公里（月球本影長約 374,000 公里）',
+      leftCaption: '月球高低＝此刻月球離太陽—地球連線多遠',
+      leftAria: '日食側視圖：太陽、月球、地球與月球的本影和半影',
+      _g: g, _sK: sK, _dd: dd
+    };
+  }
+
+  lunarVals(s) {
+    var lg = lunGeo(s.ld), RU = lg.RU, RP = lg.RP;
+    var k = 50 / RE, xe = 250, re = 50, xm = 250 + 380 * s.ld / 384400, rm = RM * k, xend = 700;
+    var sK = lg.LV * s.t / 60, c = s.cl, dd = Math.hypot(sK, c);
+    var yoff = c > 0.5 ? dd * k : -Math.sign(sK) * Math.abs(sK) * k;
+    var ym = CY - yoff;
+    var ru = function (x) { return re - (x - xe) / (xm - xe) * (re - RU * k); };
+    var rp = function (x) { return re + (x - xe) / (xm - xe) * (RP * k - re); };
+    var umbD = poly([[xe, CY - re], [xend, CY - ru(xend)], [xend, CY + ru(xend)], [xe, CY + re]]);
+    var penD = poly([[xe, CY - re], [xend, CY - rp(xend)], [xend, CY + rp(xend)], [xe, CY + re]]);
+    var X0 = 30;
+    var rays = line([xe, CY - re], [X0, CY - ru(X0)]) + ' ' + line([xe, CY + re], [X0, CY + ru(X0)]) + ' ' +
+      line([xe, CY - re], [X0, CY - rp(X0)]) + ' ' + line([xe, CY + re], [X0, CY + rp(X0)]);
+    var penEdge = line([xe, CY - re], [xend, CY - rp(xend)]) + ' ' + line([xe, CY + re], [xend, CY + rp(xend)]);
+    var totalNow = dd <= RU - RM;
+    var where = dd <= RU - RM ? '整個月球在本影裡' : dd < RU + RM ? '月球一部分在本影裡' : dd < RP + RM ? '月球在半影裡' : '月球在影子外';
+    return {
+      eX: xe, eR: re, mX: f2(xm), mY: f2(ym), mR: f2(rm), mDark: '',
+      raysD: rays, penD: penD, penEdge: penEdge, umbD: umbD, antD: '', ePenOp: 0,
+      eNight: halfDisk(xe, CY, re, true), lPenD: penD, lUmbD: umbD, lUmbFill: totalNow ? '#a24a28' : '#5a2a1c',
+      obsD: '', obsHX: -20, obsHY: -20,
+      lbA: '月球', lbAX: f2(xm), lbAY: f2(ym - rm - 12),
+      lbB: '地球', lbBX: xe, lbBY: CY + re + 24,
+      lbU: '地球的本影', lbUX: 420, lbUY: CY + 5,
+      lbP: '地球的半影', lbPX: 470, lbPY: f2(CY - rp(470) - 10),
+      lbO: where, lbOX: f2(xm), lbOY: f2(Math.max(ym + rm + 22, CY + 84)), lbOAnchor: 'middle',
+      dimD: 'M ' + xe + ' 372 L ' + f2(xm) + ' 372 M ' + xe + ' 365 L ' + xe + ' 379 M ' + f2(xm) + ' 365 L ' + f2(xm) + ' 379',
+      dimX: f2((xm + xe) / 2), dimLabel: '月地距離 ' + comma(s.ld) + ' 公里（地球本影長約 138 萬公里，畫不下）',
+      leftCaption: '月球高低＝此刻月球離太陽—地球連線多遠（上下方向為真實比例）',
+      leftAria: '月食側視圖：太陽、地球與地球的本影、半影，以及月球',
+      _sK: sK, _dd: dd
+    };
+  }
+
+  renderVals() {
+    var self = this, s = this.state, sol = s.mode === 'solar';
+    var L = sol ? this.solarVals(s) : this.lunarVals(s);
+    var sK = L._sK, dd = L._dd, tMx = this.tMax(s.mode);
+    var out = {}, cells, contacts = [], typeName, phaseNow, coverKey, coverNow, rightNote;
+    var mkC = function (name, min) {
+      var passed = s.t >= min - 0.25;
+      contacts.push({ name: name, time: hm(min), bg: passed ? '#2a9d8f' : '#ffffff', border: passed ? '#2a9d8f' : '#d3dfdc', fg: passed ? '#ffffff' : '#264653' });
+    };
+    if (sol) {
+      var g = L._g, c = s.cs;
+      var sc = 92 / g.Rs, mr = g.Rm * sc;
+      var sep = dd * g.K, A = cover(g.Rs, g.Rm, sep);
+      var inner = sep <= Math.abs(g.Rs - g.Rm), totNow = inner && g.total;
+      var dark = totNow ? 0.93 : Math.pow(A, 7) * 0.55;
+      var mag0 = c < g.Pout ? (g.Rs + g.Rm - c * g.K) / (2 * g.Rs) : 0;
+      typeName = c >= g.Pout ? '看不到日食' : c < g.Pin ? (g.total ? '日全食' : '日環食') : '日偏食';
+      phaseNow = sep >= g.Rs + g.Rm ? (s.t < 0 ? '日食還沒開始' : '日食已經結束') : inner ? (g.total ? '日全食中：天空變暗，看得到日冕和星星' : '日環食中：太陽變成一圈光環') : '日偏食中：太陽缺了一角';
+      var t1 = c < g.Pout ? Math.sqrt(g.Pout * g.Pout - c * c) / V * 60 : 0;
+      var t2 = c < g.Pin ? Math.sqrt(g.Pin * g.Pin - c * c) / V * 60 : 0;
+      if (t1) { mkC('初虧', -t1); if (t2) mkC('食既', -t2); mkC('食甚', 0); if (t2) mkC('生光', t2); mkC('復圓', t1); }
+      cells = [
+        { k: '最大食分', v: mag0 ? f2(mag0) : '—' },
+        { k: '月球視直徑', v: f1(g.Rm * 2) + '′' },
+        { k: '太陽視直徑', v: f1(g.Rs * 2) + '′' },
+        { k: g.total ? '本影在地面寬' : '偽本影在地面寬', v: '約 ' + comma(Math.abs(g.umbKm) * 2) + ' 公里' },
+        { k: '半影在地面寬', v: '約 ' + comma(g.Pout * 2) + ' 公里' },
+        { k: g.total ? '全食持續' : '環食持續', v: t2 ? dur(2 * t2) : '你看不到' },
+        { k: '偏食全程', v: t1 ? dur(2 * t1) : '—' },
+        { k: '月地距離', v: comma(s.dist) + ' 公里' }
+      ];
+      coverKey = '此刻太陽被遮';
+      coverNow = Math.round(A * 100) + '%';
+      rightNote = '看日食一定要戴合格的日食眼鏡，不可直接看太陽。時間未計地球自轉，實際會更長一些。';
+      var snapName = '';
+      for (var i = 0; i < DSNAP.length; i++) if (DSNAP[i].d === s.dist) snapName = '（' + DSNAP[i].n + '）';
+      Object.assign(out, {
+        skyCol: mix('#8ec5e6', '#0b1622', dark), groundCol: mix('#5b7f66', '#0f1d18', dark),
+        starOp: totNow ? 0.9 : clamp((A - 0.985) / 0.015, 0, 1) * 0.4,
+        coronaR: 92 * 1.75, coronaOp: totNow ? 1 : 0, sunOp: 1,
+        rmX: f2(300 - sK * g.K * sc), rmY: f2(148 - c * g.K * sc), rmR: f2(mr), rmLY: f2(148 - c * g.K * sc + mr + 18),
+        mLabOp: sep > g.Rs + g.Rm + 2 ? 1 : 0,
+        distLabel: comma(s.dist) + ' 公里' + snapName,
+        csLabel: comma(s.cs) + ' 公里', penEdgeKm: comma(g.Pout) + ' 公里',
+        presetNote: '近地點時本影才碰得到地面',
+        rightSub: '北半球的你面向南方，左東右西',
+        rightAria: '從地面看到的日食：太陽被月球遮住的樣子'
+      });
+    } else {
+      var lg2 = lunGeo(s.ld), RU = lg2.RU, RP = lg2.RP, LV = lg2.LV;
+      var c2 = s.cl, f = 140 / 8340 * 384400 / s.ld, mr2 = RM * f;
+      var uA = cover(RM, RU, dd), totL = dd <= RU - RM;
+      typeName = c2 < RU - RM ? '月全食' : c2 < RU + RM ? '月偏食' : c2 < RP + RM ? '半影月食' : '沒有月食';
+      phaseNow = dd >= RP + RM ? (s.t < 0 ? '月食還沒開始' : '月食已經結束') : dd >= RU + RM ? '半影食中：月面只稍微變暗' : totL ? '月全食中：月亮變成紅銅色' : '月偏食中：月亮缺了一塊';
+      var tp = c2 < RP + RM ? Math.sqrt(Math.pow(RP + RM, 2) - c2 * c2) / LV * 60 : 0;
+      var tu = c2 < RU + RM ? Math.sqrt(Math.pow(RU + RM, 2) - c2 * c2) / LV * 60 : 0;
+      var tt = c2 < RU - RM ? Math.sqrt(Math.pow(RU - RM, 2) - c2 * c2) / LV * 60 : 0;
+      if (tp) { mkC('半影食始', -tp); if (tu) mkC('初虧', -tu); if (tt) mkC('食既', -tt); mkC('食甚', 0); if (tt) mkC('生光', tt); if (tu) mkC('復圓', tu); mkC('半影食終', tp); }
+      var umag = (RU + RM - c2) / (2 * RM), pmag = (RP + RM - c2) / (2 * RM);
+      cells = [
+        { k: '本影食分', v: umag > 0 ? f2(umag) : '—' },
+        { k: '半影食分', v: pmag > 0 ? f2(pmag) : '—' },
+        { k: '地球本影直徑', v: '約 ' + comma(RU * 2) + ' 公里' },
+        { k: '地球半影直徑', v: '約 ' + comma(RP * 2) + ' 公里' },
+        { k: '月球視直徑', v: f1(Math.atan(RM / s.ld) * AM * 2) + '′' },
+        { k: '全食持續', v: tt ? dur(2 * tt) : '—' },
+        { k: '本影食全程', v: tu ? dur(2 * tu) : '—' },
+        { k: '半影食全程', v: tp ? dur(2 * tp) : '—' }
+      ];
+      coverKey = '月面在本影內';
+      coverNow = Math.round(uA * 100) + '%';
+      rightNote = '月食時，地球上所有看得到月亮的地方都看得到，而且同時發生。月食可以直接用眼睛看。';
+      Object.assign(out, {
+        skyCol: '#0b1622', groundCol: '#1a2b24', starOp: 0.85, coronaR: 0, coronaOp: 0, sunOp: 0,
+        rmX: f2(300 - sK * f), rmY: f2(140 - c2 * f), rmR: f2(mr2), rmLY: 0, mLabOp: 0,
+        lPr: f2(RP * f), lUr: f2(RU * f), lPLY: f2(140 - RP * f - 6), lULY: f2(140 + RU * f + 16),
+        rUmbFill: totL ? '#a8502c' : '#4a2418',
+        clLabel: comma(c2) + ' 公里', ld: s.ld,
+        ldLabel: comma(s.ld) + ' 公里' + (s.ld === 363300 ? '（近地點）' : s.ld === 384400 ? '（平均）' : s.ld === 405500 ? '（遠地點）' : ''),
+        limT: comma(RU - RM), limU: comma(RU + RM), limP: comma(RP + RM) + ' 公里',
+        presetNote: '遠地點時月球走得慢，月全食更久',
+        rightSub: '晚上看得到月亮的地方都看得到',
+        rightAria: '從地面看到的月食：月球穿過地球的影子'
+      });
+    }
+    var pres = PRE[s.mode].map(function (p) {
+      var on = sol ? (p.dist === s.dist && p.cs === s.cs) : p.cl === s.cl;
+      return {
+        name: p.name, on: on, bg: on ? '#264653' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#264653' : '#aebfbb',
+        pick: function () { self.stopPlay(); self.setState(sol ? { dist: p.dist, cs: p.cs, t: -tMx, playing: false } : { cl: p.cl, t: -tMx, playing: false }); }
+      };
+    });
+    var isSol = sol;
+    Object.assign(out, L, {
+      isSolar: isSol, isLunar: !isSol,
+      solBg: isSol ? '#264653' : '#ffffff', solFg: isSol ? '#ffffff' : '#264653', solBorder: isSol ? '#264653' : '#aebfbb',
+      lunBg: !isSol ? '#264653' : '#ffffff', lunFg: !isSol ? '#ffffff' : '#264653', lunBorder: !isSol ? '#264653' : '#aebfbb',
+      stars: STARS, presets: pres, contacts: contacts, cells: cells,
+      typeName: typeName, phaseNow: phaseNow, coverKey: coverKey, coverNow: coverNow,
+      rightNote: rightNote, noteCol: isSol ? '#b5573f' : '#4b6670', noteWeight: isSol ? 700 : 400,
+      dist: s.dist, cs: s.cs, cl: s.cl, t: s.t, tMin: -tMx, tMax: tMx,
+      tMinLabel: '−' + (isSol ? '1 時 20 分' : '3 時 15 分'), tMaxLabel: '+' + (isSol ? '1 時 20 分' : '3 時 15 分'),
+      tLabel: rel(s.t),
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || '',
+      setSolar: function () { self.setMode('solar'); },
+      setLunar: function () { self.setMode('lunar'); },
+      togglePlay: function () { self.togglePlay(); },
+      toMax: function () { self.stopPlay(); self.setState({ t: 0, playing: false }); },
+      onT: function (e) { self.stopPlay(); self.setState({ t: parseFloat(e.target.value), playing: false }); },
+      onDist: function (e) { var v = parseFloat(e.target.value); for (var i = 0; i < DSNAP.length; i++) if (Math.abs(v - DSNAP[i].d) <= 1200) v = DSNAP[i].d; self.setState({ dist: v }); },
+      onCs: function (e) { self.setState({ cs: parseFloat(e.target.value) }); },
+      onCl: function (e) { self.setState({ cl: parseFloat(e.target.value) }); },
+      onLd: function (e) { var v = parseFloat(e.target.value); for (var i = 0; i < DSNAP.length; i++) if (Math.abs(v - DSNAP[i].d) <= 1200) v = DSNAP[i].d; self.setState({ ld: v }); },
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); }
+    });
+    delete out._g; delete out._sK; delete out._dd;
+    return out;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>四種地震波的 3D 震動方式</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+</helmet>
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: baseline; gap: 16px; height: 40px">
+    <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">地震波的震動方式</h1>
+    <p style="margin: 0; font-size: 16px; color: #4b6670">同樣從震源傳出來，四種波讓岩石「怎麼晃」完全不一樣。</p>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670; align-self: center">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="align-self: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 860px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">3D 岩塊震動</h2>
+        <span style="width: 6px"></span>
+        <sc-for list="{{waveBtns}}" as="wb" hint-placeholder-count="4">
+          <button type="button" onClick="{{wb.pick}}" aria-pressed="{{wb.on}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{wb.border}}; background: {{wb.bg}}; color: {{wb.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 7px; white-space: nowrap">
+            <span style="width: 10px; height: 10px; border-radius: 5px; background: {{wb.col}}; border: 1px solid #0f2128"></span>{{wb.name}}
+          </button>
+        </sc-for>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="828" height="520" viewBox="0 0 828 520" role="img" aria-label="{{aria3d}}" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}" onPointerLeave="{{onUp}}" style="display: block; border-radius: 10px; background: #0b1622; cursor: {{cursor}}; touch-action: none; user-select: none">
+        <path d="{{endFillD}}" fill="#264653" style="opacity: 0.95"></path>
+        <path d="{{frontFillD}}" fill="#1f4a55" style="opacity: 0.95"></path>
+        <path d="{{topFillD}}" fill="#3a6577" style="opacity: 0.95"></path>
+        <sc-for list="{{strips}}" as="sp" hint-placeholder-count="0">
+          <path d="{{sp.d}}" fill="#63d8c8" style="opacity: {{sp.op}}"></path>
+        </sc-for>
+        <path d="{{gridD}}" fill="none" stroke="#9fe0d3" style="stroke-width: 1px; opacity: 0.5; stroke-linejoin: round"></path>
+        <path d="{{edgeD}}" fill="none" stroke="#e4f2f5" style="stroke-width: 2px; stroke-linejoin: round"></path>
+
+        <sc-for list="{{orbits}}" as="ob" hint-placeholder-count="0">
+          <g>
+            <path d="{{ob.d}}" fill="none" stroke="{{ob.col}}" style="stroke-width: 1.5px; stroke-dasharray: 4 3; opacity: 0.9"></path>
+            <path d="{{ob.head}}" fill="{{ob.col}}"></path>
+          </g>
+        </sc-for>
+        <sc-for list="{{dots}}" as="dt" hint-placeholder-count="0">
+          <circle cx="{{dt.x}}" cy="{{dt.y}}" r="{{dt.r}}" fill="#ffffff" stroke="{{dt.col}}" style="stroke-width: 2.5px"></circle>
+        </sc-for>
+
+        <sc-for list="{{densLabels}}" as="dl" hint-placeholder-count="0">
+          <text x="{{dl.x}}" y="{{dl.y}}" fill="{{dl.col}}" style="font-size: 15px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">{{dl.t}}</text>
+        </sc-for>
+
+        <path d="{{propD}}" fill="none" stroke="#e9c46a" style="stroke-width: 3px; stroke-linecap: round"></path>
+        <path d="{{propHeadD}}" fill="#e9c46a"></path>
+        <text x="{{propLX}}" y="{{propLY}}" fill="#e9c46a" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">波的傳播方向</text>
+
+        <path d="{{srcD}}" fill="#e9c46a" stroke="#0b1622" style="stroke-width: 1.5px"></path>
+        <text x="{{srcLX}}" y="{{srcLY}}" fill="#e9c46a" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">來自震源</text>
+
+        <text x="{{surfLX}}" y="{{surfLY}}" fill="#ffffff" style="font-size: 13px; font-weight: 700; text-anchor: end; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">地表</text>
+        <text x="{{deepLX}}" y="{{deepLY}}" fill="#cfd6df" style="font-size: 13px; text-anchor: end; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">地下深處</text>
+
+        <text x="14" y="26" fill="#ffffff" style="font-size: 14px; font-weight: 700; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">{{hint3d}}</text>
+        <text x="814" y="26" fill="#a3adbd" style="font-size: 12px; text-anchor: end">拖曳畫面可旋轉視角</text>
+        <circle cx="22" cy="500" r="6" fill="#ffffff" stroke="{{waveCol}}" style="stroke-width: 2.5px"></circle>
+        <text x="34" y="505" fill="#ffffff" style="font-size: 12px">質點（岩石中的一小塊）</text>
+        <path d="M 186 500 L 214 500" fill="none" stroke="{{waveCol}}" style="stroke-width: 1.5px; stroke-dasharray: 4 3"></path>
+        <text x="220" y="505" fill="#ffffff" style="font-size: 12px">質點來回振動的路徑</text>
+        <text x="814" y="505" fill="#a3adbd" style="font-size: 12px; text-anchor: end">振動幅度已放大，方便觀察</text>
+      </svg>
+
+      <div style="display: flex; align-items: center; gap: 6px; height: 40px">
+        <sc-if value="{{isS}}" hint-placeholder-val="{{ false }}">
+          <span style="font-size: 13px; color: #4b6670; margin-right: 2px; white-space: nowrap">S 波振動方向</span>
+          <sc-for list="{{sdirBtns}}" as="sd" hint-placeholder-count="2">
+            <button type="button" onClick="{{sd.pick}}" aria-pressed="{{sd.on}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid {{sd.border}}; background: {{sd.bg}}; color: {{sd.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{sd.name}}</button>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{isP}}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{toggleShade}}" aria-pressed="{{shade}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{shadeLabel}}</button>
+        </sc-if>
+        <button type="button" onClick="{{toggleOrbits}}" aria-pressed="{{orbitsOn}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{orbitsLabel}}</button>
+        <span style="flex-grow: 1; font-size: 13px; line-height: 17px; color: #4b6670; text-align: right">{{rowNote}}</span>
+        <button type="button" onClick="{{relaunch}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">重新從震源發出</button>
+      </div>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">說明：怎麼看這個 3D 岩塊</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">畫面是從地表切下來的一塊岩石。上面是<b>地表</b>，正面是往地下切開的<b>剖面</b>。格線就像岩石裡的記號，震波經過時格線會變形，可以看出岩石被怎麼推動。震波從左邊（震源那一側）傳進來，往右前進。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">剖面上那一排白點是<b>質點</b>，代表岩石中的一小塊。注意：質點只在原地附近來回振動，<b>不會跟著波跑走</b>；往前傳的是「振動」這件事，也就是能量。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>實體波</b>（P 波、S 波）從震源往四面八方穿過地球內部，所以剖面上從上到下的質點都一樣晃。<b>表面波</b>（洛夫波、雷利波）是實體波到達地表後形成、沿著地表傳的波，越往地下振動越小，深處幾乎不動。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">試試看：按下方的「從上往下」或「迎著波看」，比較 S 波「左右」和洛夫波的差別；再看雷利波地表的質點，轉的方向是不是和波前進的方向相反。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">模型簡化：岩石當作均勻的、振動幅度放大了許多倍，四種波的波長畫成一樣。真實的洛夫波需要地表有一層波速較慢的岩層才會出現，這裡只畫出它的振動方式。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 536px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">地表質點怎麼動</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: baseline; gap: 10px">
+          <span style="width: 12px; height: 12px; border-radius: 6px; background: {{waveCol}}; border: 1px solid #0f2128; align-self: center"></span>
+          <span style="font-size: 20px; line-height: 26px; font-weight: 700">{{wName}}</span>
+          <span style="font-size: 13px; color: #4b6670">{{wEn}}</span>
+          <span style="flex-grow: 1"></span>
+          <span style="font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 12px; background: {{tagBg}}; color: {{tagFg}}">{{wType}}</span>
+        </div>
+        <div style="font-size: 14px; line-height: 21px"><b>振動方向：</b>{{wVib}}</div>
+        <div style="font-size: 14px; line-height: 21px"><b>像什麼：</b>{{wLike}}</div>
+        <div style="font-size: 14px; line-height: 21px; color: #4b6670">{{wFeat}}</div>
+      </div>
+
+      <div style="display: flex; gap: 8px">
+        <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 3px">
+          <div style="font-size: 13px; line-height: 17px; color: #4b6670">從側面看（前後 × 上下）</div>
+          <svg width="241" height="146" viewBox="0 0 248 150" role="img" aria-label="{{sideAria}}" style="display: block; border-radius: 8px; background: #0b1622">
+            <path d="M 124 14 L 124 126 M 24 70 L 224 70" fill="none" stroke="#3a5560" style="stroke-width: 1px"></path>
+            <text x="128" y="20" fill="#a3adbd" style="font-size: 11px">上</text>
+            <text x="128" y="124" fill="#a3adbd" style="font-size: 11px">下</text>
+            <path d="{{sidePathD}}" fill="none" stroke="{{waveCol}}" style="stroke-width: 2px; stroke-dasharray: 5 3; opacity: {{pathOp}}"></path>
+            <path d="{{sideHeadD}}" fill="{{waveCol}}" style="opacity: {{pathOp}}"></path>
+            <circle cx="{{sideDX}}" cy="{{sideDY}}" r="8" fill="#ffffff" stroke="{{waveCol}}" style="stroke-width: 3px"></circle>
+            <text x="124" y="56" fill="#ffffff" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b1622; stroke-width: 4px; opacity: {{sideStillOp}}">這個方向不動</text>
+            <path d="M 30 140 L 210 140" fill="none" stroke="#e9c46a" style="stroke-width: 2px"></path>
+            <path d="M 218 140 L 208 135 L 208 145 Z" fill="#e9c46a"></path>
+            <text x="34" y="135" fill="#e9c46a" style="font-size: 11px">波前進 →</text>
+          </svg>
+        </div>
+        <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 3px">
+          <div style="font-size: 13px; line-height: 17px; color: #4b6670">從上往下看（前後 × 左右）</div>
+          <svg width="241" height="146" viewBox="0 0 248 150" role="img" aria-label="{{topAria}}" style="display: block; border-radius: 8px; background: #0b1622">
+            <path d="M 124 14 L 124 126 M 24 70 L 224 70" fill="none" stroke="#3a5560" style="stroke-width: 1px"></path>
+            <text x="128" y="20" fill="#a3adbd" style="font-size: 11px">左</text>
+            <text x="128" y="124" fill="#a3adbd" style="font-size: 11px">右</text>
+            <path d="{{topPathD}}" fill="none" stroke="{{waveCol}}" style="stroke-width: 2px; stroke-dasharray: 5 3; opacity: {{pathOp}}"></path>
+            <path d="{{topHeadD}}" fill="{{waveCol}}" style="opacity: {{pathOp}}"></path>
+            <circle cx="{{topDX}}" cy="{{topDY}}" r="8" fill="#ffffff" stroke="{{waveCol}}" style="stroke-width: 3px"></circle>
+            <text x="124" y="56" fill="#ffffff" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b1622; stroke-width: 4px; opacity: {{topStillOp}}">這個方向不動</text>
+            <path d="M 30 140 L 210 140" fill="none" stroke="#e9c46a" style="stroke-width: 2px"></path>
+            <path d="M 218 140 L 208 135 L 208 145 Z" fill="#e9c46a"></path>
+            <text x="34" y="135" fill="#e9c46a" style="font-size: 11px">波前進 →</text>
+          </svg>
+        </div>
+      </div>
+      <div style="font-size: 13px; line-height: 18px; color: #4b6670; height: 18px">{{orbitNote}}</div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: grid; grid-template-columns: 76px 64px minmax(0, 1fr) 126px; gap: 8px; padding: 0 10px; font-size: 12px; line-height: 16px; color: #4b6670">
+          <span>波</span><span>類型</span><span>振動和傳播的關係</span><span>速度（約）</span>
+        </div>
+        <sc-for list="{{rows}}" as="rw" hint-placeholder-count="4">
+          <button type="button" onClick="{{rw.pick}}" aria-pressed="{{rw.on}}" style="display: grid; grid-template-columns: 76px 64px minmax(0, 1fr) 126px; gap: 8px; align-items: center; height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid {{rw.border}}; background: {{rw.bg}}; color: #264653; font: 400 13px/17px &quot;Noto Sans TC&quot;, sans-serif; text-align: left; cursor: pointer">
+            <span style="display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; white-space: nowrap"><span style="width: 10px; height: 10px; border-radius: 5px; background: {{rw.col}}; border: 1px solid #0f2128"></span>{{rw.name}}</span>
+            <span style="white-space: nowrap">{{rw.type}}</span>
+            <span>{{rw.rel}}</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="height: 8px; width: {{rw.barW}}; border-radius: 4px; background: #2a9d8f"></span><span style="font-weight: 700; white-space: nowrap">{{rw.spd}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 6px 12px; font-size: 14px; line-height: 21px">抵達順序：<b>P → S → 洛夫波 → 雷利波</b>；表面波最慢但搖得最大。</div>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">說明：四種波的比較</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 15px; line-height: 24px"><b>P 波（縱波）</b>：質點前後推拉，方向和波前進方向相同，形成一疏一密。固體、液體、氣體都能傳，速度最快。地震時常先感到一下「上下跳動」，因為 P 波從地底往上傳，推拉方向正好是上下。</p>
+          <p style="margin: 0; font-size: 15px; line-height: 24px"><b>S 波（橫波）</b>：質點的振動方向和前進方向垂直，可以上下，也可以左右。液體無法傳遞這種「剪切」的晃動，所以 S 波過不了地球的液態外核，這是科學家推論外核是液體的重要證據。</p>
+          <p style="margin: 0; font-size: 15px; line-height: 24px"><b>洛夫波</b>：表面波，地面左右水平扭動，沒有上下起伏。名稱來自英國數學家洛夫（A. E. H. Love）。</p>
+          <p style="margin: 0; font-size: 15px; line-height: 24px"><b>雷利波</b>：表面波，地面像海浪一樣上下起伏，同時前後擺動，質點畫出橢圓。地表的質點轉向和前進方向相反（逆轉）；到了較深處轉向會反過來。名稱來自英國物理學家雷利（Lord Rayleigh）。</p>
+          <p style="margin: 0; font-size: 15px; line-height: 24px; color: #4b6670">速度是地殼淺層的大約數值，會因岩層而不同；但快慢順序大致固定。雷利波約是 S 波速度的九成。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+
+    <label style="width: 210px; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>動畫速度</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{animLabel}}</span></span>
+      <input type="range" min="0.25" max="2" step="0.25" value="{{anim}}" onChange="{{onAnim}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>慢動作</span><span>快</span></span>
+    </label>
+
+    <label style="width: 210px; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>振動放大</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{ampLabel}}</span></span>
+      <input type="range" min="0.5" max="2.5" step="0.25" value="{{amp}}" onChange="{{onAmp}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>小</span><span>大</span></span>
+    </label>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; color: #4b6670">視角</span>
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{viewBtns}}" as="vb" hint-placeholder-count="4">
+          <button type="button" onClick="{{vb.pick}}" aria-pressed="{{vb.on}}" style="height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{vb.border}}; background: {{vb.bg}}; color: {{vb.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{vb.name}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <span style="flex-grow: 1"></span>
+    <div style="display: flex; gap: 8px">
+      <div style="width: 126px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">現在觀察</div><div style="font-size: 19px; line-height: 26px; font-weight: 700; color: #264653; white-space: nowrap">{{wName}}</div></div>
+      <div style="width: 150px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">質點振動</div><div style="font-size: 17px; line-height: 26px; font-weight: 700; color: #b5573f; white-space: nowrap">{{vibShort}}</div></div>
+      <div style="width: 126px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">波已傳到</div><div style="font-size: 19px; line-height: 26px; font-weight: 700; color: #2a9d8f; white-space: nowrap">{{frontLabel}}</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+var L = 2.5, W = 1.0, D = 1.2, TX = 1.6;
+var TRACE_DZ = [0, 0.15, 0.35, 0.6, 0.9];
+var WAVES = {
+  P: { name: 'P 波', en: 'Primary wave・縱波', type: '實體波', col: '#63d8c8', spd: 6,
+       vib: '前後推拉，和傳播方向平行', like: '推拉彈簧，一疏一密往前傳', feat: '最快、最先抵達；固體、液體、氣體都能通過。',
+       rel: '平行（前後）', short: '前後（平行）' },
+  S: { name: 'S 波', en: 'Secondary wave・橫波', type: '實體波', col: '#f4a261', spd: 3.5,
+       vib: '上下或左右，和傳播方向垂直', like: '甩動繩子，波峰波谷往前傳', feat: '第二個抵達；只能通過固體，過不了液態外核。',
+       rel: '垂直（上下或左右）', short: '' },
+  L: { name: '洛夫波', en: 'Love wave・表面波', type: '表面波', col: '#e9c46a', spd: 3.3,
+       vib: '左右水平晃，和傳播方向垂直', like: '蛇在地上左右扭動前進', feat: '沿地表傳，越深越小；水平晃動對建築地基傷害大。',
+       rel: '垂直、水平（左右）', short: '左右（水平）' },
+  R: { name: '雷利波', en: 'Rayleigh wave・表面波', type: '表面波', col: '#f0a28b', spd: 3.1,
+       vib: '上下加前後，在直立面上畫橢圓', like: '海浪起伏，但地表質點逆著前進方向轉', feat: '通常最慢、振幅最大、搖最久；地面明顯起伏。',
+       rel: '上下＋前後，畫橢圓', short: '橢圓（逆轉）' }
+};
+var ORDER = ['P', 'S', 'L', 'R'];
+var VIEWS = [
+  { id: 'oblique', name: '斜看', th: 32, el: 24 },
+  { id: 'side', name: '正側面', th: 0, el: 3 },
+  { id: 'top', name: '從上往下', th: 0, el: 86 },
+  { id: 'head', name: '迎著波看', th: 78, el: 14 }
+];
+var TAU = Math.PI * 2;
+
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function cvis(m) { return 0.5 * WAVES[m].spd / 6; }
+
+function shape(m, sdir, dz, ph) {
+  var s = Math.sin(ph), c = Math.cos(ph);
+  if (m === 'P') return [s, 0, 0];
+  if (m === 'S') return sdir === 'h' ? [0, s, 0] : [0, 0, s];
+  if (m === 'L') { var e = Math.exp(-2.2 * dz); return [0, s * e, 0]; }
+  var k = TAU;
+  var hx = (Math.exp(-0.8475 * k * dz) - 0.5773 * Math.exp(-0.3933 * k * dz)) / 0.4227;
+  var vz = (1.4679 * Math.exp(-0.3933 * k * dz) - 0.8475 * Math.exp(-0.8475 * k * dz)) / 0.6204;
+  return [0.68 * hx * s, 0, vz * c];
+}
+function field(m, sdir, x, dz, t, A) {
+  var c = cvis(m), xf = c * t;
+  if (x > xf) return [0, 0, 0];
+  var w = Math.min(1, (xf - x) / 0.35); w = w * w * (3 - 2 * w);
+  var u = shape(m, sdir, dz, TAU * (x - c * t));
+  return [u[0] * A * w, u[1] * A * w, u[2] * A * w];
+}
+function pathOf(pts, close) {
+  var d = '';
+  for (var i = 0; i < pts.length; i++) d += (i ? ' L ' : 'M ') + f2(pts[i][0]) + ' ' + f2(pts[i][1]);
+  return d + (close ? ' Z' : '');
+}
+function head(a, b, size) {
+  var dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy);
+  if (n < 0.01) return '';
+  dx /= n; dy /= n;
+  var bx = b[0] - dx * size, by = b[1] - dy * size, h = size * 0.55;
+  return 'M ' + f2(b[0]) + ' ' + f2(b[1]) + ' L ' + f2(bx - dy * h) + ' ' + f2(by + dx * h) + ' L ' + f2(bx + dy * h) + ' ' + f2(by - dx * h) + ' Z ';
+}
+function star(cx, cy, R) {
+  var d = '';
+  for (var i = 0; i < 10; i++) {
+    var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * 0.45 : R;
+    d += (i ? ' L ' : 'M ') + f2(cx + r * Math.cos(a)) + ' ' + f2(cy + r * Math.sin(a));
+  }
+  return d + ' Z';
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'P', sdir: 'v', t: 0, playing: true, anim: 1, amp: 1.5, th: 32, el: 24, view: 'oblique', orbits: true, shade: true, help: null, drag: null };
+    this.timer = null;
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+    this.startTimer();
+  }
+  componentWillUnmount() {
+    this.stopTimer();
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  startTimer() {
+    var self = this;
+    if (this.timer) return;
+    this.last = Date.now();
+    this.timer = setInterval(function () {
+      var now = Date.now(), dt = Math.min((now - self.last) / 1000, 0.1);
+      self.last = now;
+      self.setState(function (s) { return { t: s.t + dt * s.anim }; });
+    }, 40);
+  }
+  stopTimer() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  togglePlay() {
+    if (this.timer) { this.stopTimer(); this.setState({ playing: false }); }
+    else { this.startTimer(); this.setState({ playing: true }); }
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+
+  renderVals() {
+    var self = this, s = this.state, m = s.mode, Wv = WAVES[m], col = Wv.col;
+    var A = 0.07 * s.amp, t = s.t;
+    var th = s.th * Math.PI / 180, el = s.el * Math.PI / 180;
+    var ct = Math.cos(th), st = Math.sin(th), ce = Math.cos(el), se = Math.sin(el);
+    var SC = 222, CX = 414, CY = 292;
+    var proj = function (x, y, z) {
+      var px = x - L / 2, py = y - W / 2, pz = z + D / 2;
+      var X = px * ct - py * st, Yd = px * st + py * ct;
+      return [CX + SC * X, CY - SC * (pz * ce + Yd * se)];
+    };
+    var P3 = function (x, y, z) {
+      var u = field(m, s.sdir, x, -z, t, A);
+      return proj(x + u[0], y + u[1], z + u[2]);
+    };
+    var NX = 60, xs = [];
+    for (var i = 0; i <= NX; i++) xs.push(L * i / NX);
+    var line = function (fn, n) { var p = []; for (var j = 0; j <= n; j++) p.push(fn(j / n)); return p; };
+    var alongX = function (y, z) { return xs.map(function (x) { return P3(x, y, z); }); };
+    var downZ = function (x, y) { return line(function (f) { return P3(x, y, -D * f); }, 12); };
+    var acrossY = function (x, z) { return line(function (f) { return P3(x, W * f, z); }, 4); };
+
+    // faces
+    var topEdgeF = alongX(0, 0), topEdgeB = alongX(W, 0);
+    var topFill = topEdgeF.concat(acrossY(L, 0).slice(1), topEdgeB.slice().reverse().slice(1), acrossY(0, 0).reverse().slice(1));
+    var botF = alongX(0, -D);
+    var frontFill = topEdgeF.concat(downZ(L, 0).slice(1), botF.slice().reverse().slice(1), downZ(0, 0).reverse().slice(1));
+    var ex = s.th >= 0 ? 0 : L;
+    var endFill = acrossY(ex, 0).concat(downZ(ex, W).slice(1), acrossY(ex, -D).reverse().slice(1), downZ(ex, 0).reverse().slice(1));
+
+    var grid = '';
+    [0.2, 0.4, 0.6, 0.8].forEach(function (y) { grid += pathOf(alongX(y, 0)) + ' '; });
+    [-0.2, -0.4, -0.6, -0.8, -1.0].forEach(function (z) { grid += pathOf(alongX(0, z)) + ' '; });
+    for (var gi = 1; gi < 25; gi++) {
+      var gx = L * gi / 25;
+      grid += pathOf(acrossY(gx, 0)) + ' ' + pathOf(downZ(gx, 0)) + ' ';
+    }
+    [0.2, 0.4, 0.6, 0.8].forEach(function (y) { grid += pathOf(downZ(ex, y)) + ' '; });
+    [-0.2, -0.4, -0.6, -0.8, -1.0].forEach(function (z) { grid += pathOf(acrossY(ex, z)) + ' '; });
+
+    var edge = pathOf(topFill, true) + ' ' + pathOf(frontFill, true) + ' ' + pathOf(endFill, true);
+
+    // P-wave compression shading
+    var strips = [];
+    if (m === 'P' && s.shade) {
+      var NS = 50, dxs = L / NS;
+      for (var k = 0; k < NS; k++) {
+        var x0 = k * dxs, x1 = x0 + dxs;
+        var u0 = field(m, s.sdir, x0, 0, t, A)[0], u1 = field(m, s.sdir, x1, 0, t, A)[0];
+        var comp = -(u1 - u0) / dxs;
+        var op = clamp(comp * 0.9, 0, 0.55);
+        if (op < 0.03) continue;
+        var a0 = x0 + u0, a1 = x1 + u1;
+        strips.push({ op: f2(op), d: pathOf([proj(a0, 0, 0), proj(a1, 0, 0), proj(a1, 0, -D), proj(a0, 0, -D)], true) });
+        strips.push({ op: f2(op), d: pathOf([proj(a0, 0, 0), proj(a1, 0, 0), proj(a1, W, 0), proj(a0, W, 0)], true) });
+      }
+    }
+
+    // density labels
+    var cw = cvis(m), xf = cw * t, densLabels = [];
+    if (m === 'P' && s.shade) {
+      var pick = function (off) {
+        var best = null;
+        for (var n = -40; n <= 40; n++) {
+          var xx = cw * t + off + n;
+          if (xx > 0.25 && xx < Math.min(xf, L) - 0.25 && (best === null || Math.abs(xx - 1.1) < Math.abs(best - 1.1))) best = xx;
+        }
+        return best;
+      };
+      var xc = pick(0.5), xr = pick(0);
+      if (xc !== null) { var pc = proj(xc, 0, 0.1); densLabels.push({ x: f2(pc[0]), y: f2(pc[1]), t: '密', col: '#63d8c8' }); }
+      if (xr !== null) { var pr = proj(xr, 0, 0.1); densLabels.push({ x: f2(pr[0]), y: f2(pr[1]), t: '疏', col: '#cfd6df' }); }
+    }
+
+    // tracers
+    var orbits = [], dots = [];
+    var reached = xf > TX;
+    TRACE_DZ.forEach(function (dz) {
+      var base = [TX, 0, -dz];
+      var cur = field(m, s.sdir, TX, dz, t, A), cp = proj(base[0] + cur[0], base[1] + cur[1], base[2] + cur[2]);
+      dots.push({ x: f2(cp[0]), y: f2(cp[1]), r: dz === 0 ? 7 : 5.5, col: col });
+      if (!s.orbits || !reached) return;
+      var at = function (ph) { var u = shape(m, s.sdir, dz, ph); return proj(base[0] + u[0] * A, base[1] + u[1] * A, base[2] + u[2] * A); };
+      var pts = []; for (var q = 0; q <= 48; q++) pts.push(at(TAU * q / 48));
+      var hd = '';
+      if (m === 'R') hd = head(at(0.25), at(-0.15), 9);
+      else hd = head(at(Math.PI / 2 - 0.3), at(Math.PI / 2), 8) + head(at(-Math.PI / 2 + 0.3), at(-Math.PI / 2), 8);
+      orbits.push({ d: pathOf(pts), head: hd, col: col });
+    });
+
+    // propagation arrow and source marker
+    var pa = proj(0.35, 0, 0.32), pb = proj(2.1, 0, 0.32), pm = proj(1.2, 0, 0.32);
+    var src = proj(-0.12, W / 2, -0.25);
+
+    var on = function (b) { return { bg: b ? '#264653' : '#ffffff', fg: b ? '#ffffff' : '#264653', bd: b ? '#264653' : '#aebfbb' }; };
+    var reset = function (patch) { patch.t = 0; patch.help = null; self.setState(patch); };
+
+    // 2D orbit panels
+    var ref = function (ph) { var u = shape(m, s.sdir, 0, ph); return u; };
+    var mx = 0; for (var r = 0; r < 24; r++) { var uu = ref(TAU * r / 24); mx = Math.max(mx, Math.abs(uu[0]), Math.abs(uu[1]), Math.abs(uu[2])); }
+    var KS = 44 / (mx || 1);
+    var sideP = function (u) { return [124 + KS * u[0], 70 - KS * u[2]]; };
+    var topP = function (u) { return [124 + KS * u[0], 70 + KS * u[1]]; };
+    var sPts = [], tPts = [];
+    for (var q2 = 0; q2 <= 48; q2++) { var u2 = ref(TAU * q2 / 48); sPts.push(sideP(u2)); tPts.push(topP(u2)); }
+    var curS = field(m, s.sdir, TX, 0, t, 1);
+    var sd = sideP(curS), td = topP(curS);
+    var sideHead = '', topHead = '';
+    if (m === 'R') sideHead = head(sideP(ref(0.25)), sideP(ref(-0.15)), 11);
+    else {
+      sideHead = head(sideP(ref(Math.PI / 2 - 0.3)), sideP(ref(Math.PI / 2)), 10) + head(sideP(ref(-Math.PI / 2 + 0.3)), sideP(ref(-Math.PI / 2)), 10);
+      topHead = head(topP(ref(Math.PI / 2 - 0.3)), topP(ref(Math.PI / 2)), 10) + head(topP(ref(-Math.PI / 2 + 0.3)), topP(ref(-Math.PI / 2)), 10);
+    }
+    var sideStill = m === 'L' || (m === 'S' && s.sdir === 'h');
+    var topStill = m === 'S' && s.sdir === 'v';
+    if (m === 'R') topHead = head(topP(ref(Math.PI / 2 - 0.3)), topP(ref(Math.PI / 2)), 10) + head(topP(ref(-Math.PI / 2 + 0.3)), topP(ref(-Math.PI / 2)), 10);
+    if (sideStill) sideHead = '';
+    if (topStill) topHead = '';
+
+    var vibShort = m === 'S' ? (s.sdir === 'h' ? '左右（垂直）' : '上下（垂直）') : Wv.short;
+    var hint3d;
+    if (!reached) hint3d = '震波正從左邊傳進來……';
+    else if (m === 'P') hint3d = '整塊岩石前後推拉：格線一下擠緊（密）、一下拉開（疏）';
+    else if (m === 'S') hint3d = s.sdir === 'h' ? '岩石左右錯動，方向和波前進方向垂直' : '岩石上下錯動，方向和波前進方向垂直';
+    else if (m === 'L') hint3d = '只有地表附近左右扭動，越往下晃得越小';
+    else hint3d = '地表像海浪起伏，質點畫橢圓；越往下越小';
+
+    var rowNote = m === 'R' ? '看剖面最上面的質點：逆著前進方向轉；較深處轉向反過來'
+      : m === 'L' ? '從上往下看，最容易看出左右扭動'
+      : m === 'S' ? '改成「左右」再從上往下看，和洛夫波比一比'
+      : '實體波：從地表到深處，質點晃得一樣大';
+
+    var orbitNote = !reached ? '波還沒傳到這個質點，它現在靜止不動。'
+      : m === 'P' ? '只有前後一條線：振動方向和傳播方向平行。'
+      : m === 'S' ? (s.sdir === 'h' ? '側面看不動、上面看是左右的線：振動和傳播垂直。' : '側面看是上下的線、上面看不動：振動和傳播垂直。')
+      : m === 'L' ? '側面看不動、上面看是左右的線：只有水平晃動。'
+      : '側面看是橢圓：上方往後、下方往前，和前進方向相反（逆轉）。';
+
+    var frontLabel = xf >= L ? '整個岩塊' : (xf <= 0 ? '震源' : Math.round(xf / L * 100) + '%');
+
+    return {
+      rootRef: function (e) { self.rootEl = e; },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || '',
+      waveBtns: ORDER.map(function (id) {
+        var o = on(m === id);
+        return { name: WAVES[id].name, col: WAVES[id].col, on: m === id, bg: o.bg, fg: o.fg, border: o.bd, pick: function () { reset({ mode: id }); } };
+      }),
+      isS: m === 'S', isP: m === 'P',
+      sdirBtns: [{ id: 'v', name: '上下' }, { id: 'h', name: '左右' }].map(function (b) {
+        var o = on(s.sdir === b.id);
+        return { name: b.name, on: s.sdir === b.id, bg: o.bg, fg: o.fg, border: o.bd, pick: function () { self.setState({ sdir: b.id }); } };
+      }),
+      shade: s.shade, shadeLabel: s.shade ? '關閉疏密上色' : '顯示疏密上色',
+      toggleShade: function () { self.setState({ shade: !s.shade }); },
+      orbitsOn: s.orbits, orbitsLabel: s.orbits ? '隱藏振動路徑' : '顯示振動路徑',
+      toggleOrbits: function () { self.setState({ orbits: !s.orbits }); },
+      relaunch: function () { self.setState({ t: 0 }); },
+      rowNote: rowNote,
+      aria3d: '3D 岩塊：' + Wv.name + '從左邊傳進來，' + Wv.vib,
+      cursor: s.drag ? 'grabbing' : 'grab',
+      onDown: function (e) {
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {}
+        self.setState({ drag: { x: e.clientX, y: e.clientY, th: s.th, el: s.el } });
+      },
+      onMove: function (e) {
+        var d = self.state.drag; if (!d) return;
+        self.setState({ th: clamp(d.th + (e.clientX - d.x) * 0.35, -80, 80), el: clamp(d.el + (e.clientY - d.y) * 0.3, 0, 88), view: null });
+      },
+      onUp: function () { if (self.state.drag) self.setState({ drag: null }); },
+      endFillD: pathOf(endFill, true), frontFillD: pathOf(frontFill, true), topFillD: pathOf(topFill, true),
+      strips: strips, gridD: grid, edgeD: edge,
+      orbits: orbits, dots: dots, densLabels: densLabels,
+      propD: 'M ' + f2(pa[0]) + ' ' + f2(pa[1]) + ' L ' + f2(pb[0]) + ' ' + f2(pb[1]),
+      propHeadD: head(pa, [pb[0] + (pb[0] - pa[0]) * 0.06, pb[1] + (pb[1] - pa[1]) * 0.06], 16),
+      propLX: f2(pm[0]), propLY: f2(pm[1] - 12),
+      srcD: star(src[0], src[1], 12), srcLX: f2(src[0]), srcLY: f2(src[1] + 30),
+      surfLX: f2(proj(0, 0, 0)[0] - 10), surfLY: f2(proj(0, 0, 0)[1] + 4),
+      deepLX: f2(proj(0, 0, -D)[0] - 10), deepLY: f2(proj(0, 0, -D)[1] + 4),
+      hint3d: hint3d, waveCol: col,
+      wName: Wv.name, wEn: Wv.en, wType: Wv.type, wVib: m === 'S' ? (s.sdir === 'h' ? '左右，和傳播方向垂直（也可以上下）' : '上下，和傳播方向垂直（也可以左右）') : Wv.vib,
+      wLike: Wv.like, wFeat: Wv.feat,
+      tagBg: Wv.type === '實體波' ? '#264653' : '#e9c46a', tagFg: Wv.type === '實體波' ? '#ffffff' : '#264653',
+      sidePathD: sideStill ? '' : pathOf(sPts), topPathD: topStill ? '' : pathOf(tPts),
+      sideHeadD: sideHead, topHeadD: topHead,
+      pathOp: reached ? 1 : 0.35,
+      sideDX: f2(sd[0]), sideDY: f2(sd[1]), topDX: f2(td[0]), topDY: f2(td[1]),
+      sideStillOp: sideStill ? 1 : 0, topStillOp: topStill ? 1 : 0,
+      sideAria: '側面看地表質點的運動：' + (sideStill ? '不動' : vibShort),
+      topAria: '從上往下看地表質點的運動：' + (topStill ? '不動' : vibShort),
+      orbitNote: orbitNote,
+      rows: ORDER.map(function (id) {
+        var w = WAVES[id], sel = m === id;
+        return { name: w.name, col: w.col, type: w.type, rel: w.rel, spd: w.spd + ' km/s', barW: Math.round(56 * w.spd / 6) + 'px',
+          on: sel, bg: sel ? '#e6f2ef' : '#ffffff', border: sel ? '#2a9d8f' : '#d3dfdc', pick: function () { reset({ mode: id }); } };
+      }),
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      togglePlay: function () { self.togglePlay(); },
+      anim: s.anim, animLabel: s.anim + '×', onAnim: function (e) { self.setState({ anim: parseFloat(e.target.value) }); },
+      amp: s.amp, ampLabel: s.amp + '×', onAmp: function (e) { self.setState({ amp: parseFloat(e.target.value) }); },
+      viewBtns: VIEWS.map(function (v) {
+        var o = on(s.view === v.id);
+        return { name: v.name, on: s.view === v.id, bg: o.bg, fg: o.fg, border: o.bd, pick: function () { self.setState({ th: v.th, el: v.el, view: v.id }); } };
+      }),
+      vibShort: vibShort, frontLabel: frontLabel,
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

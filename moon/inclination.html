@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白道與黃道｜月相變化教學模型｜Tim地科教具</title>
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="白道與黃道｜月相變化教學模型｜Tim地科教具">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a2b}
+.dc-top{position:fixed;left:0;right:0;top:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0e1a2b;z-index:5}
+.dc-top a{color:#cfd8e3;font:500 14px/1 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.dc-top a:hover{color:#f5c451}
+#dc-stage{position:fixed;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+#dc-root{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0}
+.dc-rotate{display:none;position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:12px;background:#18283e;color:#eef1f5;font:500 15px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;z-index:6}
+@media (orientation:portrait) and (max-width:700px){.dc-rotate{display:block}}
+</style>
+</head>
+<body>
+<div class="dc-top"><a href="index.html">← 回到月相變化教學模型</a></div>
+<div class="dc-rotate">把手機轉成橫向，畫面會更大、更好操作</div>
+<div id="dc-stage"><div id="dc-root" data-w="1440" data-h="860"></div></div>
+<template id="dc-tpl">
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: center; gap: 16px; height: 40px">
+    <a href="index.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      返回月相模型
+    </a>
+    <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 700">白道與黃道</h1>
+    <p style="margin: 0; font-size: 16px; color: #4b6670">月球軌道面（白道）和地球公轉軌道面（黃道）夾約 5°，所以不是每個月都有日食和月食。</p>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670; align-self: center">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="align-self: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 640px">
+
+    <section style="width: 940px; height: 640px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700">從太空看</h2>
+        <span style="flex-grow: 1; font-size: 13px; color: #4b6670">在圖上拖曳可旋轉視角</span>
+        <span style="font-size: 13px; color: #4b6670">白道夾角</span>
+        <span style="font-size: 14px; font-weight: 700; color: #b5573f">5.1°→放大為 20°</span>
+        <span style="font-size: 13px; color: #4b6670">極軸傾斜</span>
+        <span style="font-size: 14px; font-weight: 700; color: #b5573f">23.4°→放大為 40°</span>
+      </div>
+
+      <svg width="908" height="570" viewBox="0 0 940 590" role="img" aria-label="地球繞太陽、月球繞地球，月球軌道面與黃道面夾一個角度" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}" style="display: block; border-radius: 10px; background: #0f2128; touch-action: none; cursor: grab; user-select: none">
+        <path d="{{eclDisk}}" fill="#e9c46a" stroke="#e9c46a" style="fill-opacity: 0.09; stroke-width: 1.5px; stroke-opacity: 0.7"></path>
+        <path d="{{ghostNodes}}" fill="none" stroke="#ffffff" style="stroke-width: 1.5px; stroke-dasharray: 4 5; opacity: 0.22"></path>
+        <circle cx="{{qSpX}}" cy="{{qSpY}}" r="6" fill="#f4a261" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        <circle cx="{{qSuX}}" cy="{{qSuY}}" r="6" fill="#e76f51" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        <circle cx="{{qAuX}}" cy="{{qAuY}}" r="6" fill="#f4a261" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        <circle cx="{{qWiX}}" cy="{{qWiY}}" r="6" fill="#63d8c8" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        <text x="{{qSpLX}}" y="{{qSpLY}}" fill="#f4a261" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">春分</text>
+        <text x="{{qSuLX}}" y="{{qSuLY}}" fill="#e76f51" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">夏至</text>
+        <text x="{{qAuLX}}" y="{{qAuLY}}" fill="#f4a261" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">秋分</text>
+        <text x="{{qWiLX}}" y="{{qWiLY}}" fill="#63d8c8" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">冬至</text>
+        <text x="{{eclLX}}" y="{{eclLY}}" fill="#e9c46a" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">黃道</text>
+        <path d="{{sunLine}}" fill="none" stroke="#e9c46a" style="stroke-width: 1px; stroke-dasharray: 3 5; opacity: 0.5"></path>
+
+        <g display="{{grpBeforeSun}}">
+          <path d="{{moonDisk}}" fill="#f3efe0" style="fill-opacity: 0.1"></path>
+          <path d="{{moonOrbitBelow}}" fill="none" stroke="#f3efe0" style="stroke-width: 2px; stroke-dasharray: 4 5; opacity: 0.45"></path>
+          <g display="{{moonBackDisp}}"><circle cx="{{mX}}" cy="{{mY}}" r="7" fill="#f3efe0"></circle><path d="{{moonShade}}" fill="#0f2128" style="opacity: 0.75"></path></g>
+          <circle cx="{{eX}}" cy="{{eY}}" r="15" fill="#3a6577"></circle>
+          <path d="{{earthShade}}" fill="#0f2128" style="opacity: 0.7"></path>
+          <path d="{{axisD}}" fill="none" stroke="#a3adbd" style="stroke-width: 2.6px; stroke-dasharray: 6 4"></path>
+          <circle cx="{{npX}}" cy="{{npY}}" r="3.5" fill="#f0a28b"></circle>
+          <path d="{{nodeLine}}" fill="none" stroke="#ffffff" style="stroke-width: 1.5px; stroke-dasharray: 6 5; opacity: 0.85"></path>
+          <path d="{{moonOrbitAbove}}" fill="none" stroke="#f3efe0" style="stroke-width: 2.5px"></path>
+          <g display="{{moonFrontDisp}}"><circle cx="{{mX}}" cy="{{mY}}" r="7" fill="#f3efe0"></circle><path d="{{moonShade}}" fill="#0f2128" style="opacity: 0.75"></path></g>
+        </g>
+
+        <circle cx="470" cy="300" r="46" fill="#e9c46a" opacity="0.2"></circle>
+        <circle cx="470" cy="300" r="34" fill="#e9c46a"></circle>
+        <text x="470" y="305" fill="#264653" style="font-size: 14px; font-weight: 700; text-anchor: middle">太陽</text>
+
+        <g display="{{grpAfterSun}}">
+          <path d="{{moonDisk}}" fill="#f3efe0" style="fill-opacity: 0.1"></path>
+          <path d="{{moonOrbitBelow}}" fill="none" stroke="#f3efe0" style="stroke-width: 2px; stroke-dasharray: 4 5; opacity: 0.45"></path>
+          <g display="{{moonBackDisp}}"><circle cx="{{mX}}" cy="{{mY}}" r="7" fill="#f3efe0"></circle><path d="{{moonShade}}" fill="#0f2128" style="opacity: 0.75"></path></g>
+          <circle cx="{{eX}}" cy="{{eY}}" r="15" fill="#3a6577"></circle>
+          <path d="{{earthShade}}" fill="#0f2128" style="opacity: 0.7"></path>
+          <path d="{{axisD}}" fill="none" stroke="#a3adbd" style="stroke-width: 2.6px; stroke-dasharray: 6 4"></path>
+          <circle cx="{{npX}}" cy="{{npY}}" r="3.5" fill="#f0a28b"></circle>
+          <path d="{{nodeLine}}" fill="none" stroke="#ffffff" style="stroke-width: 1.5px; stroke-dasharray: 6 5; opacity: 0.85"></path>
+          <path d="{{moonOrbitAbove}}" fill="none" stroke="#f3efe0" style="stroke-width: 2.5px"></path>
+          <g display="{{moonFrontDisp}}"><circle cx="{{mX}}" cy="{{mY}}" r="7" fill="#f3efe0"></circle><path d="{{moonShade}}" fill="#0f2128" style="opacity: 0.75"></path></g>
+        </g>
+
+        <circle cx="{{n1X}}" cy="{{n1Y}}" r="4" fill="#ffffff"></circle>
+        <circle cx="{{n2X}}" cy="{{n2Y}}" r="4" fill="#ffffff"></circle>
+        <text x="{{n1LX}}" y="{{n1LY}}" fill="#ffffff" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">交點</text>
+        <text x="{{n2LX}}" y="{{n2LY}}" fill="#ffffff" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 3px">交點</text>
+        <text x="{{wLX}}" y="{{wLY}}" fill="#f3efe0" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">白道面</text>
+
+        <text x="16" y="574" fill="#a3adbd" style="font-size: 12px">實線：月球在黃道面上方　虛線：在黃道面下方</text>
+        <text x="924" y="574" fill="#a3adbd" style="font-size: 12px; text-anchor: end">示意圖，大小、距離與夾角皆非真實比例</text>
+      </svg>
+    </section>
+
+    <section style="width: 456px; height: 640px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700">側面看：沿交點連線方向</h2>
+      </div>
+      <svg width="424" height="250" viewBox="0 0 424 250" role="img" aria-label="側面看白道面與黃道面的夾角" style="display: block; border-radius: 10px; background: #0f2128">
+        <line x1="22" y1="130" x2="402" y2="130" stroke="#e9c46a" style="stroke-width: 2.5px"></line>
+        <line x1="{{wA1X}}" y1="{{wA1Y}}" x2="{{wA2X}}" y2="{{wA2Y}}" stroke="#f3efe0" style="stroke-width: 2.5px"></line>
+        <path d="{{angArc}}" fill="none" stroke="#f4a261" style="stroke-width: 2px"></path>
+        <text x="{{angLX}}" y="{{angLY}}" fill="#f4a261" style="font-size: 14px; font-weight: 700">5°</text>
+        <text x="402" y="150" fill="#e9c46a" style="font-size: 13px; font-weight: 700; text-anchor: end">黃道面</text>
+        <text x="{{wTX}}" y="{{wTY}}" fill="#f3efe0" style="font-size: 13px; font-weight: 700; text-anchor: end">白道面</text>
+        <circle cx="{{sideSunX}}" cy="130" r="9" fill="#ffd84d" style="opacity: {{sideSunOp}}"></circle>
+        <text x="{{sideSunX}}" y="112" fill="#ffd84d" style="font-size: 12px; text-anchor: middle; opacity: {{sideSunOp}}">太陽方向</text>
+        <circle cx="212" cy="130" r="13" fill="#3a6577"></circle>
+        <line x1="{{smX}}" y1="130" x2="{{smX}}" y2="{{smY}}" stroke="#9fe0d3" style="stroke-width: 1.5px; stroke-dasharray: 3 3"></line>
+        <circle cx="{{smX}}" cy="{{smY}}" r="8" fill="#f3efe0"></circle>
+        <text x="12" y="236" fill="#a3adbd" style="font-size: 12px">月球沿著傾斜的白道面上下來回</text>
+      </svg>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">月相</div><div style="font-size: 19px; font-weight: 700; color: #264653">{{phaseName}}</div></div>
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">月球位置（實際角度）</div><div style="font-size: 19px; font-weight: 700; color: #b5573f">{{betaLabel}}</div></div>
+      </div>
+
+      <div style="border-radius: 10px; padding: 12px 14px; background: {{eclBg}}; border: 2px solid {{eclBorder}}">
+        <div style="font-size: 13px; color: #4b6670">日食、月食</div>
+        <div style="font-size: 19px; line-height: 28px; font-weight: 700; color: #264653">{{eclTitle}}</div>
+        <div style="font-size: 14px; line-height: 22px; color: #4b6670">{{eclText}}</div>
+      </div>
+
+      <p style="margin: 0; font-size: 14px; line-height: 22px; color: #4b6670">交點連線的方向固定不動。地球繞太陽公轉時，大約每半年一次，太陽會落在交點連線上，這段期間遇到朔或望，才可能發生日食或月食。</p>
+    </section>
+  </div>
+
+  <div style="height: 136px; box-sizing: border-box; padding: 14px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px">速度</span>
+      <div style="display: flex; gap: 4px">
+        <sc-for list="{{speeds}}" as="sp" hint-placeholder-count="3">
+          <button type="button" onClick="{{sp.pick}}" aria-pressed="{{sp.on}}" style="height: 44px; width: 48px; border-radius: 8px; border: 1px solid {{sp.border}}; background: {{sp.bg}}; color: {{sp.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">{{sp.name}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>經過天數（地球公轉一圈 365 天）</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">第 {{tLabel}} 天</span></span>
+      <input type="range" min="0" max="365" step="0.05" value="{{t}}" onChange="{{onT}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="position: relative; height: 20px; font-size: 13px; color: #4b6670">
+        <span style="position: absolute; left: 0">0</span>
+        <span style="position: absolute; left: 25%; transform: translateX(-50%)">約 3 個月</span>
+        <span style="position: absolute; left: 50%; transform: translateX(-50%)">半年</span>
+        <span style="position: absolute; left: 75%; transform: translateX(-50%)">約 9 個月</span>
+        <span style="position: absolute; right: 0">一年</span>
+      </span>
+    </label>
+  </div>
+</div>
+</div>
+</template>
+<script type="text/plain" id="dc-logic" data-props='{"$preview":{"width":1440,"height":860}}'>
+var D2R = Math.PI / 180;
+var P = 29.53, YR = 365.25;
+var INC = 20 * D2R, INC_TRUE = 5.14 * D2R, OMEGA = 50 * D2R;
+var RE = 280, RM = 85, K = 0.76, CX = 470, CY = 300;
+
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function wrapPi(a) { var t = 2 * Math.PI; a = ((a % t) + t) % t; return a > Math.PI ? a - t : a; }
+
+function shadeD(ex, ey, cs, r) {
+  var len = Math.hypot(cs.x, cs.y);
+  if (len < 0.03) return cs.z > 0 ? '' : 'M ' + f2(ex - r) + ' ' + f2(ey) + ' a ' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0 a ' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0 Z';
+  var spx = cs.x / len, spy = -cs.y / len, ppx = -spy, ppy = spx, sz = cs.z;
+  var d = 'M ' + f2(ex + r * ppx) + ' ' + f2(ey + r * ppy);
+  for (var i = 1; i <= 24; i++) {
+    var t = Math.PI * i / 24;
+    d += ' L ' + f2(ex + r * (Math.cos(t) * ppx - Math.sin(t) * spx)) + ' ' + f2(ey + r * (Math.cos(t) * ppy - Math.sin(t) * spy));
+  }
+  for (var j = 1; j <= 24; j++) {
+    var u = Math.PI - Math.PI * j / 24;
+    d += ' L ' + f2(ex + r * (Math.cos(u) * ppx - sz * Math.sin(u) * spx)) + ' ' + f2(ey + r * (Math.cos(u) * ppy - sz * Math.sin(u) * spy));
+  }
+  return d + ' Z';
+}
+
+function phaseNameOf(d) {
+  if (d < 1 || d >= 28.5) return '朔月';
+  if (d < 6.4) return '眉月';
+  if (d < 8.4) return '上弦月';
+  if (d < 13.8) return '盈凸月';
+  if (d < 15.8) return '望月';
+  if (d < 21.1) return '虧凸月';
+  if (d < 23.1) return '下弦月';
+  return '殘月';
+}
+
+// 黃道座標 (x, y 在黃道面上, n 向北) 轉成畫面世界座標 [x, 上, 朝向觀看者]
+function w(x, y, n) { return [x, n, -y]; }
+// 月球相對地球的位置：u 為從交點起算的角度
+function moonOff(u) {
+  var cO = Math.cos(OMEGA), sO = Math.sin(OMEGA);
+  return w(RM * (cO * Math.cos(u) - sO * Math.sin(u) * Math.cos(INC)),
+           RM * (sO * Math.cos(u) + cO * Math.sin(u) * Math.cos(INC)),
+           RM * Math.sin(u) * Math.sin(INC));
+}
+
+var SPEEDS = [{ name: '慢', v: 0.06 }, { name: '中', v: 0.2 }, { name: '快', v: 0.6 }];
+
+class Component extends DCLogic {
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+
+  fsCleanup() {
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+
+  fsVals() {
+    var self = this, s = this.state;
+    return {
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕',
+      fsScale: s.fsScale || 1,
+      fsMsg: s.fsMsg || ''
+    };
+  }
+  constructor(props) {
+    super(props);
+    this.state = { t: 0, yaw: 0, pit: 28, playing: false, speed: 1 };
+    this.drag = null;
+    this.timer = null;
+  }
+
+  componentWillUnmount() {
+    this.fsCleanup(); if (this.timer) clearInterval(this.timer); }
+
+  togglePlay() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; this.setState({ playing: false }); return; }
+    var self = this;
+    this.timer = setInterval(function () {
+      self.setState(function (s) { return { t: (s.t + SPEEDS[s.speed].v) % 365 }; });
+    }, 40);
+    this.setState({ playing: true });
+  }
+
+  onDown(e) {
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    this.drag = { x: e.clientX, y: e.clientY };
+  }
+
+  onMove(e) {
+    if (!this.drag) return;
+    var dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
+    this.drag = { x: e.clientX, y: e.clientY };
+    this.setState(function (s) {
+      return { yaw: ((s.yaw - dx * 0.6) % 360 + 360) % 360, pit: clamp(s.pit + dy * 0.45, -10, 89) };
+    });
+  }
+
+  onUp() { this.drag = null; }
+
+  renderVals() {
+    var s = this.state, self = this;
+    var yw = s.yaw * D2R, pt = s.pit * D2R;
+    var cyw = Math.cos(yw), syw = Math.sin(yw), cpt = Math.cos(pt), spt = Math.sin(pt);
+    function cam(p) {
+      var x = p[0] * cyw - p[2] * syw, q = p[0] * syw + p[2] * cyw;
+      return { x: x, y: p[1] * cpt - q * spt, z: p[1] * spt + q * cpt };
+    }
+    function scr(p) { var c = cam(p); return { x: CX + K * c.x, y: CY - K * c.y, z: c.z }; }
+    function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+    function sc(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+    function pts(q) { return f2(q.x) + ' ' + f2(q.y); }
+
+    var t = s.t;
+    var lamE = 2 * Math.PI * t / YR;
+    var E = w(RE * Math.cos(lamE), RE * Math.sin(lamE), 0);
+    var lamM = lamE + Math.PI + 2 * Math.PI * t / P;
+    var u = lamM - OMEGA;
+    var M = add(E, moonOff(u));
+    var eq = scr(E), mq = scr(M);
+
+    // 黃道面
+    var ecl = '';
+    for (var i = 0; i <= 96; i++) {
+      var a = i * Math.PI / 48;
+      ecl += (i === 0 ? 'M ' : ' L ') + pts(scr(w(RE * Math.cos(a), RE * Math.sin(a), 0)));
+    }
+    ecl += ' Z';
+    var eclL = scr(w(RE * Math.cos(-2.2), RE * Math.sin(-2.2), 0));
+
+    // 月球軌道（白道）
+    var disk = '', above = '', below = '', prev = null;
+    for (var j = 0; j <= 96; j++) {
+      var uu = j * Math.PI / 48;
+      var off = moonOff(uu), q = scr(add(E, off));
+      disk += (j === 0 ? 'M ' : ' L ') + pts(q);
+      var cur = { s: pts(q), up: off[1] >= 0 };
+      if (prev) {
+        var seg = 'M ' + prev.s + ' L ' + cur.s + ' ';
+        if (prev.up && cur.up) above += seg; else below += seg;
+      }
+      prev = cur;
+    }
+    disk += ' Z';
+
+    // 交點連線（方向固定）
+    var nd = w(Math.cos(OMEGA), Math.sin(OMEGA), 0);
+    var n1 = scr(add(E, sc(nd, RM))), n2 = scr(add(E, sc(nd, -RM)));
+    var nl1 = scr(add(E, sc(nd, RM * 1.35))), nl2 = scr(add(E, sc(nd, -RM * 1.35)));
+    var n1L = scr(add(E, sc(nd, RM * 1.55))), n2L = scr(add(E, sc(nd, -RM * 1.55)));
+    var ghosts = '';
+    for (var g = 0; g < 8; g++) {
+      var ga = g * Math.PI / 4;
+      var GE = w(RE * Math.cos(ga), RE * Math.sin(ga), 0);
+      ghosts += 'M ' + pts(scr(add(GE, sc(nd, 40)))) + ' L ' + pts(scr(add(GE, sc(nd, -40)))) + ' ';
+    }
+    var wTop = scr(add(E, moonOff(Math.PI / 2 + 0.25)));
+
+    // 地球在春分、夏至、秋分、冬至的位置（地球日心經度 180°、270°、0°、90°）
+    function qp(deg, k) { var a = deg * D2R; return scr(w(RE * k * Math.cos(a), RE * k * Math.sin(a), 0)); }
+    var qSp = qp(180, 1), qSu = qp(270, 1), qAu = qp(0, 1), qWi = qp(90, 1);
+    var qSpL = qp(180, 1.13), qSuL = qp(270, 1.13), qAuL = qp(0, 1.13), qWiL = qp(90, 1.13);
+
+    // 深度與遮擋
+    var sunDist = Math.hypot(eq.x - CX, eq.y - CY);
+    var eBehindSun = eq.z < 0 && sunDist < 34 + 15 + 20;
+    var moonBack = mq.z < eq.z && Math.hypot(mq.x - eq.x, mq.y - eq.y) < 23;
+
+    // 地球極軸：傾斜 23.4°，方向固定（夏至時北極朝向太陽）
+    var EPS_E = 40 * D2R; // 實際 23.4°，圖中放大為 40°
+    var AX = w(0, Math.sin(EPS_E), Math.cos(EPS_E));
+    var axA = scr(add(E, sc(AX, -46))), axB = scr(add(E, sc(AX, 46)));
+    var npS = scr(add(E, sc(AX, 15))), npL = scr(add(E, sc(AX, 58)));
+    var toSun = sc(E, -1 / RE);
+    var cs = cam(toSun);
+
+    // 側面圖：沿交點連線看過去
+    var SC = 170 / RM;
+    var perp = RM * Math.sin(u);
+    var SIDE_INC = 10 * D2R; // 側面圖的繪圖夾角
+    var smX = 212 + perp * Math.cos(SIDE_INC) * SC, smY = 130 - perp * Math.sin(SIDE_INC) * SC;
+    var sunLam = lamE + Math.PI;
+    var comp = -Math.sin(OMEGA) * Math.cos(sunLam) + Math.cos(OMEGA) * Math.sin(sunLam);
+    var wA = 190;
+    var ang = SIDE_INC, ar = 70;
+
+    // 月相與日月食
+    var d = ((t % P) + P) % P;
+    var ph = wrapPi(2 * Math.PI * d / P);
+    var beta = Math.asin(Math.sin(INC_TRUE) * Math.sin(u)) / D2R;
+    var nearNew = Math.abs(ph) < 12 * D2R, nearFull = Math.abs(Math.abs(ph) - Math.PI) < 12 * D2R;
+    var side = beta >= 0 ? '上方' : '下方';
+    var eclTitle, eclText, hit = false;
+    if (nearNew) {
+      if (Math.abs(beta) < 1.5) { hit = true; eclTitle = '可能發生日食'; eclText = '朔月，而且月球就在交點附近，太陽、月球、地球幾乎排成一直線。'; }
+      else { eclTitle = '朔月，但沒有日食'; eclText = '月球在黃道面' + side + '，月球的影子落在地球' + side + '的太空中。'; }
+    } else if (nearFull) {
+      if (Math.abs(beta) < 1.0) { hit = true; eclTitle = '可能發生月食'; eclText = '望月，而且月球就在交點附近，月球會進入地球的影子。'; }
+      else { eclTitle = '望月，但沒有月食'; eclText = '月球在黃道面' + side + '，從地球影子的' + side + '經過。'; }
+    } else {
+      eclTitle = '不是朔或望'; eclText = '只有朔月可能發生日食，望月可能發生月食。';
+    }
+
+    var speeds = SPEEDS.map(function (sp, idx) {
+      var on = idx === s.speed;
+      return { name: sp.name, on: on, bg: on ? '#2a9d8f' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#2a9d8f' : '#aebfbb', pick: function () { self.setState({ speed: idx }); } };
+    });
+
+    return Object.assign(this.fsVals(), {
+      t: t, tLabel: Math.floor(t),
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      speeds: speeds,
+      eclDisk: ecl, eclLX: f2(eclL.x), eclLY: f2(eclL.y + 22),
+      ghostNodes: ghosts,
+      qSpX: f2(qSp.x), qSpY: f2(qSp.y), qSuX: f2(qSu.x), qSuY: f2(qSu.y),
+      qAuX: f2(qAu.x), qAuY: f2(qAu.y), qWiX: f2(qWi.x), qWiY: f2(qWi.y),
+      qSpLX: f2(qSpL.x), qSpLY: f2(qSpL.y + 5), qSuLX: f2(qSuL.x), qSuLY: f2(qSuL.y + 5),
+      qAuLX: f2(qAuL.x), qAuLY: f2(qAuL.y + 5), qWiLX: f2(qWiL.x), qWiLY: f2(qWiL.y + 5),
+      sunLine: 'M ' + CX + ' ' + CY + ' L ' + pts(eq),
+      grpBeforeSun: eBehindSun ? 'inline' : 'none',
+      grpAfterSun: eBehindSun ? 'none' : 'inline',
+      moonDisk: disk, moonOrbitAbove: above, moonOrbitBelow: below,
+      moonBackDisp: moonBack ? 'inline' : 'none',
+      moonFrontDisp: moonBack ? 'none' : 'inline',
+      mX: f2(mq.x), mY: f2(mq.y), eX: f2(eq.x), eY: f2(eq.y), eLY: f2(eq.y + 30),
+      earthShade: shadeD(eq.x, eq.y, cs, 15),
+      axisD: 'M ' + pts(axA) + ' L ' + pts(axB),
+      npX: f2(npS.x), npY: f2(npS.y), npLX: f2(npL.x), npLY: f2(npL.y + 4),
+      moonShade: shadeD(mq.x, mq.y, cs, 7),
+      nodeLine: 'M ' + pts(nl1) + ' L ' + pts(nl2),
+      n1X: f2(n1.x), n1Y: f2(n1.y), n2X: f2(n2.x), n2Y: f2(n2.y),
+      n1LX: f2(n1L.x), n1LY: f2(n1L.y + 4), n2LX: f2(n2L.x), n2LY: f2(n2L.y + 4),
+      wLX: f2(wTop.x), wLY: f2(wTop.y - 12),
+      wA1X: f2(212 - wA * Math.cos(SIDE_INC)), wA1Y: f2(130 + wA * Math.sin(SIDE_INC)),
+      wA2X: f2(212 + wA * Math.cos(SIDE_INC)), wA2Y: f2(130 - wA * Math.sin(SIDE_INC)),
+      wTX: f2(212 + wA * Math.cos(SIDE_INC)), wTY: f2(130 - wA * Math.sin(SIDE_INC) - 8),
+      angArc: 'M ' + (212 + ar) + ' 130 A ' + ar + ' ' + ar + ' 0 0 0 ' + f2(212 + ar * Math.cos(ang)) + ' ' + f2(130 - ar * Math.sin(ang)),
+      angLX: 212 + ar + 6, angLY: 126,
+      sideSunX: f2(212 + 185 * comp), sideSunOp: f2(0.25 + 0.75 * Math.abs(comp)),
+      smX: f2(smX), smY: f2(smY),
+      phaseName: phaseNameOf(d),
+      betaLabel: Math.abs(beta) < 0.3 ? '在黃道面上' : '黃道面' + side + ' ' + Math.abs(beta).toFixed(1) + '°',
+      eclTitle: eclTitle, eclText: eclText,
+      eclBg: hit ? '#fbf1d3' : '#ffffff', eclBorder: hit ? '#e9c46a' : '#d3dfdc',
+      onDown: function (e) { self.onDown(e); },
+      onMove: function (e) { self.onMove(e); },
+      onUp: function () { self.onUp(); },
+      onT: function (e) { self.setState({ t: parseFloat(e.target.value) }); },
+      togglePlay: function () { self.togglePlay(); }
+    });
+  }
+}
+</script>
+<script src="../dc-lite.js"></script>
+</body>
+</html>

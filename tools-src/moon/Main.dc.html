@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>月相變化教學模型</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+</helmet>
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: baseline; gap: 16px; height: 40px">
+    <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 700">月相變化教學模型</h1>
+    <p style="margin: 0; font-size: 16px; color: #4b6670">月球繞地球一圈約 29.53 天。月球永遠有一半被太陽照亮，我們看到多少亮面，就是月相。</p>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670; align-self: center">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="align-self: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700">月球繞地球（從太空看）</h2>
+        <span style="font-size: 13px; color: #4b6670">觀看角度</span>
+        <span style="font-size: 14px; font-weight: 700; color: #b5573f">{{tiltLabel}} {{tiltDeg}}°</span>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+        <a href="Inclination.dc.html" style="height: 36px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; background: #e9c46a; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 6px; white-space: nowrap">白道與黃道<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2 L8 6 L4 10" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg></a>
+      </div>
+
+      <svg width="688" height="580" viewBox="0 0 700 590" role="img" aria-label="月球繞地球的示意圖，太陽在左邊遠處" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}" style="display: block; border-radius: 10px; background: #0f2128; touch-action: none; cursor: ns-resize; user-select: none">
+        <circle cx="-120" cy="295" r="190" fill="#e9c46a" opacity="0.18"></circle>
+        <circle cx="-120" cy="295" r="175" fill="#e9c46a"></circle>
+        <text x="16" y="30" fill="#e9c46a" style="font-size: 14px; font-weight: 700">太陽</text>
+        <text x="16" y="48" fill="#e9c46a" style="font-size: 13px">（在很遠的地方）</text>
+        <path d="{{rays}}" fill="none" stroke="#e9c46a" style="stroke-width: 1.5px; stroke-opacity: 0.35"></path>
+
+        <path d="{{orbitBack}}" fill="none" stroke="#ffffff" style="stroke-width: 1.5px; opacity: {{orbitBackOp}}"></path>
+
+        <text x="{{lbNewX}}" y="{{lbNewY}}" fill="#ffffff" style="font-size: 13px; text-anchor: middle; opacity: {{lbOp}}">朔</text>
+        <text x="{{lbQ1X}}" y="{{lbQ1Y}}" fill="#ffffff" style="font-size: 13px; text-anchor: middle; opacity: {{lbOp}}">上弦</text>
+        <text x="{{lbFullX}}" y="{{lbFullY}}" fill="#ffffff" style="font-size: 13px; text-anchor: middle; opacity: {{lbOp}}">望</text>
+        <text x="{{lbQ3X}}" y="{{lbQ3Y}}" fill="#ffffff" style="font-size: 13px; text-anchor: middle; opacity: {{lbOp}}">下弦</text>
+
+        <g display="{{moonBackDisp}}">
+          <circle cx="{{mx}}" cy="{{my}}" r="24" fill="#f3efe0"></circle>
+          <path d="{{moonDark}}" fill="#2b3c42"></path>
+        </g>
+
+        <circle cx="380" cy="295" r="58" fill="#3a6577" stroke="#a3adbd" style="stroke-width: 1px; stroke-opacity: 0.5"></circle>
+        <path d="M 380 237 A 58 58 0 0 1 380 353 Z" fill="#0f2128" style="opacity: 0.68"></path>
+        <path d="{{equatorD}}" fill="none" stroke="#f4a261" style="stroke-width: 2px"></path>
+        <path d="{{axNorth}}" fill="none" stroke="#a3adbd" style="stroke-width: 2.5px; stroke-dasharray: 6 4; opacity: {{axNOp}}"></path>
+        <path d="{{axSouth}}" fill="none" stroke="#a3adbd" style="stroke-width: 2.5px; stroke-dasharray: 6 4; opacity: {{axSOp}}"></path>
+        <circle cx="{{npX}}" cy="{{npY}}" r="3.5" fill="#f0a28b" style="opacity: {{npOp}}"></circle>
+        <text x="{{axLX}}" y="{{axLY}}" fill="#f0a28b" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px; opacity: {{axNOp}}">北</text>
+
+        <g style="opacity: {{obsOp}}">
+          <path d="{{oLegs}}" fill="none" stroke="#12303a" style="stroke-width: 7.1px; stroke-linecap: round"></path>
+          <path d="{{oLegs}}" fill="none" stroke="#264653" style="stroke-width: 4.5px; stroke-linecap: round"></path>
+          <path d="{{oArms}}" fill="none" stroke="#12303a" style="stroke-width: 6.1px; stroke-linecap: round"></path>
+          <path d="{{oArms}}" fill="none" stroke="#f4a261" style="stroke-width: 3.5px; stroke-linecap: round"></path>
+          <path d="{{oBody}}" fill="none" stroke="#12303a" style="stroke-width: 10.6px; stroke-linecap: round"></path>
+          <path d="{{oBody}}" fill="none" stroke="#f4a261" style="stroke-width: 8px; stroke-linecap: round"></path>
+          <circle cx="{{oHeadX}}" cy="{{oHeadY}}" r="7.6" fill="#12303a"></circle>
+          <circle cx="{{oHeadX}}" cy="{{oHeadY}}" r="5.4" fill="#f2d3b8"></circle>
+        </g>
+
+        <path d="{{orbitFront}}" fill="none" stroke="#ffffff" style="stroke-width: 1.5px; opacity: 0.6"></path>
+
+        <line x1="{{losX1}}" y1="{{losY1}}" x2="{{losX2}}" y2="{{losY2}}" stroke="#9fe0d3" style="stroke-width: 1.5px; stroke-dasharray: 4 5; opacity: 0.8"></line>
+
+        <g display="{{moonFrontDisp}}">
+          <circle cx="{{mx}}" cy="{{my}}" r="24" fill="#f3efe0"></circle>
+          <path d="{{moonDark}}" fill="#2b3c42"></path>
+        </g>
+        <path d="{{faceArc}}" fill="none" stroke="#9fe0d3" style="stroke-width: 2.5px; stroke-linecap: round"></path>
+        <circle cx="{{mx}}" cy="{{my}}" r="36" fill="#ffffff" style="opacity: 0; cursor: grab"></circle>
+
+        <g transform="translate({{bx}} {{by}})">
+          <rect x="-38" y="-38" width="76" height="76" rx="8" fill="#0b1a20" stroke="#9fe0d3" style="stroke-width: 1.5px"></rect>
+          <g transform="scale({{boxFlip}} 1)">
+            <circle cx="0" cy="0" r="27" fill="#34474e"></circle>
+            <path d="{{boxPhase}}" fill="#f3efe0"></path>
+          </g>
+          <text x="0" y="54" fill="#9fe0d3" style="font-size: 12px; text-anchor: middle">地表看到</text>
+        </g>
+
+        <text x="12" y="578" fill="#a3adbd" style="font-size: 12px">上下拖曳改變角度，或直接拖曳月球</text>
+        <text x="688" y="578" fill="#a3adbd" style="font-size: 12px; text-anchor: end">示意圖，比例非真實</text>
+      </svg>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 28px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">圖例：月球繞地球</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">取消</button></div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 36px; height: 0; border-top: 3px solid #e9c46a"></span>太陽光，從左邊平行照過來</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(90deg, #f3efe0 50%, #2b3c42 50%)"></span>月球：朝向太陽的半邊永遠是亮的</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 36px; height: 0; border-top: 2px solid #4b6670"></span>月球軌道，從北極上方看是逆時針</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 36px; height: 0; border-top: 2px dashed #2a9d8f"></span>視線：從地球看向月球</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 36px; height: 0; border-top: 3px solid #2a9d8f"></span>面向地球的半邊：我們只看得到這一半</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 36px; height: 0; border-top: 2px dashed #a3adbd"></span>地軸，傾斜 23.5°，方向依日期而定（夏至時北極朝向太陽）</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 36px; height: 0; border-top: 2px solid #f4a261"></span>赤道，與地軸垂直</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #f4a261; margin: 0 12px"></span>地球上的人是你，隨「時刻」跟著地球自轉（面向太陽是中午）</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 18px; height: 18px; border-radius: 4px; background: #0b1a20; border: 1.5px solid #2a9d8f; margin: 0 8px"></span>小方框：從地表看到的月相（南半球左右相反）</div>
+          <p style="margin: 0; font-size: 16px; color: #4b6670">地球和月球的大小與距離都放大了，實際上月地距離約是地球直徑的 30 倍。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700">地表視角</h2>
+        <span style="flex-grow: 1; font-size: 13px; color: #4b6670">在圖上拖曳可旋轉視角</span>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="644" height="320" viewBox="0 0 600 298" role="img" aria-label="從地表看到的月亮運行軌跡，可拖曳旋轉" onPointerDown="{{onGDown}}" onPointerMove="{{onGMove}}" onPointerUp="{{onGUp}}" onPointerCancel="{{onGUp}}" style="display: block; touch-action: none; cursor: grab; user-select: none">
+        <circle cx="300" cy="155" r="138" fill="{{skyColor}}" style="fill-opacity: 0.8"></circle>
+        <path d="{{gShade}}" fill="#0f2128" style="opacity: 0.72"></path>
+        <path d="{{altRings}}" fill="none" stroke="#cfe0dd" style="stroke-width: 1px; stroke-dasharray: 2 5; opacity: 0.4"></path>
+        <path d="{{sunBelow}}" fill="none" stroke="#ffd84d" style="stroke-width: 1.5px; stroke-dasharray: 3 5; opacity: 0.25"></path>
+        <path d="{{moonBelow}}" fill="none" stroke="#f3efe0" style="stroke-width: 2px; stroke-dasharray: 3 5; opacity: 0.3"></path>
+        <path d="{{groundD}}" fill="#5b7f66" stroke="#9fe0d3" style="fill-opacity: 0.85; stroke-width: 2px"></path>
+        <path d="{{sunBack}}" fill="none" stroke="#ffd84d" style="stroke-width: 1.5px; stroke-dasharray: 6 5; opacity: 0.3"></path>
+        <path d="{{moonBack}}" fill="none" stroke="#f3efe0" style="stroke-width: 3px; stroke-linecap: round; opacity: 0.35"></path>
+        <path d="{{poleD}}" fill="none" stroke="#ffffff" style="stroke-width: 2px; stroke-dasharray: 7 5; opacity: 0.85"></path>
+        <text x="{{poleLX}}" y="{{poleLY}}" fill="#ffffff" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #12303a; stroke-width: 3px">{{poleName}}</text>
+        <path d="{{pLegs}}" fill="none" stroke="#12303a" style="stroke-width: 7.1px; stroke-linecap: round"></path>
+        <path d="{{pLegs}}" fill="none" stroke="#264653" style="stroke-width: 4.5px; stroke-linecap: round"></path>
+        <path d="{{pArms}}" fill="none" stroke="#12303a" style="stroke-width: 6.1px; stroke-linecap: round"></path>
+        <path d="{{pArms}}" fill="none" stroke="#f4a261" style="stroke-width: 3.5px; stroke-linecap: round"></path>
+        <path d="{{pBody}}" fill="none" stroke="#12303a" style="stroke-width: 10.6px; stroke-linecap: round"></path>
+        <path d="{{pBody}}" fill="none" stroke="#f4a261" style="stroke-width: 8px; stroke-linecap: round"></path>
+        <circle cx="{{pHeadX}}" cy="{{pHeadY}}" r="7.6" fill="#12303a"></circle>
+        <circle cx="{{pHeadX}}" cy="{{pHeadY}}" r="5.4" fill="#f2d3b8"></circle>
+
+        <path d="{{sunFront}}" fill="none" stroke="#ffd84d" style="stroke-width: 1.5px; stroke-dasharray: 6 5; opacity: 0.8"></path>
+        <path d="{{moonFront}}" fill="none" stroke="#f3efe0" style="stroke-width: 3px; stroke-linecap: round"></path>
+
+
+        <circle cx="{{sunX}}" cy="{{sunY}}" r="10" fill="#ffd84d" style="opacity: {{sunOp}}"></circle>
+        <g transform="translate({{skyMX}} {{skyMY}})" style="opacity: {{skyMoonOp}}">
+          <circle cx="0" cy="0" r="12" fill="#34474e" stroke="#f3efe0" style="stroke-width: 0.8px; stroke-opacity: 0.5"></circle>
+          <path d="{{skyPhase}}" fill="#f3efe0" transform="rotate({{skyRot}})"></path>
+        </g>
+        <circle cx="{{zenX}}" cy="{{zenY}}" r="4" fill="#9fe0d3"></circle>
+        <text x="{{zenX}}" y="{{zenLY}}" fill="#9fe0d3" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #12303a; stroke-width: 3px">天頂</text>
+        <text x="{{dNX}}" y="{{dNY}}" fill="#f0a28b" style="font-size: 18px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #12303a; stroke-width: 4px; opacity: {{dNOp}}">北</text>
+        <text x="{{dSX}}" y="{{dSY}}" fill="#ffffff" style="font-size: 18px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #12303a; stroke-width: 4px; opacity: {{dSOp}}">南</text>
+        <text x="{{dEX}}" y="{{dEY}}" fill="#ffffff" style="font-size: 18px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #12303a; stroke-width: 4px; opacity: {{dEOp}}">東</text>
+        <text x="{{dWX}}" y="{{dWY}}" fill="#ffffff" style="font-size: 18px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #12303a; stroke-width: 4px; opacity: {{dWOp}}">西</text>
+      </svg>
+
+      <div style="display: flex; align-items: center; gap: 6px">
+        <button type="button" onClick="{{setSimple}}" aria-pressed="{{simpleOn}}" style="height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{simpleBorder}}; background: {{simpleBg}}; color: {{simpleFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">簡化版</button>
+        <button type="button" onClick="{{setFull}}" aria-pressed="{{fullOn}}" style="height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid {{fullBorder}}; background: {{fullBg}}; color: {{fullFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">完整版</button>
+        <sc-if value="{{fullOn}}" hint-placeholder-val="{{ false }}">
+          <label style="flex-grow: 1; min-width: 0; margin-left: 6px; display: flex; flex-direction: column">
+            <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 16px"><span>日期</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{dateLabel}}</span></span>
+            <input type="range" min="0" max="364" step="1" value="{{doy}}" onChange="{{onDoy}}" style="width: 100%; margin: 2px 0 0; height: 22px">
+            <span style="position: relative; height: 16px; font-size: 11px; line-height: 16px; color: #4b6670">
+              <sc-for list="{{monthTicks}}" as="mt" hint-placeholder-count="12">
+                <span style="position: absolute; left: calc(8px + {{mt.p}} * (100% - 16px)); transform: translateX(-50%)">{{mt.n}}</span>
+              </sc-for>
+            </span>
+            <span style="position: relative; height: 0">
+              <span style="position: absolute; top: -22px; left: calc(8px + 0.2170 * (100% - 16px)); width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #f4a261"></span>
+              <span style="position: absolute; top: -22px; left: calc(8px + 0.4698 * (100% - 16px)); width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #e76f51"></span>
+              <span style="position: absolute; top: -22px; left: calc(8px + 0.7280 * (100% - 16px)); width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #f4a261"></span>
+              <span style="position: absolute; top: -22px; left: calc(8px + 0.9753 * (100% - 16px)); width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #2a9d8f"></span>
+            </span>
+          </label>
+        </sc-if>
+      </div>
+      <sc-if value="{{fullOn}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 8px; margin-top: -4px">
+          <button type="button" onClick="{{toggleBeta}}" aria-pressed="{{betaManual}}" style="height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid {{betaBtnBorder}}; background: {{betaBtnBg}}; color: {{betaBtnFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">手動</button>
+          <label style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+            <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 16px"><span>月球相對黃道</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{betaLabel}}</span></span>
+            <input type="range" min="-5.1" max="5.1" step="0.1" value="{{betaVal}}" onChange="{{onBeta}}" disabled="{{betaLocked}}" style="width: 100%; height: 22px; margin: 2px 0 0; opacity: {{betaOp}}">
+            <span style="display: flex; justify-content: space-between; font-size: 11px; line-height: 14px; color: #4b6670"><span>下方 −5.1°</span><span>黃道 0°</span><span>上方 +5.1°</span></span>
+          </label>
+        </div>
+      </sc-if>
+      <sc-if value="{{simpleOn}}" hint-placeholder-val="{{ true }}">
+        <p style="margin: -2px 0 0; font-size: 13px; line-height: 18px; color: #4b6670">簡化版：不考慮季節，月亮軌跡和春秋分的太陽相同。</p>
+      </sc-if>
+
+      <div style="display: flex; align-items: flex-end; gap: 10px">
+        <label style="width: 230px; display: flex; flex-direction: column; gap: 2px">
+          <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>緯度</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{latLabel}}</span></span>
+          <input type="range" min="-90" max="90" step="0.5" value="{{lat}}" onChange="{{onLat}}" style="width: 100%; margin: 4px 0; height: 24px">
+        </label>
+        <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>時刻</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{hourLabel}}</span></span>
+          <input type="range" min="0" max="24" step="0.05" value="{{hour}}" onChange="{{onHour}}" style="width: 100%; margin: 4px 0; height: 24px">
+        </label>
+        <button type="button" onClick="{{toggleHour}}" style="height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{hourPlayLabel}}</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 6px 8px"><div style="font-size: 13px; color: #4b6670">月出</div><div style="font-size: 16px; font-weight: 700; color: #b5573f">{{riseT}}</div></div>
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 6px 8px"><div style="font-size: 13px; color: #4b6670">中天</div><div style="font-size: 16px; font-weight: 700; color: #b5573f">{{transitT}}</div></div>
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 6px 8px"><div style="font-size: 13px; color: #4b6670">月落</div><div style="font-size: 16px; font-weight: 700; color: #b5573f">{{setT}}</div></div>
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 6px 8px"><div style="font-size: 13px; color: #4b6670">此刻高度</div><div style="font-size: 16px; font-weight: 700; color: #b5573f">{{altNow}}</div></div>
+      </div>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">圖例：地表視角</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">取消</button></div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 3px solid #b8b29a"></span>今日月亮的運行軌跡</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 2px dashed #e9c46a"></span>今日太陽的運行軌跡</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 3px solid #2a9d8f"></span>地平線；中心的人是你</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 2px dashed #4b6670"></span>天極方向（地軸延伸）</div>
+          <div style="display: flex; align-items: center; gap: 12px; font-size: 16px"><span style="width: 32px; height: 0; border-top: 2px dotted #aebfbb"></span>地平線以下，看不到的部分</div>
+          <p style="margin: 0; font-size: 16px; color: #4b6670">月亮的亮面永遠朝向太陽。月亮每天大約晚 50 分鐘升起。</p>
+          <p style="margin: 0; font-size: 16px; color: #4b6670">簡化版：不考慮季節，月亮軌跡和春秋分的太陽相同。完整版：月亮沿白道運行，白道和黃道夾 5.1°，軌跡高低隨季節改變，例如冬至前後的滿月特別高。月球相對黃道每月在上方 5.1° 與下方 5.1° 之間來回一次，會跟著月齡自動改變；按「手動」可以直接拖曳設定。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>月齡：從朔月開始的天數（一個朔望月 29.53 天）</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">第 {{dayLabel}} 天</span></span>
+      <input type="range" min="0" max="29.53" step="0.01" value="{{day}}" onChange="{{onDay}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="position: relative; height: 20px; font-size: 13px; color: #4b6670">
+        <span style="position: absolute; left: 0">朔月 0</span>
+        <span style="position: absolute; left: 25%; transform: translateX(-50%)">上弦 7.4</span>
+        <span style="position: absolute; left: 50%; transform: translateX(-50%)">望月 14.8</span>
+        <span style="position: absolute; left: 75%; transform: translateX(-50%)">下弦 22.1</span>
+        <span style="position: absolute; right: 0">朔月 29.53</span>
+      </span>
+    </label>
+
+    <div style="display: flex; gap: 8px">
+      <div style="width: 96px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">農曆</div><div style="font-size: 19px; font-weight: 700; color: #b5573f">{{lunarLabel}}</div></div>
+      <div style="width: 104px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">月相</div><div style="font-size: 19px; font-weight: 700; color: #264653">{{phaseName}}</div></div>
+      <div style="width: 96px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">看到的亮面</div><div style="font-size: 19px; font-weight: 700; color: #b5573f">{{litPct}}%</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+var P = 29.53;
+var D2R = Math.PI / 180;
+var EPS = 23.44 * D2R;
+var NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function wrap2pi(a) { var t = Math.PI * 2; return ((a % t) + t) % t; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function phasePath(th, r) {
+  th = wrap2pi(th);
+  var c = Math.cos(th), rx = Math.abs(c) * r;
+  if (th < Math.PI) {
+    return 'M 0 ' + f2(-r) + ' A ' + f2(r) + ' ' + f2(r) + ' 0 0 1 0 ' + f2(r) + ' A ' + f2(rx) + ' ' + f2(r) + ' 0 0 ' + (c > 0 ? 0 : 1) + ' 0 ' + f2(-r) + ' Z';
+  }
+  return 'M 0 ' + f2(-r) + ' A ' + f2(r) + ' ' + f2(r) + ' 0 0 0 0 ' + f2(r) + ' A ' + f2(rx) + ' ' + f2(r) + ' 0 0 ' + (c > 0 ? 1 : 0) + ' 0 ' + f2(-r) + ' Z';
+}
+
+function lunarName(day) {
+  var i = Math.min(30, Math.floor(day) + 1);
+  if (i <= 10) return '初' + NUM[i];
+  if (i < 20) return '十' + NUM[i - 10];
+  if (i === 20) return '二十';
+  if (i < 30) return '廿' + NUM[i - 20];
+  return '三十';
+}
+
+function phaseNameOf(d) {
+  if (d < 1 || d >= 28.5) return '朔月';
+  if (d < 6.4) return '眉月';
+  if (d < 8.4) return '上弦月';
+  if (d < 13.8) return '盈凸月';
+  if (d < 15.8) return '望月';
+  if (d < 21.1) return '虧凸月';
+  if (d < 23.1) return '下弦月';
+  return '殘月';
+}
+
+function hhmm(h) {
+  h = ((h % 24) + 24) % 24;
+  var m = Math.round(h * 60) % 1440;
+  var hh = Math.floor(m / 60), mm = m % 60;
+  return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+}
+
+function mix(a, b, t) {
+  var pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
+  var pb = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)];
+  var o = '#';
+  for (var i = 0; i < 3; i++) {
+    var v = Math.round(pa[i] + (pb[i] - pa[i]) * t).toString(16);
+    o += v.length < 2 ? '0' + v : v;
+  }
+  return o;
+}
+
+var L = { W: 700, H: 590, cx: 380, cy: 295, R: 172, re: 58, rm: 24 };
+var G = { cx: 300, cy: 155, R: 138 };
+var INC_MOON = 5.14 * D2R;
+// 拖曳桿 0（小靜止，擺動最小）到 100（大靜止，擺動最大）
+function snapOmega(v) {
+  return 180 * (1 - v / 100);
+}
+var SNAPS = [{ d: 79, n: '春分' }, { d: 171, n: '夏至' }, { d: 265, n: '秋分' }, { d: 355, n: '冬至' }];
+function snapDoy(v) {
+  for (var i = 0; i < SNAPS.length; i++) { if (Math.abs(v - SNAPS[i].d) <= 5) return SNAPS[i].d; }
+  return v;
+}
+
+function shadeD(ex, ey, cs, r) {
+  var len = Math.hypot(cs.x, cs.y);
+  if (len < 0.03) return '';
+  var spx = cs.x / len, spy = -cs.y / len, ppx = -spy, ppy = spx, sz = cs.z;
+  var d = 'M ' + f2(ex + r * ppx) + ' ' + f2(ey + r * ppy);
+  for (var i = 1; i <= 24; i++) {
+    var t = Math.PI * i / 24;
+    d += ' L ' + f2(ex + r * (Math.cos(t) * ppx - Math.sin(t) * spx)) + ' ' + f2(ey + r * (Math.cos(t) * ppy - Math.sin(t) * spy));
+  }
+  for (var j = 1; j <= 24; j++) {
+    var u = Math.PI - Math.PI * j / 24;
+    d += ' L ' + f2(ex + r * (Math.cos(u) * ppx - sz * Math.sin(u) * spx)) + ' ' + f2(ey + r * (Math.cos(u) * ppy - sz * Math.sin(u) * spy));
+  }
+  return d + ' Z';
+}
+
+class Component extends DCLogic {
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+
+  fsCleanup() {
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+
+  fsVals() {
+    var self = this, s = this.state;
+    return {
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕',
+      fsScale: s.fsScale || 1,
+      fsMsg: s.fsMsg || ''
+    };
+  }
+  constructor(props) {
+    super(props);
+    this.state = { day: 4, tilt: 0, hour: 19, lat: 24, full: false, doy: 171, omega: 0, betaManual: false, betaSet: 0, playing: false, playingHour: false, help: null, gyaw: 25, gpit: 20 };
+    this.drag = null;
+    this.gdrag = null;
+    this.timer = null;
+    this.hourTimer = null;
+  }
+
+  componentWillUnmount() {
+    this.fsCleanup();
+    if (this.timer) clearInterval(this.timer);
+    if (this.hourTimer) clearInterval(this.hourTimer);
+  }
+
+  moonScreen(s) {
+    var t = s.tilt * D2R;
+    var th = 2 * Math.PI * s.day / P;
+    var X = -L.R * Math.cos(th), Z = L.R * Math.sin(th);
+    return { x: L.cx + X, y: L.cy + Z * Math.cos(t), depth: Z * Math.sin(t) };
+  }
+
+  toSvg(e) {
+    var r = e.currentTarget.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * L.W / r.width, y: (e.clientY - r.top) * L.H / r.height };
+  }
+
+  stopPlay() {
+    if (this.timer) { clearInterval(this.timer); this.timer = null; }
+  }
+
+  onDown(e) {
+    var p = this.toSvg(e);
+    var m = this.moonScreen(this.state);
+    var mode = Math.hypot(p.x - m.x, p.y - m.y) < 34 ? 'moon' : 'tilt';
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    this.drag = { mode: mode, y0: p.y, t0: this.state.tilt };
+    if (mode === 'moon') { this.stopPlay(); this.setState({ playing: false }); this.dragMoon(p); }
+  }
+
+  dragMoon(p) {
+    var ct = Math.max(0.08, Math.cos(this.state.tilt * D2R));
+    var X = p.x - L.cx, Z = (p.y - L.cy) / ct;
+    var th = wrap2pi(Math.atan2(Z, -X));
+    this.setState({ day: Math.min(29.53, th / (2 * Math.PI) * P) });
+  }
+
+  onMove(e) {
+    if (!this.drag) return;
+    var p = this.toSvg(e);
+    if (this.drag.mode === 'moon') { this.dragMoon(p); return; }
+    this.setState({ tilt: clamp(this.drag.t0 - (p.y - this.drag.y0) * 0.35, 0, 85) });
+  }
+
+  onUp() { this.drag = null; }
+
+  onGDown(e) {
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    this.gdrag = { x: e.clientX, y: e.clientY };
+  }
+
+  onGMove(e) {
+    if (!this.gdrag) return;
+    var dx = e.clientX - this.gdrag.x, dy = e.clientY - this.gdrag.y;
+    this.gdrag = { x: e.clientX, y: e.clientY };
+    this.setState(function (s) {
+      return { gyaw: ((s.gyaw - dx * 0.6) % 360 + 360) % 360, gpit: clamp(s.gpit + dy * 0.45, -10, 85) };
+    });
+  }
+
+  onGUp() { this.gdrag = null; }
+
+  togglePlay() {
+    if (this.timer) { this.stopPlay(); this.setState({ playing: false }); return; }
+    var self = this;
+    this.timer = setInterval(function () {
+      self.setState(function (s) { return { day: (s.day + 0.03) % P }; });
+    }, 40);
+    this.setState({ playing: true });
+  }
+
+  toggleHour() {
+    if (this.hourTimer) { clearInterval(this.hourTimer); this.hourTimer = null; this.setState({ playingHour: false }); return; }
+    var self = this;
+    this.hourTimer = setInterval(function () {
+      self.setState(function (s) { return { hour: (s.hour + 0.05) % 24 }; });
+    }, 40);
+    this.setState({ playingHour: true });
+  }
+
+  leftVals(s) {
+    var t = s.tilt * D2R, ct = Math.cos(t), st = Math.sin(t);
+    var cx = L.cx, cy = L.cy, R = L.R, rm = L.rm, re = L.re;
+    var th = 2 * Math.PI * s.day / P;
+    var m = this.moonScreen(s);
+    var mx = m.x, my = m.y;
+    var overlap = Math.hypot(mx - cx, my - cy) < re + rm + 2;
+    var behind = m.depth < 0 && overlap;
+
+    var dx = mx - cx, dy = my - cy, len = Math.hypot(dx, dy);
+    if (len < 30) { dx = 0; dy = m.depth < 0 ? -1 : 1; len = 1; }
+    var ux = dx / len, uy = dy / len;
+    var bx = clamp(mx + ux * 94, 46, L.W - 46);
+    var by = clamp(my + uy * 94, 46, L.H - 62);
+
+    var ry = R * ct;
+    var orbitBack = 'M ' + (cx - R) + ' ' + cy + ' A ' + R + ' ' + f2(ry) + ' 0 0 1 ' + (cx + R) + ' ' + cy;
+    var orbitFront = 'M ' + (cx + R) + ' ' + cy + ' A ' + R + ' ' + f2(ry) + ' 0 0 1 ' + (cx - R) + ' ' + cy;
+
+    var rays = '';
+    for (var i = 0; i < 8; i++) {
+      var y = 70 + i * 64;
+      rays += 'M 40 ' + y + ' H 690 M 120 ' + (y - 5) + ' L 130 ' + y + ' L 120 ' + (y + 5) + ' ';
+    }
+
+    var beta = Math.atan2(cy - my, cx - mx);
+    var ar = rm + 5;
+    var a1 = beta - Math.PI / 2, a2 = beta + Math.PI / 2;
+    var faceArc = 'M ' + f2(mx + ar * Math.cos(a1)) + ' ' + f2(my + ar * Math.sin(a1)) + ' A ' + ar + ' ' + ar + ' 0 0 1 ' + f2(mx + ar * Math.cos(a2)) + ' ' + f2(my + ar * Math.sin(a2));
+    if (overlap && behind) faceArc = '';
+
+    var losLen = Math.hypot(mx - cx, my - cy);
+    var losOk = losLen > re + rm + 4;
+    var lux = losOk ? (mx - cx) / losLen : 0, luy = losOk ? (my - cy) / losLen : 0;
+
+    var al = 2 * Math.PI * (s.hour - 12) / 24;
+    // 觀察者站在所選緯度：Y 軸朝北（俯視時朝向觀看者）
+    function sp3(X3, Y3, Z3) { return { x: cx + X3, y: cy + Z3 * ct - Y3 * st, d: Z3 * st + Y3 * ct }; }
+    // 地軸傾斜 23.5°：依日期決定傾斜方向（夏至時北極朝向太陽，太陽在 -X 方向）
+    var EPS_AX = 23.5 * D2R;
+    var LsAx = (s.doy - 79) * 360 / 365.24 * D2R;
+    var psi = Math.PI / 2 - LsAx;
+    var aX = Math.sin(EPS_AX) * -Math.cos(psi), aY = Math.cos(EPS_AX), aZ = Math.sin(EPS_AX) * Math.sin(psi);
+    // 地表正午方向 m（太陽方向去掉沿地軸的分量）與向東方向 tv = a × m
+    var mX = -1 + aX * aX, mY = aX * aY, mZ = aX * aZ;
+    var mL = Math.hypot(mX, mY, mZ); mX /= mL; mY /= mL; mZ /= mL;
+    var tX = aY * mZ - aZ * mY, tY = aZ * mX - aX * mZ, tZ = aX * mY - aY * mX;
+    // 觀察者站在所選緯度
+    var la = s.lat * D2R, cla = Math.cos(la), sla = Math.sin(la), ca = Math.cos(al), sa = Math.sin(al);
+    var upX = cla * (ca * mX + sa * tX) + sla * aX;
+    var upY = cla * (ca * mY + sa * tY) + sla * aY;
+    var upZ = cla * (ca * mZ + sa * tZ) + sla * aZ;
+    var oX = re * upX, oY = re * upY, oZ = re * upZ;
+    var od = oZ * st + oY * ct;
+    var obsBehind = od < -3;
+    // 與地表視角同一個人：站在地表，頭朝外，身體寬度沿著自轉方向
+    var sdX = -sa * mX + ca * tX, sdY = -sa * mY + ca * tY, sdZ = -sa * mZ + ca * tZ, PH = 38;
+    function op(u, wv) {
+      var q = sp3(oX + (upX * u + sdX * wv) * PH, oY + (upY * u + sdY * wv) * PH, oZ + (upZ * u + sdZ * wv) * PH);
+      return f2(q.x) + ' ' + f2(q.y);
+    }
+    // 地軸兩端（地表以外的部分）
+    function axP(k) { return sp3(aX * k, aY * k, aZ * k); }
+    function axOp(k) {
+      var e = axP(k * 2.3);
+      if (e.d < 0 && Math.hypot(e.x - cx, e.y - cy) < re) return 0;
+      return e.d < 0 ? 0.5 : 1;
+    }
+    var axN1 = axP(re), axN2 = axP(re * 2.3), axS1 = axP(-re), axS2 = axP(-re * 2.3);
+    var adx = axN2.x - cx, ady = axN2.y - cy, adl = Math.hypot(adx, ady);
+    if (adl < 4) { adx = 0; ady = -1; adl = 1; }
+    var aux = adx / adl, auy = ady / adl, aR = Math.max(adl, re) + 16;
+    var axL = { x: cx + aux * aR, y: cy + auy * aR };
+    var axT = { x: axL.x, y: axL.y + (auy > 0 ? 18 : -18) };
+    var npVis = axP(re).d >= 0;
+    // 赤道：與地軸垂直的大圓，只畫朝向觀看者的一半
+    var equatorD = '', eqPrev = null;
+    for (var ei = 0; ei <= 72; ei++) {
+      var eu = ei * Math.PI / 36, ceu = Math.cos(eu), seu = Math.sin(eu);
+      var eqP = sp3(re * (ceu * mX + seu * tX), re * (ceu * mY + seu * tY), re * (ceu * mZ + seu * tZ));
+      var eqOk = eqP.d >= 0;
+      if (eqOk) equatorD += (eqPrev && eqPrev.ok ? ' L ' : ' M ') + f2(eqP.x) + ' ' + f2(eqP.y);
+      eqPrev = { ok: eqOk };
+    }
+    function osg(a, b) { return 'M ' + a + ' L ' + b + ' '; }
+    var oLegs = osg(op(0, -0.11), op(0.44, -0.06)) + osg(op(0, 0.11), op(0.44, 0.06));
+    var oArms = osg(op(0.76, -0.12), op(0.5, -0.22)) + osg(op(0.76, 0.12), op(0.5, 0.22));
+    var oBody = osg(op(0.42, 0), op(0.8, 0));
+    var oHd = sp3(oX + upX * 0.92 * PH, oY + upY * 0.92 * PH, oZ + upZ * 0.92 * PH);
+
+    var lr = R - 40;
+    function lb(a) { return { x: f2(cx - lr * Math.cos(a)), y: f2(cy + lr * Math.sin(a) * ct + 4) }; }
+    var l0 = lb(0), l1 = lb(Math.PI / 2), l2 = lb(Math.PI), l3 = lb(Math.PI * 1.5);
+
+    var tiltDeg = Math.round(s.tilt);
+    return {
+      tiltDeg: tiltDeg,
+      tiltLabel: tiltDeg < 15 ? '俯視' : (tiltDeg > 70 ? '側視' : '斜視'),
+      rays: rays,
+      orbitBack: orbitBack,
+      orbitFront: orbitFront,
+      orbitBackOp: f2(0.6 - 0.35 * st),
+      mx: f2(mx), my: f2(my),
+      moonDark: 'M ' + f2(mx) + ' ' + f2(my - rm) + ' A ' + rm + ' ' + rm + ' 0 0 1 ' + f2(mx) + ' ' + f2(my + rm) + ' Z',
+      moonBackDisp: behind ? 'inline' : 'none',
+      moonFrontDisp: behind ? 'none' : 'inline',
+      faceArc: faceArc,
+      losX1: f2(cx + lux * (re + 2)), losY1: f2(cy + luy * (re + 2)),
+      losX2: f2(mx - lux * (rm + 2)), losY2: f2(my - luy * (rm + 2)),
+      bx: f2(bx), by: f2(by),
+      boxPhase: phasePath(th, 27),
+      boxFlip: s.lat < 0 ? -1 : 1,
+      axNorth: 'M ' + f2(axN1.x) + ' ' + f2(axN1.y) + ' L ' + f2(axN2.x) + ' ' + f2(axN2.y),
+      axSouth: 'M ' + f2(axS1.x) + ' ' + f2(axS1.y) + ' L ' + f2(axS2.x) + ' ' + f2(axS2.y),
+      axNOp: axOp(1), axSOp: axOp(-1), equatorD: equatorD,
+      npX: f2(axN1.x), npY: f2(axN1.y), npOp: npVis ? 1 : 0,
+      axLX: f2(axL.x), axLY: f2(axL.y + 4), axTX: f2(axT.x), axTY: f2(axT.y + 4),
+      oLegs: oLegs, oArms: oArms, oBody: oBody,
+      oHeadX: f2(oHd.x), oHeadY: f2(oHd.y),
+      obsOp: obsBehind ? 0.3 : 1,
+      lbNewX: l0.x, lbNewY: l0.y, lbQ1X: l1.x, lbQ1Y: l1.y, lbFullX: l2.x, lbFullY: l2.y, lbQ3X: l3.x, lbQ3Y: l3.y,
+      lbOp: s.tilt > 55 ? 0 : 0.7
+    };
+  }
+
+  rightVals(s) {
+    var phi = s.lat * D2R;
+    var eps = s.full ? EPS : 0;
+    var Ls = s.full ? (s.doy - 79) * 360 / 365.24 * D2R : 0;
+    var Lm = Ls + 2 * Math.PI * s.day / P;
+    function eq(Lon) {
+      return { dec: Math.asin(Math.sin(eps) * Math.sin(Lon)), ra: Math.atan2(Math.cos(eps) * Math.sin(Lon), Math.cos(Lon)) };
+    }
+    var sun = eq(Ls), moon = eq(Lm);
+    var betaDeg = 0;
+    // 完整版：白道與黃道夾 5.1°，月球有黃緯 beta
+    if (s.full) {
+      var beta = s.betaManual ? s.betaSet * D2R : Math.asin(Math.sin(INC_MOON) * Math.sin(Lm - s.omega * D2R));
+      betaDeg = beta / D2R;
+      moon = {
+        dec: Math.asin(Math.sin(beta) * Math.cos(eps) + Math.cos(beta) * Math.sin(eps) * Math.sin(Lm)),
+        ra: Math.atan2(Math.sin(Lm) * Math.cos(eps) - Math.tan(beta) * Math.sin(eps), Math.cos(Lm))
+      };
+    }
+    var dRA = wrap2pi(moon.ra - sun.ra);
+    function horiz(dec, H) {
+      return {
+        e: -Math.cos(dec) * Math.sin(H),
+        n: Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.cos(H) * Math.sin(phi),
+        u: Math.sin(dec) * Math.sin(phi) + Math.cos(dec) * Math.cos(H) * Math.cos(phi)
+      };
+    }
+    // 與四季模型相同的相機：x 東、y 上、z 南；yaw 左右轉、pit 上下轉
+    var yw = s.gyaw * D2R, pt = s.gpit * D2R;
+    var cyw = Math.cos(yw), syw = Math.sin(yw), cpt = Math.cos(pt), spt = Math.sin(pt);
+    function cam(w) {
+      var x = w[0] * cyw - w[2] * syw, q = w[0] * syw + w[2] * cyw;
+      return { x: x, y: w[1] * cpt - q * spt, z: w[1] * spt + q * cpt };
+    }
+    function scr(w) { var c = cam(w); return { x: G.cx + c.x, y: G.cy - c.y, z: c.z }; }
+    function w3(p) { return [p.e * G.R, p.u * G.R, -p.n * G.R]; }
+    function pts(p) { return f2(p.x) + ' ' + f2(p.y); }
+
+    function paths(dec) {
+      var front = '', back = '', below = '', prev = null;
+      for (var i = 0; i <= 144; i++) {
+        var H = -Math.PI + i * 2 * Math.PI / 144;
+        var p = horiz(dec, H), q = scr(w3(p));
+        var cur = { s: pts(q), up: p.u >= 0, fr: q.z >= 0 };
+        if (prev) {
+          var seg = 'M ' + prev.s + ' L ' + cur.s + ' ';
+          if (prev.up && cur.up) { if (prev.fr && cur.fr) front += seg; else back += seg; }
+          else below += seg;
+        }
+        prev = cur;
+      }
+      return { front: front, back: back, below: below };
+    }
+    var sp = paths(sun.dec), mp = paths(moon.dec);
+
+    var Hs = (s.hour - 12) * 15 * D2R;
+    var Hm = Hs - dRA;
+    var sunH = horiz(sun.dec, Hs), moonH = horiz(moon.dec, Hm);
+    var sq = scr(w3(sunH)), mq = scr(w3(moonH));
+    var sunAlt = Math.asin(clamp(sunH.u, -1, 1)) / D2R;
+    var moonAlt = Math.asin(clamp(moonH.u, -1, 1)) / D2R;
+
+    var th = 2 * Math.PI * s.day / P;
+    var k = wrap2pi(th); if (k > Math.PI) k = 2 * Math.PI - k;
+    var rot = Math.atan2(sq.y - mq.y, sq.x - mq.x) / D2R;
+
+    var pole = s.lat >= 0 ? { e: 0, n: Math.cos(phi), u: Math.sin(phi) } : { e: 0, n: -Math.cos(phi), u: -Math.sin(phi) };
+    var pq = scr(w3({ e: 0, n: pole.n * 1.12, u: pole.u * 1.12 }));
+    var plq = scr(w3({ e: 0, n: pole.n * 1.24, u: pole.u * 1.24 }));
+
+    var ground = '';
+    for (var gi = 0; gi <= 72; gi++) {
+      var ga = gi * Math.PI / 36;
+      ground += (gi === 0 ? 'M ' : ' L ') + pts(scr([G.R * Math.cos(ga), 0, G.R * Math.sin(ga)]));
+    }
+    ground += ' Z';
+    var rings = '';
+    [30, 60].forEach(function (a) {
+      var ra = G.R * Math.cos(a * D2R), ya = G.R * Math.sin(a * D2R);
+      for (var ri = 0; ri <= 72; ri++) {
+        var t2 = ri * Math.PI / 36;
+        rings += (ri === 0 ? 'M ' : ' L ') + pts(scr([ra * Math.cos(t2), ya, ra * Math.sin(t2)]));
+      }
+      rings += ' ';
+    });
+    var cu = cam([0, 1, 0]);
+    var gShade = shadeD(G.cx, G.cy, cu, G.R);
+
+    // 四季模型中的人：腿、手、身體、頭
+    var PH = 30;
+    function pp(u, wv) { return scr([wv * PH, u * PH, 0]); }
+    function sg(a, b) { return 'M ' + pts(a) + ' L ' + pts(b) + ' '; }
+    var pLegs = sg(pp(0, -0.11), pp(0.44, -0.06)) + sg(pp(0, 0.11), pp(0.44, 0.06));
+    var pArms = sg(pp(0.76, -0.12), pp(0.5, -0.22)) + sg(pp(0.76, 0.12), pp(0.5, 0.22));
+    var pBody = sg(pp(0.42, 0), pp(0.8, 0));
+    var head = pp(0.92, 0);
+
+    var zen = scr([0, G.R, 0]);
+    function dl(w) { var q = scr(w); return { x: f2(q.x), y: f2(q.y + 6), op: q.z < 0 ? 0.45 : 1 }; }
+    var D = G.R * 1.13;
+    var dN = dl([0, 0, -D]), dS = dl([0, 0, D]), dE = dl([D, 0, 0]), dW = dl([-D, 0, 0]);
+    function bodyOp(q, up) { return !up ? 0.25 : (q.z < 0 ? 0.55 : 1); }
+
+    function altAt(h) { return horiz(moon.dec, (h - 12) * 15 * D2R - dRA).u; }
+    var rise = null, set = null, prevA = altAt(0);
+    for (var j = 1; j <= 480; j++) {
+      var h = j * 0.05, a = altAt(h);
+      if (prevA < 0 && a >= 0 && rise === null) rise = h - 0.05 * a / (a - prevA);
+      if (prevA >= 0 && a < 0 && set === null) set = h - 0.05 * a / (a - prevA);
+      prevA = a;
+    }
+    var transitH = 12 + dRA / (15 * D2R);
+    var decDeg = moon.dec / D2R;
+    var upperAlt = 90 - Math.abs(s.lat - decDeg);
+    var lowerAlt = Math.abs(s.lat + decDeg) - 90;
+    var riseT, setT;
+    if (upperAlt < 0) { riseT = '不升起'; setT = '不升起'; }
+    else if (lowerAlt > 0) { riseT = '不落下'; setT = '不落下'; }
+    else { riseT = rise === null ? '—' : hhmm(rise); setT = set === null ? '—' : hhmm(set); }
+
+    var fsky = clamp((sunAlt + 8) / 20, 0, 1);
+    var MD = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var rem = s.doy, mo = 0;
+    while (mo < 11 && rem >= MD[mo]) { rem -= MD[mo]; mo++; }
+    var snapName = '';
+    SNAPS.forEach(function (sn) { if (sn.d === s.doy) snapName = ' ' + sn.n; });
+    var monthTicks = [], acc = 0;
+    for (var mi = 0; mi < 12; mi++) {
+      monthTicks.push({ n: mi + 1, p: f2((acc + MD[mi] / 2) / 364) });
+      acc += MD[mi];
+    }
+
+    var latAbs = Math.abs(s.lat);
+    this.lastBeta = betaDeg;
+    return {
+      skyColor: mix('#12303a', '#7fb6c8', fsky),
+      sunFront: sp.front, sunBack: sp.back, sunBelow: sp.below,
+      moonFront: mp.front, moonBack: mp.back, moonBelow: mp.below,
+      sunX: f2(sq.x), sunY: f2(sq.y), sunOp: bodyOp(sq, sunAlt >= 0),
+      skyMX: f2(mq.x), skyMY: f2(mq.y), skyMoonOp: bodyOp(mq, moonAlt >= 0),
+      skyPhase: phasePath(k, 12), skyRot: f2(rot),
+      poleD: 'M ' + G.cx + ' ' + G.cy + ' L ' + pts(pq),
+      poleLX: f2(plq.x), poleLY: f2(plq.y + 4),
+      poleName: s.lat >= 0 ? '北天極' : '南天極',
+      groundD: ground, altRings: rings, gShade: gShade,
+      pLegs: pLegs, pArms: pArms, pBody: pBody, pHeadX: f2(head.x), pHeadY: f2(head.y),
+      zenX: f2(zen.x), zenY: f2(zen.y), zenLY: f2(zen.y - 9),
+      dNX: dN.x, dNY: dN.y, dNOp: dN.op, dSX: dS.x, dSY: dS.y, dSOp: dS.op,
+      dEX: dE.x, dEY: dE.y, dEOp: dE.op, dWX: dW.x, dWY: dW.y, dWOp: dW.op,
+      doy: s.doy,
+      betaVal: Math.round(betaDeg * 10) / 10,
+      betaLabel: Math.abs(betaDeg) < 0.05 ? '在黃道上 0°' : (betaDeg > 0 ? '上方 +' : '下方 −') + Math.abs(betaDeg).toFixed(1) + '°',
+      betaManual: !!s.betaManual, betaLocked: !s.betaManual, betaOp: s.betaManual ? 1 : 0.75,
+      betaBtnBg: s.betaManual ? '#2a9d8f' : '#ffffff', betaBtnFg: s.betaManual ? '#ffffff' : '#264653', betaBtnBorder: s.betaManual ? '#2a9d8f' : '#aebfbb',
+      dateLabel: (mo + 1) + '月' + (rem + 1) + '日' + snapName,
+      monthTicks: monthTicks,
+      latLabel: s.lat === 0 ? '赤道 0°' : (s.lat > 0 ? '北緯 ' : '南緯 ') + latAbs.toFixed(1) + '°' + (s.lat === 24 ? '（台灣）' : ''),
+      hourLabel: hhmm(s.hour) + (sunAlt >= 0 ? '（白天）' : '（夜晚）'),
+      riseT: riseT, setT: setT,
+      transitT: upperAlt < 0 ? '—' : hhmm(transitH),
+      altNow: Math.round(moonAlt) + '°'
+    };
+  }
+
+  renderVals() {
+    var s = this.state;
+    var self = this;
+    var lv = this.leftVals(s);
+    var rv = this.rightVals(s);
+    var th = 2 * Math.PI * s.day / P;
+    var out = {
+      day: s.day, lat: s.lat, hour: s.hour,
+      dayLabel: s.day.toFixed(1),
+      lunarLabel: lunarName(s.day),
+      phaseName: phaseNameOf(s.day),
+      litPct: Math.round((1 - Math.cos(th)) / 2 * 100),
+      playing: s.playing, notPlaying: !s.playing,
+      playLabel: s.playing ? '暫停' : '播放',
+      hourPlayLabel: s.playingHour ? '暫停' : '播放一天',
+      simpleOn: !s.full, fullOn: s.full,
+      simpleBg: s.full ? '#ffffff' : '#2a9d8f', simpleFg: s.full ? '#264653' : '#ffffff', simpleBorder: s.full ? '#aebfbb' : '#2a9d8f',
+      fullBg: s.full ? '#2a9d8f' : '#ffffff', fullFg: s.full ? '#ffffff' : '#264653', fullBorder: s.full ? '#2a9d8f' : '#aebfbb',
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      onDown: function (e) { self.onDown(e); },
+      onMove: function (e) { self.onMove(e); },
+      onUp: function () { self.onUp(); },
+      onGDown: function (e) { self.onGDown(e); },
+      onGMove: function (e) { self.onGMove(e); },
+      onGUp: function () { self.onGUp(); },
+      onDay: function (e) { self.stopPlay(); self.setState({ day: parseFloat(e.target.value), playing: false }); },
+      onBeta: function (e) { var v = parseFloat(e.target.value); if (Math.abs(v) <= 0.3) v = 0; self.setState({ betaSet: v }); },
+      toggleBeta: function () { self.setState(function (st) { return st.betaManual ? { betaManual: false } : { betaManual: true, betaSet: Math.round(self.lastBeta * 10) / 10 }; }); },
+      onDoy: function (e) { self.setState({ doy: snapDoy(parseInt(e.target.value, 10)) }); },
+      onLat: function (e) { var v = parseFloat(e.target.value); if (Math.abs(v - 24) <= 2) v = 24; self.setState({ lat: v }); },
+      onHour: function (e) { self.setState({ hour: parseFloat(e.target.value) }); },
+      togglePlay: function () { self.togglePlay(); },
+      toggleHour: function () { self.toggleHour(); },
+      setSimple: function () { self.setState({ full: false }); },
+      setFull: function () { self.setState({ full: true }); },
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); }
+    };
+    Object.assign(out, lv, rv, this.fsVals());
+    return out;
+  }
+}
+</script>
+</body>
+</html>

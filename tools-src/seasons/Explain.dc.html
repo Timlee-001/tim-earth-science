@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>為什麼氣溫會變化</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#e6eeec;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1200px;height:740px;transform:{{rt}};transform-origin:0 0;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:16px;background:#e6eeec;color:#264653;font-family:'Noto Sans TC',system-ui,sans-serif">
+<div style="display:flex;align-items:center;gap:24px">
+<div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0">
+<h1 style="margin:0;font-size:30px;font-weight:700">為什麼氣溫會變化？</h1>
+</div>
+<a href="Main.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#e9c46a;color:#1a1a1a;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap">看看「為什麼有四季」→</a>
+<sc-if value="{{showEnter}}" hint-placeholder-val="{{ true }}"><button onClick="{{enterFs}}" style="min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #aebfbb;background:#ffffff;color:#264653;font-size:14px;font-weight:700;white-space:nowrap">全螢幕</button></sc-if>
+<sc-if value="{{showExit}}" hint-placeholder-val="{{ false }}"><button onClick="{{exitFs}}" style="min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #aebfbb;background:#ffffff;color:#264653;font-size:14px;font-weight:700;white-space:nowrap">退出全螢幕</button></sc-if>
+<sc-if value="{{fsErr}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#8a3b2b">此環境不允許全螢幕</span></sc-if>
+</div>
+<div style="display:flex;gap:24px">
+<div style="flex:1;min-width:0;background:#f4f8f6;box-shadow:0 1px 3px rgba(20,38,79,.2);border-radius:10px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+<div style="font-size:19px;font-weight:700">① 太陽直射：光線與地面垂直（90°）</div>
+<div style="position:relative;border-radius:6px;overflow:hidden">
+<svg viewBox="0 0 560 400" style="width:100%;display:block" role="img" aria-label="直射：10 條光線照在 1 個單位面積上"><rect x="0" y="0" width="560" height="400" fill="#264653"/><rect x="0" y="300" width="560" height="100" fill="#5b7f66"/><line x1="0" y1="300" x2="560" y2="300" stroke="#cfe0dd" stroke-width="2"/><line x1="208" y1="46" x2="208" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="208,300 203.5,288 212.5,288" fill="#e9c46a"/><line x1="224" y1="46" x2="224" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="224,300 219.5,288 228.5,288" fill="#e9c46a"/><line x1="240" y1="46" x2="240" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="240,300 235.5,288 244.5,288" fill="#e9c46a"/><line x1="256" y1="46" x2="256" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="256,300 251.5,288 260.5,288" fill="#e9c46a"/><line x1="272" y1="46" x2="272" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="272,300 267.5,288 276.5,288" fill="#e9c46a"/><line x1="288" y1="46" x2="288" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="288,300 283.5,288 292.5,288" fill="#e9c46a"/><line x1="304" y1="46" x2="304" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="304,300 299.5,288 308.5,288" fill="#e9c46a"/><line x1="320" y1="46" x2="320" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="320,300 315.5,288 324.5,288" fill="#e9c46a"/><line x1="336" y1="46" x2="336" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="336,300 331.5,288 340.5,288" fill="#e9c46a"/><line x1="352" y1="46" x2="352" y2="288" stroke="#e9c46a" stroke-width="2.2"/><polygon points="352,300 347.5,288 356.5,288" fill="#e9c46a"/><path d="M208 288 H196 V300" fill="none" stroke="#ffffff" stroke-width="1.6"/><line x1="200" y1="300" x2="360" y2="300" stroke="#f0a28b" stroke-width="6" stroke-linecap="round"/><line x1="200" y1="291" x2="200" y2="309" stroke="#f0a28b" stroke-width="3"/><line x1="360" y1="291" x2="360" y2="309" stroke="#f0a28b" stroke-width="3"/></svg>
+<div style="position:absolute;left:30.71%;top:70.50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:16px;font-weight:700;color:#ffffff">90°</div><div style="position:absolute;left:50.00%;top:7.50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:15px;font-weight:700;color:#e9c46a">太陽光</div><div style="position:absolute;left:50.00%;top:84.50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:16px;font-weight:400;color:#ffffff">單位面積</div><div style="position:absolute;left:50.00%;top:93.00%;transform:translate(-50%,-50%);white-space:nowrap;font-size:26px;font-weight:700;color:#e9c46a">10 條光線</div>
+</div>
+<p style="margin:0;font-size:16px;line-height:1.6">10 條光線全部落在 <b>1 個</b>單位面積上，每單位面積有 <b>10 條</b>光線，受熱多，氣溫高。</p>
+</div>
+<div style="flex:1;min-width:0;background:#f4f8f6;box-shadow:0 1px 3px rgba(20,38,79,.2);border-radius:10px;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px">
+<div style="font-size:19px;font-weight:700">{{title2}}</div>
+<div style="position:relative;border-radius:6px;overflow:hidden">
+<svg viewBox="0 0 560 400" style="width:100%;display:block" role="img" aria-label="斜射：同樣 10 條光線，分散到較多個單位面積上"><rect x="0" y="0" width="560" height="400" fill="#264653"/>
+<sc-for list="{{paths}}" as="p" hint-placeholder-count="10">
+<path d="{{p.d}}" fill="{{p.fill}}" stroke="{{p.st}}" stroke-width="{{p.w}}" opacity="{{p.op}}" stroke-linecap="round"></path>
+</sc-for>
+</svg>
+<sc-for list="{{labels}}" as="l" hint-placeholder-count="4">
+<div style="{{l.st}}">{{l.t}}</div>
+</sc-for>
+</div>
+<p style="margin:0;font-size:16px;line-height:1.6">同樣 10 條光線，分散到約 <b>{{units}}</b> 個單位面積上，每單位面積約 <b>{{n}}</b> 條光線，受熱約為直射的 <b>{{pct}}</b>。</p>
+</div>
+</div>
+<div style="background:#ffffff;border-radius:10px;padding:12px 18px;display:flex;gap:18px;align-items:center;box-sizing:border-box">
+<div style="flex:1;min-width:0">
+<label for="ang" style="display:flex;justify-content:space-between;font-size:15px;font-weight:700"><span>光線與地面的夾角（拖曳滑桿，改變②的斜射角度）</span><span style="color:#b5573f">{{ang}}°</span></label>
+<input id="ang" type="range" min="30" max="90" step="1" value="{{ang}}" onChange="{{onAng}}" style="width:100%;margin:6px 0 0;accent-color:#2a9d8f">
+</div>
+<sc-for list="{{btns}}" as="b" hint-placeholder-count="4">
+<button onClick="{{b.pick}}" style="min-width:64px;min-height:44px;border-radius:8px;border:1px solid #aebfbb;background:{{b.bg}};color:#264653;font-size:15px;font-weight:700">{{b.t}}</button>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":740}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={ang:30,fs:false,fsErr:false,vw:0,vh:0};}
+componentDidMount(){const sync=()=>{const d=document;this.setState({fs:!!(d.fullscreenElement||d.webkitFullscreenElement),vw:window.innerWidth,vh:window.innerHeight});};this.syncFs=sync;['fullscreenchange','webkitfullscreenchange','resize'].forEach(ev=>(ev==='resize'?window:document).addEventListener(ev,sync));sync();}
+componentWillUnmount(){const sync=this.syncFs;if(sync)['fullscreenchange','webkitfullscreenchange','resize'].forEach(ev=>(ev==='resize'?window:document).removeEventListener(ev,sync));}
+renderVals(){
+const th=this.state.ang,r=th*Math.PI/180,sn=Math.sin(r),cs=Math.cos(r),tn=Math.tan(r);
+const f=v=>v.toFixed(1),fmt=v=>{const s=v.toFixed(1);return s.slice(-2)==='.0'?s.slice(0,-2):s;};
+const YL='#e9c46a',RED='#f0a28b',OR='#f4a261',WH='#ffffff';
+const w=160,c=cs/sn,yc=300-40*c,gy=x=>yc+(x-280)*c,n=10*sn,paths=[],labels=[];
+const P=(d,st,w,op,fill)=>paths.push({d,st:st||'none',w:w||1,op:op==null?1:op,fill:fill||'none'});
+const L=(x,y,t,size,col,w)=>labels.push({t,st:'position:absolute;left:'+(x/560*100).toFixed(2)+'%;top:'+(y/400*100).toFixed(2)+'%;transform:translate(-50%,-50%);white-space:nowrap;font-size:'+size+'px;font-weight:'+(w||700)+';color:'+col});
+const yE=gy(560);let pts;if(yE<=400)pts=[[0,gy(0)],[560,yE],[560,400],[0,400]];else pts=[[0,gy(0)],[280+(400-yc)/c,400],[0,400]];
+P('M'+pts.map(q=>f(q[0])+' '+f(q[1])).join('L')+'Z',null,0,1,'#5b7f66');
+P('M'+f(pts[0][0])+' '+f(pts[0][1])+'L'+f(pts[1][0])+' '+f(pts[1][1]),'#cfe0dd',2);
+for(let i=0;i<10;i++){const xi=208+16*i,yi=gy(xi),op=(xi-200)/sn<w-0.01?1:0.4;
+P('M'+f(xi)+' 46L'+f(xi)+' '+f(yi-12),YL,2.2,op);
+P('M'+f(xi)+' '+f(yi)+'L'+f(xi-4.5)+' '+f(yi-12)+'L'+f(xi+4.5)+' '+f(yi-12)+'Z',null,0,op,YL);}
+const xa=200,ya=gy(xa),xb=200+w*sn,yb=gy(xb),nx=cs*9,ny=-sn*9;
+P('M'+f(xa)+' '+f(ya)+'L'+f(xb)+' '+f(yb),RED,6);
+P('M'+f(xa-nx)+' '+f(ya-ny)+'L'+f(xa+nx)+' '+f(ya+ny),RED,3);P('M'+f(xb-nx)+' '+f(yb-ny)+'L'+f(xb+nx)+' '+f(yb+ny),RED,3);
+const px=208,py=gy(208);
+P('M'+f(px)+' '+f(py-36)+'A36 36 0 0 0 '+f(px-36*sn)+' '+f(py-36*cs),WH,1.8);
+L(px-58*Math.sin(r/2),py-58*Math.cos(r/2),th+'°',16,WH);
+L(280,30,'太陽光',15,YL);
+const nInt=Math.abs(n-Math.round(n))<0.05;
+L((xa+xb)/2-44*cs,(ya+yb)/2+44*sn,'單位面積',16,WH,400);
+L(120,372,(nInt?'':'約 ')+fmt(n)+' 條光線',24,YL);
+const S=this.state,fsc=S.fs&&S.vw?Math.min(S.vw/1200,S.vh/740):1;const rt=S.fs?'translate('+((S.vw-1200*fsc)/2).toFixed(1)+'px,'+((S.vh-740*fsc)/2).toFixed(1)+'px) scale('+fsc.toFixed(4)+')':'none';
+return {rt,showEnter:!S.fs,showExit:S.fs,fsErr:S.fsErr,enterFs:()=>{this.setState({fsErr:false});const el=document.documentElement,fn=el.requestFullscreen||el.webkitRequestFullscreen;try{if(!fn){this.setState({fsErr:true});return;}const r=fn.call(el);if(r&&r.catch)r.catch(()=>this.setState({fsErr:true}));}catch(_){this.setState({fsErr:true});}},exitFs:()=>{const fn=document.exitFullscreen||document.webkitExitFullscreen;try{if(fn)fn.call(document);}catch(_){}},paths,labels,
+title2:'② 太陽斜射：光線與地面夾角 '+th+'°'+(th===90?'（等於直射）':''),
+units:fmt(1/sn),n:fmt(n),pct:Math.round(sn*100)+'%',ang:th,
+onAng:e=>this.setState({ang:+e.target.value}),
+btns:[30,45,60,90].map(a=>({t:a+'°',pick:()=>this.setState({ang:a}),bg:th===a?'#e9c46a':'#ffffff'}))};
+}
+}
+</script>
+</body>
+</html>

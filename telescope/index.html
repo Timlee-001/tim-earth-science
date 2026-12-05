@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三種望遠鏡的光路與優缺點｜望遠鏡原理教學模型｜Tim地科教具</title>
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="三種望遠鏡的光路與優缺點｜望遠鏡原理教學模型｜Tim地科教具">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a2b}
+.dc-top{position:fixed;left:0;right:0;top:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0e1a2b;z-index:5}
+.dc-top a{color:#cfd8e3;font:500 14px/1 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.dc-top a:hover{color:#f5c451}
+#dc-stage{position:fixed;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+#dc-root{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0}
+.dc-rotate{display:none;position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:12px;background:#18283e;color:#eef1f5;font:500 15px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;z-index:6}
+@media (orientation:portrait) and (max-width:700px){.dc-rotate{display:block}}
+</style>
+</head>
+<body>
+<div class="dc-top"><a href="../">← Tim地科教具</a></div>
+<div class="dc-rotate">把手機轉成橫向，畫面會更大、更好操作</div>
+<div id="dc-stage"><div id="dc-root" data-w="1440" data-h="860"></div></div>
+<template id="dc-tpl">
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: center; gap: 8px; height: 40px">
+    <h1 style="margin: 0 12px 0 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">望遠鏡原理</h1>
+    <a href="index.html" aria-current="page" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #264653; background: #264653; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">1 光路與優缺點</a>
+    <a href="magnify.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">2 放大倍率</a>
+    <a href="mounts.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">3 赤道儀與經緯儀</a>
+    <a href="aberration.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">4 色差與像差</a>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">光線走進{{typeName}}</h2>
+        <span style="flex-grow: 1; font-size: 13px; color: #4b6670">{{typeSub}}</span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="688" height="420" viewBox="0 0 700 427" role="img" aria-label="{{svgAria}}" style="display: block; border-radius: 10px; background: #0f2128">
+        <sc-for list="{{stars}}" as="st" hint-placeholder-count="20">
+          <circle cx="{{st.x}}" cy="{{st.y}}" r="{{st.r}}" fill="#e4f2f5" style="opacity: 0.45"></circle>
+        </sc-for>
+        <path d="M 0 215 L 700 215" fill="none" stroke="#a3adbd" style="stroke-width: 1px; stroke-dasharray: 4 6; opacity: 0.5"></path>
+
+        <sc-if value="{{isRef}}" hint-placeholder-val="{{ true }}">
+          <g>
+            <path d="M 110 150 L 540 150 L 540 190 L 575 190 L 575 240 L 540 240 L 540 280 L 110 280" fill="#1f4a55" stroke="#4b7f8c" style="fill-opacity: 0.55; stroke-width: 2px"></path>
+            <path d="M 110 137 Q 130 215 110 293 Q 90 215 110 137 Z" fill="#9fe0d3" stroke="#e4f2f5" style="fill-opacity: 0.45; stroke-width: 1.5px"></path>
+            <path d="M 550 193 Q 558 215 550 237 Q 542 215 550 193 Z" fill="#9fe0d3" stroke="#e4f2f5" style="fill-opacity: 0.5; stroke-width: 1.5px"></path>
+          </g>
+        </sc-if>
+        <sc-if value="{{isNewt}}" hint-placeholder-val="{{ false }}">
+          <g>
+            <path d="M 40 140 L 610 140 L 610 290 L 40 290 Z" fill="#1f4a55" stroke="#4b7f8c" style="fill-opacity: 0.55; stroke-width: 2px"></path>
+            <path d="M 284 140 L 284 98 L 316 98 L 316 140" fill="#1f4a55" stroke="#4b7f8c" style="stroke-width: 2px"></path>
+            <path d="M 300 140 L 300 197" fill="none" stroke="#a3adbd" style="stroke-width: 1.5px"></path>
+            <path d="M 596 142 Q 614 215 596 288" fill="none" stroke="#e4f2f5" style="stroke-width: 5px; stroke-linecap: round"></path>
+            <path d="M 282 197 L 318 233" fill="none" stroke="#e4f2f5" style="stroke-width: 5px; stroke-linecap: round"></path>
+            <path d="M 284 110 Q 300 102 316 110 Q 300 118 284 110 Z" fill="#9fe0d3" stroke="#e4f2f5" style="fill-opacity: 0.5; stroke-width: 1.5px"></path>
+          </g>
+        </sc-if>
+        <sc-if value="{{isSct}}" hint-placeholder-val="{{ false }}">
+          <g>
+            <path d="M 180 140 L 580 140 L 580 203 L 640 203 L 640 227 L 580 227 L 580 290 L 180 290 Z" fill="#1f4a55" stroke="#4b7f8c" style="fill-opacity: 0.55; stroke-width: 2px"></path>
+            <path d="M 640 205 L 668 205 L 668 225 L 640 225" fill="#1f4a55" stroke="#4b7f8c" style="stroke-width: 2px"></path>
+            <rect x="177" y="140" width="6" height="150" fill="#9fe0d3" style="opacity: 0.5"></rect>
+            <path d="M 568 142 Q 576 172 575 203 M 575 227 Q 576 258 568 288" fill="none" stroke="#e4f2f5" style="stroke-width: 5px; stroke-linecap: round"></path>
+            <path d="M 189 192 Q 199 215 189 238" fill="none" stroke="#e4f2f5" style="stroke-width: 5px; stroke-linecap: round"></path>
+            <path d="M 655 203 Q 662 215 655 227 Q 648 215 655 203 Z" fill="#9fe0d3" stroke="#e4f2f5" style="fill-opacity: 0.5; stroke-width: 1.5px"></path>
+          </g>
+        </sc-if>
+
+        <sc-for list="{{rays}}" as="ry" hint-placeholder-count="5">
+          <g>
+            <path d="{{ry.d}}" fill="none" stroke="{{ry.c}}" style="stroke-width: 2px; stroke-linejoin: round; opacity: {{ry.o}}"></path>
+            <circle cx="{{ry.hx}}" cy="{{ry.hy}}" r="{{ry.hr}}" fill="#fff4c2"></circle>
+          </g>
+        </sc-for>
+
+        <sc-if value="{{showFocus}}" hint-placeholder-val="{{ true }}">
+          <g>
+            <circle cx="{{fx}}" cy="{{fy}}" r="5" fill="none" stroke="#ff8566" style="stroke-width: 2px"></circle>
+          </g>
+        </sc-if>
+
+        <sc-if value="{{showLabels}}" hint-placeholder-val="{{ true }}">
+          <g>
+            <sc-for list="{{labels}}" as="lb" hint-placeholder-count="5">
+              <foreignObject x="{{lb.x}}" y="{{lb.y}}" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate({{lb.tx}}, -82%); font-size: 14px; line-height: 1.2; font-weight: 700; color: {{lb.c}}; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">{{lb.t}}</div></foreignObject>
+            </sc-for>
+            <path d="{{dimD}}" fill="none" stroke="#ffb877" style="stroke-width: 1.5px"></path>
+            <foreignObject x="{{dimX}}" y="{{dimY}}" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 13px; line-height: 1.2; font-weight: 700; color: #ffb877; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">{{dimT}}</div></foreignObject>
+          </g>
+        </sc-if>
+
+        <text x="12" y="24" fill="#ffd84d" style="font-size: 13px; font-weight: 700">星光（幾乎平行）→</text>
+        <text x="688" y="418" fill="#a3adbd" style="font-size: 12px; text-anchor: end">示意圖：鏡片曲度與光線角度已放大</text>
+      </svg>
+
+      <div style="display: flex; align-items: center; gap: 6px; height: 44px">
+        <span style="font-size: 13px; color: #4b6670; margin-right: 2px">望遠鏡</span>
+        <sc-for list="{{types}}" as="v" hint-placeholder-count="3">
+          <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid {{v.border}}; background: {{v.bg}}; color: {{v.fg}}; font: 700 15px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{v.name}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 23px; color: #264653">{{pathNote}}</p>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">望遠鏡怎麼把星光聚起來？</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>1. 星光幾乎是平行光。</b>星星非常遠，從同一顆星射進鏡筒的光線彼此幾乎平行。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>2. 物鏡或主鏡負責「收集光、聚成像」。</b>折射式用凸透鏡把光「折」到焦點；反射式用凹面鏡把光「反射」到焦點。從鏡片到焦點的距離叫<b>焦距</b>。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>3. 目鏡負責「放大」。</b>目鏡像一個放大鏡，把焦點上的小像放大給眼睛看。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>4. 口徑越大，收的光越多。</b>集光力和口徑的平方成正比：口徑 200 mm 收的光是 100 mm 的 4 倍。人眼瞳孔在黑暗中約 7 mm，口徑 70 mm 的望遠鏡集光力約是肉眼的 100 倍。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>5. 鏡子可以「折」光路。</b>牛頓式用斜放的平面副鏡把光轉到側面；施密特－卡塞格林式用凸面副鏡把光送回、穿過主鏡中央的孔，光路來回折兩次，所以焦距 2000 mm 的鏡筒只有約 40 多公分長。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>6. 為什麼從目鏡出來的光是平行的？</b>目鏡放在焦點後面剛好一個目鏡焦距的地方，從焦點散開的光經過目鏡後又變回平行光。眼睛放鬆時本來就對焦在遠方（平行光），所以不用用力就能看清楚。光束會變細，寬度 ＝ 口徑 ÷ 倍率。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">天文望遠鏡看到的像通常上下左右顛倒或左右相反。看星星沒有上下之分，所以一般不加正像稜鏡，以免損失亮度。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">{{typeName}}的優缺點</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">怎麼選</button>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 23px">{{principle}}</p>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 12px">
+          <div style="font-size: 15px; font-weight: 700; color: #2a9d8f; margin-bottom: 4px">優點</div>
+          <sc-for list="{{pros}}" as="it" hint-placeholder-count="4">
+            <div style="display: flex; gap: 6px; font-size: 14px; line-height: 21px; margin-bottom: 4px"><span style="color: #2a9d8f; font-weight: 700">＋</span><span>{{it}}</span></div>
+          </sc-for>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 12px">
+          <div style="font-size: 15px; font-weight: 700; color: #b5573f; margin-bottom: 4px">缺點</div>
+          <sc-for list="{{cons}}" as="it" hint-placeholder-count="4">
+            <div style="display: flex; gap: 6px; font-size: 14px; line-height: 21px; margin-bottom: 4px"><span style="color: #b5573f; font-weight: 700">－</span><span>{{it}}</span></div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; overflow: hidden">
+        <div style="display: grid; grid-template-columns: 92px repeat(3, minmax(0, 1fr)); font-size: 14px; font-weight: 700; background: #e6eeec">
+          <div style="padding: 5px 8px">三種比較</div>
+          <sc-for list="{{heads}}" as="hd" hint-placeholder-count="3">
+            <div style="padding: 5px 8px; background: {{hd.bg}}; color: {{hd.fg}}">{{hd.t}}</div>
+          </sc-for>
+        </div>
+        <sc-for list="{{rows}}" as="rw" hint-placeholder-count="7">
+          <div style="display: grid; grid-template-columns: 92px repeat(3, minmax(0, 1fr)); font-size: 13px; line-height: 18px; border-top: 1px solid #e6eeec">
+            <div style="padding: 4px 8px; color: #4b6670; font-weight: 700">{{rw.k}}</div>
+            <sc-for list="{{rw.cells}}" as="ce" hint-placeholder-count="3">
+              <div style="padding: 4px 8px; background: {{ce.bg}}; font-weight: {{ce.fw}}">{{ce.t}}</div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">怎麼選望遠鏡？</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>想看月球、行星、雙星</b>：要對比高、影像銳利。小口徑折射式（或長焦距的折反射式）最省事，架好就能看。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>想看星雲、星系</b>：這些天體很暗，口徑最重要。同樣的錢，牛頓反射式可以買到最大的口徑（例如 200 mm 的杜布森式）。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>常常要帶出門、想拍照</b>：施密特－卡塞格林等折反射式鏡筒短、焦距長，搭電腦赤道儀很方便；拍大範圍星雲則常用短焦的複消色差（APO）折射鏡。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>中央遮擋的影響</b>：副鏡擋住中間的光，少了一點亮度，也把一部分光分散到星點周圍，讓對比略降。反射式亮星周圍的「十字光芒」是支撐副鏡的支架造成的繞射。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">另一種常見的折反射式是馬克蘇托夫式（馬卡），前面用彎月形的厚修正鏡，影像很銳利，但鏡片厚重、要較久才能溫度平衡。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>光線前進：拖曳看光怎麼走</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{pLabel}}</span></span>
+      <input type="range" min="0" max="100" step="0.5" value="{{p}}" onChange="{{onP}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>進入鏡筒前</span><span>走出目鏡</span></span>
+    </label>
+
+    <button type="button" onClick="{{toggleLabels}}" aria-pressed="{{showLabels}}" style="height: 52px; padding: 0 16px; border-radius: 8px; border: 1px solid {{lblBorder}}; background: {{lblBg}}; color: {{lblFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">標示：{{lblState}}</button>
+
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="3">
+        <div style="width: 132px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">{{c.k}}</div><div style="font-size: 17px; font-weight: 700; color: #b5573f; white-space: nowrap">{{c.v}}</div></div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</div>
+</template>
+<script type="text/plain" id="dc-logic" data-props='{"$preview":{"width":1440,"height":860}}'>
+var CY = 215;
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+function atX(a, b, x) { return lerp(a, b, (x - a[0]) / (b[0] - a[0])); }
+function atY(a, b, y) { return lerp(a, b, (y - a[1]) / (b[1] - a[1])); }
+function hitDiag(a, b) { // 牛頓式副鏡：y - 215 = x - 300
+  var dx = b[0] - a[0], dy = b[1] - a[1];
+  var t = ((a[0] - 300) - (a[1] - 215)) / (dy - dx);
+  return lerp(a, b, t);
+}
+function rayLen(pts) { var L = 0; for (var i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; }
+function trunc(pts, L) {
+  var d = 'M ' + f2(pts[0][0]) + ' ' + f2(pts[0][1]), rem = L, head = pts[0];
+  for (var i = 1; i < pts.length; i++) {
+    var a = pts[i - 1], b = pts[i], sl = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (rem >= sl) { d += ' L ' + f2(b[0]) + ' ' + f2(b[1]); rem -= sl; head = b; }
+    else { head = lerp(a, b, sl ? rem / sl : 0); d += ' L ' + f2(head[0]) + ' ' + f2(head[1]); rem = 0; break; }
+  }
+  return { d: d, head: head, done: rem > 0 || L >= rayLen(pts) - 0.01 };
+}
+
+function refRays() {
+  return [-60, -30, 0, 30, 60].map(function (h) {
+    return { pts: [[0, CY + h], [110, CY + h], [510, CY], [550, CY - h * 0.1], [700, CY - h * 0.1]] };
+  });
+}
+function newtRays() {
+  var F = [220, CY], Fp = [300, 135];
+  return [-62, -40, 0, 40, 62].map(function (h) {
+    if (Math.abs(h) < 18) return { pts: [[0, CY + h], [300 + h, CY + h]], blocked: true };
+    var m = [605 - 9 * (h / 73) * (h / 73), CY + h];
+    var p3 = hitDiag(m, F);
+    var p4 = atY(p3, Fp, 110);
+    return { pts: [[0, CY + h], m, p3, p4, [p4[0], 6]] };
+  });
+}
+function sctRays() {
+  var Fp = [120, CY], Ff = [625, CY];
+  return [-62, -40, 0, 40, 62].map(function (h) {
+    if (Math.abs(h) < 22) return { pts: [[0, CY + h], [190, CY + h]], blocked: true };
+    var m = [575 - 7 * (h / 73) * (h / 73), CY + h];
+    var s = atX(m, Fp, 195);
+    var e = atX(s, Ff, 655);
+    return { pts: [[0, CY + h], [180, CY + h], m, s, e, [700, e[1]]] };
+  });
+}
+
+var TYPES = {
+  ref: {
+    name: '折射式望遠鏡', btn: '折射式', sub: '用凸透鏡（物鏡）折射聚光',
+    rays: refRays(), focus: [510, CY],
+    labels: [[110, 124, '物鏡（凸透鏡）', '#9fe0d3', 'middle'], [510, 252, '焦點', '#ff8566', 'middle'], [580, 178, '目鏡', '#9fe0d3', 'middle'], [690, 196, '到眼睛', '#ffd84d', 'end']],
+    dim: [110, 510, 322, '物鏡焦距'],
+    note: '光線穿過前方的凸透鏡時被「折」向中間，在焦點聚成星星的像，再由後方的目鏡放大給眼睛看。光線一路直直穿過鏡筒。',
+    principle: '前端裝一片大凸透鏡（物鏡），讓星光穿過時折射、聚到焦點成像，再用目鏡放大。這是伽利略最早使用的望遠鏡形式。',
+    pros: ['沒有中央遮擋，影像對比高、很銳利', '鏡筒密封，不積灰、空氣不亂流', '幾乎不用調整光軸，架好就能看', '適合看月球、行星、雙星'],
+    cons: ['有色差，亮星周圍出現紫邊', '要用 ED、APO 特殊鏡片改善，很貴', '大口徑透鏡又重又難做，口徑通常不大', '鏡筒長，看天頂時目鏡位置低'],
+    cells: [['聚光靠', '透鏡折射'], ['色差', '有'], ['中央遮擋', '沒有']]
+  },
+  newt: {
+    name: '反射式望遠鏡', btn: '反射式（牛頓式）', sub: '用凹面鏡反射聚光，副鏡把光轉向側面',
+    rays: newtRays(), focus: [300, 135],
+    labels: [[575, 126, '主鏡（凹面鏡）', '#e4f2f5', 'middle'], [338, 252, '副鏡（平面鏡）', '#e4f2f5', 'start'], [330, 112, '目鏡', '#9fe0d3', 'start'], [330, 140, '焦點', '#ff8566', 'start'], [200, 205, '中間的光被副鏡擋住', '#a3adbd', 'end'], [310, 24, '↑ 到眼睛', '#ffd84d', 'start']],
+    dim: [300, 605, 322, '主鏡焦距＝這段＋副鏡往上到焦點'],
+    note: '光從前方開口進入，一路走到後方的凹面主鏡，反射後往前聚焦；在聚焦前被 45° 斜放的副鏡轉向鏡筒側面的目鏡。正中間的光被副鏡擋住了（中央遮擋）。',
+    principle: '牛頓發明。光從開口進入，被後方的凹面主鏡（拋物面）反射聚焦，焦點前用斜放的平面副鏡把光轉到鏡筒側面，目鏡裝在側邊。',
+    pros: ['沒有色差（鏡子反射各顏色一樣）', '同口徑最便宜，容易做大口徑', '集光力強，適合看暗的星雲、星系', '目鏡在鏡筒上方側邊，觀看姿勢舒服'],
+    cons: ['副鏡造成中央遮擋，對比略降', '亮星有十字光芒（副鏡支架繞射）', '鏡筒開放，會積灰、要等溫度平衡', '需要常常調整光軸；大口徑鏡筒笨重'],
+    cells: [['聚光靠', '凹面鏡反射'], ['色差', '沒有'], ['中央遮擋', '有']]
+  },
+  sct: {
+    name: '折反射式望遠鏡', btn: '折反射式（施密特－卡塞格林）', sub: '修正板＋凹面主鏡＋凸面副鏡，光路折返兩次',
+    rays: sctRays(), focus: [625, CY],
+    labels: [[180, 126, '修正板', '#9fe0d3', 'middle'], [214, 252, '副鏡（凸面鏡）', '#e4f2f5', 'start'], [560, 126, '主鏡（凹面鏡）', '#e4f2f5', 'middle'], [568, 252, '主鏡中央的孔', '#e4f2f5', 'end'], [625, 190, '焦點', '#ff8566', 'middle'], [170, 205, '被副鏡擋住', '#a3adbd', 'end']],
+    dim: [195, 575, 322, '光在鏡筒裡來回走兩趟'],
+    note: '光先穿過前方的修正板，到後方凹面主鏡反射往前；再被前面的凸面副鏡反射往後，穿過主鏡中央的孔在後方聚焦。光路折返兩次，所以鏡筒很短、焦距卻很長。',
+    principle: '同時用透鏡和鏡子。前方的修正板修正球面主鏡的像差，光在主鏡、副鏡之間來回反射，最後穿過主鏡中央的孔到後方的目鏡。',
+    pros: ['鏡筒很短、焦距很長，方便攜帶', '焦距長、倍率高，適合看行星、攝影', '鏡筒封閉，不積灰', '色差幾乎沒有，用途廣（萬用型）'],
+    cons: ['中央遮擋較大，對比比折射式低', '修正板容易結露，需要防露罩', '溫度平衡要比較久', '焦比慢（約 f/10），視野較窄'],
+    cells: [['聚光靠', '鏡＋透鏡'], ['色差', '幾乎沒有'], ['中央遮擋', '較大']]
+  }
+};
+var ORDER = ['ref', 'newt', 'sct'];
+var TABLE = [
+  ['聚光方式', '凸透鏡折射', '凹面鏡反射', '修正板＋兩面鏡子'],
+  ['色差', '有（需特殊鏡片）', '沒有', '幾乎沒有'],
+  ['中央遮擋', '沒有', '有（副鏡）', '較大（約 1/3 口徑）'],
+  ['鏡筒長度', '長（約等於焦距）', '長（約等於焦距）', '短（約焦距的 1/4）'],
+  ['調整光軸', '幾乎不用', '要常常調', '偶爾'],
+  ['同口徑價格', '最貴', '最便宜', '中等偏高'],
+  ['最適合看', '月球、行星、雙星', '星雲、星系', '行星、攝影、攜帶']
+];
+var STARS = (function () { var s = 7, out = []; function r() { s = (s * 16807) % 2147483647; return s / 2147483647; } for (var i = 0; i < 30; i++) out.push({ x: f2(r() * 700), y: f2(r() * 420), r: f2(r() * 1.1 + 0.4) }); return out; })();
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { type: 'ref', p: 100, playing: false, help: null, labels: true };
+    this.timer = null;
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+  stopPlay() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  togglePlay() {
+    var self = this;
+    if (this.timer) { this.stopPlay(); this.setState({ playing: false }); return; }
+    if (this.state.p >= 99.9) this.setState({ p: 0 });
+    this.timer = setInterval(function () {
+      self.setState(function (s) {
+        var np = s.p + 0.6;
+        if (np >= 100) { self.stopPlay(); return { p: 100, playing: false }; }
+        return { p: np };
+      });
+    }, 40);
+    this.setState({ playing: true });
+  }
+
+  renderVals() {
+    var self = this, s = this.state, T = TYPES[s.type];
+    var maxL = 0;
+    T.rays.forEach(function (r) { var L = r.blocked ? 0 : rayLen(r.pts); if (L > maxL) maxL = L; });
+    var L = maxL * s.p / 100;
+    var allDone = true;
+    var rays = T.rays.map(function (r) {
+      var tr = trunc(r.pts, L);
+      var moving = !tr.done && s.p < 100;
+      if (!r.blocked && !tr.done) allDone = false;
+      return { d: tr.d, c: r.blocked ? '#a3adbd' : '#ffd84d', o: r.blocked ? 0.75 : 1, hx: f2(tr.head[0]), hy: f2(tr.head[1]), hr: moving ? 4 : 0 };
+    });
+    var dm = T.dim;
+    var types = ORDER.map(function (id) {
+      var on = s.type === id;
+      return { name: TYPES[id].btn, on: on, bg: on ? '#264653' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#264653' : '#aebfbb', pick: function () { self.stopPlay(); self.setState({ type: id, p: 0, playing: false }); setTimeout(function () { self.togglePlay(); }, 30); } };
+    });
+    var col = ORDER.indexOf(s.type);
+    var heads = ['折射式', '反射式', '折反射式'].map(function (t, i) { return { t: t, bg: i === col ? '#264653' : 'transparent', fg: i === col ? '#ffffff' : '#264653' }; });
+    var rows = TABLE.map(function (r) { return { k: r[0], cells: [1, 2, 3].map(function (i) { return { t: r[i], bg: i - 1 === col ? '#fbf3dc' : '#ffffff', fw: i - 1 === col ? 700 : 400 }; }) }; });
+
+    return {
+      stars: STARS, rays: rays,
+      isRef: s.type === 'ref', isNewt: s.type === 'newt', isSct: s.type === 'sct',
+      showFocus: allDone, fx: T.focus[0], fy: T.focus[1],
+      showLabels: s.labels,
+      labels: T.labels.map(function (l) { return { x: l[0], y: l[1], t: l[2], c: l[3], a: l[4], tx: l[4] === 'middle' ? '-50%' : l[4] === 'end' ? '-100%' : '0' }; }),
+      dimD: 'M ' + dm[0] + ' ' + (dm[2] - 6) + ' L ' + dm[0] + ' ' + (dm[2] + 6) + ' M ' + dm[0] + ' ' + dm[2] + ' L ' + dm[1] + ' ' + dm[2] + ' M ' + dm[1] + ' ' + (dm[2] - 6) + ' L ' + dm[1] + ' ' + (dm[2] + 6),
+      dimX: (dm[0] + dm[1]) / 2, dimY: dm[2] + 22, dimT: dm[3],
+      typeName: T.name, typeSub: T.sub, svgAria: T.name + '的光路示意圖',
+      types: types, pathNote: T.note,
+      principle: T.principle, pros: T.pros, cons: T.cons, heads: heads, rows: rows,
+      cells: T.cells.map(function (c) { return { k: c[0], v: c[1] }; }),
+      p: s.p, pLabel: Math.round(s.p) + '%',
+      onP: function (e) { self.stopPlay(); self.setState({ p: parseFloat(e.target.value), playing: false }); },
+      togglePlay: function () { self.togglePlay(); },
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      toggleLabels: function () { self.setState({ labels: !s.labels }); },
+      lblState: s.labels ? '開' : '關', lblBg: s.labels ? '#2a9d8f' : '#ffffff', lblFg: s.labels ? '#ffffff' : '#264653', lblBorder: s.labels ? '#2a9d8f' : '#aebfbb',
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); },
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || ''
+    };
+  }
+}
+</script>
+<script src="../dc-lite.js"></script>
+</body>
+</html>

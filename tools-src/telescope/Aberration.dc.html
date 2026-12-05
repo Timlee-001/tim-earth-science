@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>色差與球面像差</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+</helmet>
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: center; gap: 8px; height: 40px">
+    <h1 style="margin: 0 12px 0 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">望遠鏡原理</h1>
+    <a href="Main.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">1 光路與優缺點</a>
+    <a href="Magnify.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">2 放大倍率</a>
+    <a href="Mounts.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">3 赤道儀與經緯儀</a>
+    <a href="Aberration.dc.html" aria-current="page" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #264653; background: #264653; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">4 色差與像差</a>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">色差：不同顏色聚在不同地方</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="688" height="400" viewBox="0 0 700 407" role="img" aria-label="{{caAria}}" style="display: block; border-radius: 10px; background: #0f2128">
+        <path d="M 0 200 L 700 200" fill="none" stroke="#a3adbd" style="stroke-width: 1px; stroke-dasharray: 4 6; opacity: 0.5"></path>
+        <sc-for list="{{caRays}}" as="ry" hint-placeholder-count="12">
+          <path d="{{ry.d}}" fill="none" stroke="{{ry.c}}" style="stroke-width: 1.8px; stroke-linejoin: round; opacity: 0.9"></path>
+        </sc-for>
+        <sc-if value="{{caSingle}}" hint-placeholder-val="{{ true }}">
+          <path d="M 120 112 Q 142 200 120 288 Q 98 200 120 112 Z" fill="#9fe0d3" stroke="#e4f2f5" style="fill-opacity: 0.4; stroke-width: 1.5px"></path>
+        </sc-if>
+        <sc-if value="{{caAchro}}" hint-placeholder-val="{{ false }}">
+          <g>
+            <path d="M 114 112 Q 136 200 114 288 Q 94 200 114 112 Z" fill="#9fe0d3" stroke="#e4f2f5" style="fill-opacity: 0.4; stroke-width: 1.5px"></path>
+            <path d="M 117 112 L 136 112 Q 128 200 136 288 L 117 288 Q 137 200 117 112 Z" fill="#c39bff" stroke="#e4f2f5" style="fill-opacity: 0.4; stroke-width: 1.5px"></path>
+            <text x="98" y="104" fill="#9fe0d3" style="font-size: 12px; font-weight: 700; text-anchor: end">冕牌玻璃（凸）</text>
+            <text x="142" y="104" fill="#c39bff" style="font-size: 12px; font-weight: 700">火石玻璃（凹）</text>
+          </g>
+        </sc-if>
+        <sc-if value="{{caMirror}}" hint-placeholder-val="{{ false }}">
+          <path d="M 592 110 Q 612 200 592 290" fill="none" stroke="#e4f2f5" style="stroke-width: 5px; stroke-linecap: round"></path>
+        </sc-if>
+        <sc-for list="{{caFoci}}" as="fc" hint-placeholder-count="3">
+          <g>
+            <circle cx="{{fc.x}}" cy="200" r="4.5" fill="{{fc.c}}" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+            <foreignObject x="{{fc.x}}" y="{{fc.ty}}" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 13px; line-height: 1.2; font-weight: 700; color: {{fc.c}}; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">{{fc.t}}</div></foreignObject>
+          </g>
+        </sc-for>
+        <foreignObject x="{{caLabelX}}" y="324" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 13px; line-height: 1.2; font-weight: 700; color: #ffffff; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">{{caLabel}}</div></foreignObject>
+
+        <rect x="574" y="12" width="114" height="114" rx="6" fill="#050c0f" stroke="#4b7f8c" style="stroke-width: 1.5px"></rect>
+        <text x="631" y="30" fill="#cfd6df" style="font-size: 12px; text-anchor: middle">亮星看起來</text>
+        <circle cx="631" cy="76" r="{{haloB}}" fill="#8c7bff" style="opacity: {{haloBO}}"></circle>
+        <circle cx="631" cy="76" r="{{haloR}}" fill="#ff6b6b" style="opacity: {{haloRO}}"></circle>
+        <circle cx="631" cy="76" r="5" fill="#ffffff"></circle>
+        <foreignObject x="631" y="118" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 12px; line-height: 1.2; font-weight: 700; color: {{starTC}}">{{starT}}</div></foreignObject>
+        <text x="12" y="398" fill="#a3adbd" style="font-size: 12px">示意圖：色散已大幅放大</text>
+      </svg>
+
+      <div style="display: flex; align-items: center; gap: 6px; height: 44px">
+        <span style="font-size: 13px; color: #4b6670; margin-right: 2px">聚光元件</span>
+        <sc-for list="{{caModes}}" as="v" hint-placeholder-count="3">
+          <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid {{v.border}}; background: {{v.bg}}; color: {{v.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{v.name}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 23px">{{caNote}}</p>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">為什麼會有色差？</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>1. 色散</b>：玻璃對不同顏色的光折射程度不同，藍光（波長短）被折得比紅光多。這就是三稜鏡能把白光分成彩虹的原因。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>2. 色差</b>：單片凸透鏡把藍光聚得比較近、紅光比較遠。對準其中一色，其他顏色就散成一圈，亮星周圍出現紫色或藍色的光暈。一般玻璃的紅、藍焦點約差焦距的 1.6%。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>3. 消色差透鏡</b>：把凸的冕牌玻璃和凹的火石玻璃貼在一起，讓紅光和藍光聚在同一點，色差大幅變小，但綠光仍差一點（二級光譜），亮星還有淡淡的紫邊。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>4. 複消色差（APO）</b>：使用 ED 低色散玻璃或螢石，讓三種顏色都聚在一起，幾乎沒有色差，但價格高很多。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>5. 鏡子沒有色差</b>：反射時每種顏色的反射角都一樣。牛頓當年就是為了避開色差，才發明反射式望遠鏡。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">球面像差：邊緣和中間聚不到一點</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="644" height="352" viewBox="0 0 644 352" role="img" aria-label="{{saAria}}" style="display: block; border-radius: 10px; background: #0f2128">
+        <defs>
+          <clipPath id="zoomClip"><rect x="14" y="226" width="200" height="112" rx="6"></rect></clipPath>
+        </defs>
+        <path d="M 0 150 L 644 150" fill="none" stroke="#a3adbd" style="stroke-width: 1px; stroke-dasharray: 4 6; opacity: 0.5"></path>
+        <sc-for list="{{saIn}}" as="ry" hint-placeholder-count="8">
+          <path d="{{ry}}" fill="none" stroke="#ffd84d" style="stroke-width: 1.4px; opacity: 0.45"></path>
+        </sc-for>
+        <sc-for list="{{saOut}}" as="ry" hint-placeholder-count="8">
+          <path d="{{ry.d}}" fill="none" stroke="{{ry.c}}" style="stroke-width: 1.8px"></path>
+        </sc-for>
+        <path d="{{mirrorD}}" fill="none" stroke="#e4f2f5" style="stroke-width: 5px; stroke-linecap: round"></path>
+        <sc-if value="{{saSchmidt}}" hint-placeholder-val="{{ false }}">
+          <g>
+            <rect x="{{corrX}}" y="12" width="6" height="276" fill="#9fe0d3" style="opacity: 0.5"></rect>
+            <text x="{{corrLX}}" y="26" fill="#9fe0d3" style="font-size: 13px; font-weight: 700">修正板</text>
+          </g>
+        </sc-if>
+        <circle cx="{{fX}}" cy="150" r="4" fill="#ff8566"></circle>
+        <text x="{{fX}}" y="176" fill="#ff8566" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">中心光焦點</text>
+        <sc-if value="{{showMarg}}" hint-placeholder-val="{{ true }}">
+          <g>
+            <circle cx="{{mX}}" cy="150" r="4" fill="#63d8c8"></circle>
+            <text x="{{mX}}" y="138" fill="#63d8c8" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">邊緣光焦點</text>
+          </g>
+        </sc-if>
+        <foreignObject x="{{mirLX}}" y="20" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-100%, -82%); font-size: 13px; line-height: 1.2; font-weight: 700; color: #e4f2f5">{{mirName}}</div></foreignObject>
+
+        <rect x="14" y="226" width="200" height="112" rx="6" fill="#050c0f" stroke="#4b7f8c" style="stroke-width: 1.5px"></rect>
+        <g clip-path="url(#zoomClip)">
+          <g transform="translate(114 282) scale(5) translate({{zx}} -150)">
+            <sc-for list="{{saOut}}" as="ry" hint-placeholder-count="8">
+              <path d="{{ry.d}}" fill="none" stroke="{{ry.c}}" style="stroke-width: 0.35px"></path>
+            </sc-for>
+          </g>
+        </g>
+        <text x="20" y="242" fill="#cfd6df" style="font-size: 12px">焦點附近放大 5 倍</text>
+
+        <rect x="222" y="248" width="96" height="90" rx="6" fill="#050c0f" stroke="#4b7f8c" style="stroke-width: 1.5px"></rect>
+        <text x="270" y="264" fill="#cfd6df" style="font-size: 12px; text-anchor: middle">星點看起來</text>
+        <circle cx="270" cy="298" r="{{blurR}}" fill="#e4f2f5" style="opacity: {{blurO}}"></circle>
+        <circle cx="270" cy="298" r="4" fill="#ffffff"></circle>
+        <foreignObject x="270" y="330" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 12px; line-height: 1.2; font-weight: 700; color: {{starSC}}">{{starS}}</div></foreignObject>
+      </svg>
+
+      <div style="display: flex; align-items: center; gap: 6px; height: 44px">
+        <span style="font-size: 13px; color: #4b6670; margin-right: 2px">鏡面</span>
+        <sc-for list="{{saModes}}" as="v" hint-placeholder-count="3">
+          <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid {{v.border}}; background: {{v.bg}}; color: {{v.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{v.name}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 23px">{{saNote}}</p>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">像差有哪些？</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>像差</b>：光學系統沒辦法把一個點完美聚成一個點，造成影像模糊或變形的誤差。色差是其中一種，其他和顏色無關的叫單色像差。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>球面像差</b>：球面鏡（或球面透鏡）邊緣的光反射得太多，焦點比中心光近，星點糊成一團。改成拋物面鏡就能聚到一點，牛頓式主鏡就是拋物面。施密特式則保留好做的球面鏡，在前面加修正板先把光偏一點來抵消。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>口徑越大、焦距越短，球差越明顯</b>：拖曳下方「口徑大小」試試。f/8 以上的慢球面鏡，球差小到幾乎看不出來。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>彗差</b>：拋物面鏡只對正中央的星完美；視野邊緣的星會拉成像彗星的小尾巴。焦比越快（如 f/4）越明顯，可加彗差修正鏡改善。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">其他還有像散（星點變十字或橢圓）、場曲（中間清楚、邊緣模糊）等。好的望遠鏡設計，就是在價格、大小和各種像差之間取捨。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <label style="width: 460px; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>口徑大小（光線離中心最遠多少）</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{apLabel}}</span></span>
+      <input type="range" min="30" max="100" step="1" value="{{ap}}" onChange="{{onAp}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>小口徑（慢）</span><span>大口徑（快）</span></span>
+    </label>
+    <span style="flex-grow: 1"></span>
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="4">
+        <div style="width: 186px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670; white-space: nowrap">{{c.k}}</div><div style="font-size: 17px; font-weight: 700; color: #b5573f; white-space: nowrap">{{c.v}}</div></div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+var CY = 200, YC = 150;
+var COL = { r: '#ff6b6b', g: '#7ee08a', b: '#8c9bff' };
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function fmt(n, d) { var p = Math.pow(10, d); return (Math.round(n * p) / p).toString(); }
+function line(pts) { return pts.map(function (p, i) { return (i ? 'L ' : 'M ') + f2(p[0]) + ' ' + f2(p[1]); }).join(' '); }
+function extendTo(a, b, x) { var t = (x - a[0]) / (b[0] - a[0]); return [x, a[1] + (b[1] - a[1]) * t]; }
+
+// 球面像差幾何
+var XM = 600, RR = 320, CX = XM - RR, FF = RR / 2, XF = XM - FF;
+function sphHit(h) { return [CX + Math.sqrt(RR * RR - h * h), YC + h]; }
+function reflect(P, dir) {
+  var n = [(P[0] - CX) / RR, (P[1] - YC) / RR];
+  var dn = dir[0] * n[0] + dir[1] * n[1];
+  return [dir[0] - 2 * dn * n[0], dir[1] - 2 * dn * n[1]];
+}
+function axisCross(P, r) { return P[0] + r[0] * (YC - P[1]) / r[1]; }
+function yAt(P, r, x) { return P[1] + r[1] * (x - P[0]) / r[0]; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ca: 'single', sa: 'sphere', ap: 80, help: null };
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+  componentWillUnmount() {
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+
+  renderVals() {
+    var self = this, s = this.state, ap = s.ap / 100;
+
+    // ---------- 色差 ----------
+    var hs = [-1, -0.5, 0.5, 1].map(function (k) { return k * 80 * ap; });
+    var caRays = [], foci = [], fG = 380;
+    if (s.ca === 'mirror') {
+      var Fm = [XM - fG + 20, CY];
+      hs.forEach(function (h) {
+        var m = [600 - h * h / (4 * fG) + 4, CY + h];
+        var e = extendTo(m, Fm, 120);
+        caRays.push({ d: line([[0, CY + h], m]), c: '#f4f1e6' });
+        ['r', 'g', 'b'].forEach(function (c, i) { caRays.push({ d: line([m, e]), c: i === 1 ? '#f4f1e6' : 'transparent' }); });
+      });
+      foci = [{ x: f2(Fm[0]), ty: 226, t: '紅綠藍都在這裡', c: '#ffffff' }];
+    } else {
+      var k = 0.075 * Math.pow(ap, 0.3);
+      var fr = s.ca === 'single' ? fG * (1 + k) : fG * 1.008;
+      var fb = s.ca === 'single' ? fG * (1 - k) : fG * 1.008;
+      var fg = s.ca === 'single' ? fG : fG * 0.992;
+      var fl = { r: fr, g: fg, b: fb };
+      hs.forEach(function (h) { caRays.push({ d: line([[0, CY + h], [120, CY + h]]), c: '#f4f1e6' }); });
+      ['r', 'g', 'b'].forEach(function (c) {
+        hs.forEach(function (h) {
+          var F = [120 + fl[c], CY];
+          caRays.push({ d: line([[120, CY + h], extendTo([120, CY + h], F, 690)]), c: COL[c] });
+        });
+      });
+      if (s.ca === 'single') foci = [{ x: f2(120 + fb), ty: 226, t: '藍', c: COL.b }, { x: f2(120 + fg), ty: 244, t: '綠', c: COL.g }, { x: f2(120 + fr), ty: 226, t: '紅', c: COL.r }];
+      else foci = [{ x: f2(120 + fg), ty: 244, t: '綠', c: COL.g }, { x: f2(120 + fr), ty: 226, t: '紅＋藍', c: '#d79bff' }];
+    }
+    var caMode = {
+      single: { label: '藍光焦點近、紅光焦點遠，聚不到同一點', star: '紫色光暈', stc: '#c39bff', hb: 18 * ap + 4, hbo: 0.5, hr: 12 * ap + 3, hro: 0.35, note: '單片凸透鏡：藍光折得多、焦點比較近；紅光折得少、焦點比較遠。對焦在綠光時，紅光和藍光散成一圈，亮星周圍出現紫色光暈。', x: 120 + fG },
+      achro: { label: '紅光和藍光拉回同一點，只剩綠光差一點', star: '淡淡紫邊', stc: '#c39bff', hb: 8 * ap + 2, hbo: 0.3, hr: 0, hro: 0, note: '消色差雙合透鏡：凸的冕牌玻璃加上凹的火石玻璃，兩片的色散互相抵消，紅光和藍光聚在同一點，色差大幅減少。', x: 120 + fG },
+      mirror: { label: '反射不分顏色，全部聚在同一點', star: '白色星點', stc: '#ffffff', hb: 0, hbo: 0, hr: 0, hro: 0, note: '凹面鏡：光在鏡面反射，不穿過玻璃，每種顏色的反射角度都一樣，所以完全沒有色差。這是反射式望遠鏡的一大優點。', x: XM - fG + 20 }
+    }[s.ca];
+    var caModes = [['single', '單片凸透鏡'], ['achro', '消色差雙合透鏡'], ['mirror', '凹面鏡']].map(function (m) {
+      var on = s.ca === m[0];
+      return { name: m[1], on: on, bg: on ? '#264653' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#264653' : '#aebfbb', pick: function () { self.setState({ ca: m[0] }); } };
+    });
+
+    // ---------- 球面像差 ----------
+    var hmax = 132 * ap;
+    var hs2 = [-1, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 1].map(function (k) { return k * hmax; });
+    var saIn = [], saOut = [], margX = XF;
+    var maxAbs = Math.max.apply(null, hs2.map(Math.abs));
+    var xEnd = 330;
+    hs2.forEach(function (h) {
+      var t = Math.abs(h) / hmax;
+      var c = t > 0.9 ? '#63d8c8' : t > 0.6 ? '#9fe0d3' : t > 0.4 ? '#ffd84d' : '#ffb877';
+      var P, r, start;
+      if (s.sa === 'parab') {
+        P = [XM - h * h / (4 * FF), YC + h];
+        var F = [XF, YC];
+        r = [F[0] - P[0], F[1] - P[1]];
+        start = [0, YC + h];
+        saIn.push(line([start, P]));
+      } else if (s.sa === 'sphere') {
+        P = sphHit(h); r = reflect(P, [1, 0]);
+        saIn.push(line([[0, YC + h], P]));
+        if (Math.abs(h) === maxAbs) margX = axisCross(P, r);
+      } else {
+        // 施密特：修正板在曲率中心，找出讓反射光通過焦點的入射高度
+        var Q = [CX, YC + h], lo = h * 0.8, hi = h * 1.2;
+        var g = function (hh) { var Pp = sphHit(hh); var d = [Pp[0] - Q[0], Pp[1] - Q[1]]; var L = Math.hypot(d[0], d[1]); var rr = reflect(Pp, [d[0] / L, d[1] / L]); return yAt(Pp, rr, XF) - YC; };
+        for (var it = 0; it < 40; it++) { var mid = (lo + hi) / 2; if ((g(lo) > 0) === (g(mid) > 0)) lo = mid; else hi = mid; }
+        var hh = (lo + hi) / 2;
+        P = sphHit(hh);
+        var dd = [P[0] - Q[0], P[1] - Q[1]], LL = Math.hypot(dd[0], dd[1]);
+        r = reflect(P, [dd[0] / LL, dd[1] / LL]);
+        saIn.push(line([[0, YC + h], Q, P]));
+      }
+      var E = [xEnd, yAt(P, r, xEnd)];
+      saOut.push({ d: line([P, E]), c: c });
+    });
+    var mirrorPts = [];
+    for (var i = 0; i <= 30; i++) {
+      var hh2 = -140 + 280 * i / 30;
+      mirrorPts.push(s.sa === 'parab' ? [XM - hh2 * hh2 / (4 * FF) + 3, YC + hh2] : [sphHit(hh2)[0] + 3, YC + hh2]);
+    }
+    var shift = margX - XF;
+    var blur = s.sa === 'sphere' ? Math.min(22, 3 + shift * 1.1) : 0;
+    var saModes = [['sphere', '球面鏡'], ['parab', '拋物面鏡'], ['schmidt', '球面鏡＋修正板']].map(function (m) {
+      var on = s.sa === m[0];
+      return { name: m[1], on: on, bg: on ? '#264653' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#264653' : '#aebfbb', pick: function () { self.setState({ sa: m[0] }); } };
+    });
+    var saNotes = {
+      sphere: '球面鏡：離中心越遠的光（青綠色）反射得越厲害，焦點越靠近鏡子；中心的光（橘色）焦點較遠。星點無法聚成一點，看起來糊糊的。',
+      parab: '拋物面鏡：鏡面邊緣稍微「攤平」一點，讓每一條平行光都反射到同一個焦點，球面像差消失。牛頓式望遠鏡的主鏡就是拋物面。',
+      schmidt: '球面鏡＋修正板：保留容易磨製的球面鏡，在前面加一片很薄、形狀特殊的修正板，先把光線偏一點點，抵消球面像差。這就是施密特－卡塞格林的做法。'
+    };
+    var focalRatio = (2 * FF) / (2 * hmax);
+
+    return {
+      caRays: caRays, caFoci: foci,
+      caSingle: s.ca === 'single', caAchro: s.ca === 'achro', caMirror: s.ca === 'mirror',
+      caLabel: caMode.label, caLabelX: f2(Math.min(560, Math.max(250, caMode.x))),
+      haloB: f2(caMode.hb), haloBO: caMode.hbo, haloR: f2(caMode.hr), haloRO: caMode.hro, starT: caMode.star, starTC: caMode.stc,
+      caNote: caMode.note, caModes: caModes, caAria: '色差示意：' + caMode.label,
+      saIn: saIn, saOut: saOut, mirrorD: line(mirrorPts),
+      saSchmidt: s.sa === 'schmidt', corrX: CX - 3, corrLX: CX + 8,
+      fX: f2(XF), showMarg: s.sa === 'sphere' && shift > 1.5, mX: f2(margX),
+      mirName: s.sa === 'parab' ? '拋物面主鏡' : '球面主鏡', mirLX: XM + 8,
+      zx: f2(-XF - 5),
+      blurR: f2(4 + blur), blurO: s.sa === 'sphere' ? 0.35 : 0,
+      starS: s.sa === 'sphere' ? '糊成一團' : '清楚的點', starSC: s.sa === 'sphere' ? '#ffb877' : '#9fe0d3',
+      saNote: saNotes[s.sa], saModes: saModes, saAria: '球面像差示意：' + saNotes[s.sa],
+      ap: s.ap, apLabel: '示意圖焦比 f/' + fmt(focalRatio, 2),
+      onAp: function (e) { self.setState({ ap: parseFloat(e.target.value) }); },
+      cells: [
+        { k: '邊緣光焦點提前', v: s.sa === 'sphere' ? '焦距的 ' + fmt(shift / FF * 100, 1) + '%' : '0（已修正）' },
+        { k: '紅藍焦點差（示意）', v: s.ca === 'single' ? '焦距的 ' + fmt(15 * Math.pow(ap, 0.3), 1) + '%' : s.ca === 'achro' ? '幾乎為 0' : '0' },
+        { k: '真實單片透鏡色差', v: '約焦距 1.6%' },
+        { k: '真實 f/8 球面鏡球差', v: '約焦距 1/2000' }
+      ],
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); },
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

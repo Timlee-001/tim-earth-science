@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>放大倍率怎麼算</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+</helmet>
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: center; gap: 8px; height: 40px">
+    <h1 style="margin: 0 12px 0 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">望遠鏡原理</h1>
+    <a href="Main.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">1 光路與優缺點</a>
+    <a href="Magnify.dc.html" aria-current="page" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #264653; background: #264653; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">2 放大倍率</a>
+    <a href="Mounts.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">3 赤道儀與經緯儀</a>
+    <a href="Aberration.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">4 色差與像差</a>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">倍率＝物鏡焦距 ÷ 目鏡焦距</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="688" height="380" viewBox="0 0 700 386" role="img" aria-label="{{diagAria}}" style="display: block; border-radius: 10px; background: #0f2128">
+        <path d="M 0 185 L 700 185" fill="none" stroke="#a3adbd" style="stroke-width: 1px; stroke-dasharray: 4 6; opacity: 0.5"></path>
+        <path d="{{guides}}" fill="none" stroke="#cfd6df" style="stroke-width: 1px; stroke-dasharray: 2 4; opacity: 0.6"></path>
+        <path d="{{wedgeIn}}" fill="#ffb877" style="opacity: 0.35"></path>
+        <path d="{{wedgeOut}}" fill="#ffb877" style="opacity: 0.4"></path>
+        <path d="{{virtLines}}" fill="none" stroke="#c39bff" style="stroke-width: 1.5px; stroke-dasharray: 5 5"></path>
+        <path d="{{virtArrow}}" fill="none" stroke="#c39bff" style="stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round"></path>
+        <foreignObject x="{{virtLX}}" y="{{virtLY}}" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate({{virtTX}}, -82%); font-size: 14px; line-height: 1.2; font-weight: 700; color: #c39bff; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">{{virtLabel}}</div></foreignObject>
+        <sc-for list="{{rays}}" as="ry" hint-placeholder-count="3">
+          <path d="{{ry}}" fill="none" stroke="#ffd84d" style="stroke-width: 2px; stroke-linejoin: round"></path>
+        </sc-for>
+        <path d="{{objD}}" fill="#9fe0d3" stroke="#e4f2f5" style="fill-opacity: 0.45; stroke-width: 1.5px"></path>
+        <path d="{{eyeD}}" fill="#9fe0d3" stroke="#e4f2f5" style="fill-opacity: 0.5; stroke-width: 1.5px"></path>
+        <path d="{{realArrow}}" fill="none" stroke="#ff8566" style="stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round"></path>
+        <text x="{{ix}}" y="{{imgLY}}" fill="#ff8566" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">實像（很小）</text>
+        <path d="{{eyeShape}}" fill="#f4f8f6" stroke="#264653" style="stroke-width: 1.5px"></path>
+        <circle cx="{{eyeCX}}" cy="185" r="4" fill="#264653"></circle>
+        <text x="{{eyeCX}}" y="217" fill="#ffffff" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">眼睛</text>
+        <text x="{{thX}}" y="{{thY}}" fill="#ffb877" style="font-size: 15px; font-weight: 700; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">θ</text>
+        <foreignObject x="{{th2X}}" y="{{th2Y}}" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-100%, -82%); font-size: 15px; line-height: 1.2; font-weight: 700; color: #ffb877; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">θ′ {{th2Deg}}</div></foreignObject>
+        <text x="40" y="{{objLY}}" fill="#9fe0d3" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">物鏡</text>
+        <text x="{{ex}}" y="{{eyeLY}}" fill="#9fe0d3" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">目鏡</text>
+        <path d="{{dimF}}" fill="none" stroke="#ffb877" style="stroke-width: 1.5px"></path>
+        <foreignObject x="{{dimFX}}" y="26" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 15px; line-height: 1.2; font-weight: 700; color: #ffb877; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">{{dimFT}}</div></foreignObject>
+        <path d="{{dimE}}" fill="none" stroke="#9fe0d3" style="stroke-width: 1.5px"></path>
+        <foreignObject x="{{dimEX}}" y="56" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 15px; line-height: 1.2; font-weight: 700; color: #9fe0d3; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">{{dimET}}</div></foreignObject>
+        <text x="{{ix}}" y="{{focLY}}" fill="#ff8566" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">焦點</text>
+        <text x="688" y="352" fill="#e4f2f5" style="font-size: 13px; font-weight: 700; text-anchor: end; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">目鏡 f 越短 → θ′ 越大 → 看起來越大</text>
+        <text x="688" y="378" fill="#a3adbd" style="font-size: 12px; text-anchor: end">示意圖：角度已放大，長度未依比例</text>
+      </svg>
+
+      <div style="display: flex; align-items: center; gap: 6px; height: 44px">
+        <span style="font-size: 13px; color: #4b6670; margin-right: 2px">目鏡</span>
+        <sc-for list="{{eps}}" as="v" hint-placeholder-count="7">
+          <button type="button" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="height: 44px; min-width: 60px; padding: 0 10px; border-radius: 8px; border: 1px solid {{v.border}}; background: {{v.bg}}; color: {{v.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{v.name}}</button>
+        </sc-for>
+      </div>
+
+      <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 10px 16px; display: flex; align-items: center; gap: 16px">
+        <div style="font-size: 26px; line-height: 34px; font-weight: 700; white-space: nowrap">M = <span style="color: #b5573f">{{magBig}}</span> 倍</div>
+        <div style="font-size: 16px; line-height: 24px; color: #264653">{{formula}}</div>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 23px">物鏡把遠方的星光聚成焦點上很小的實像（紅箭頭）；目鏡像放大鏡，焦距越短，眼睛看它的角度 θ′ 越大，看到的像（紫箭頭）就越大。倍率 M ＝ θ′ ÷ θ ＝ F ÷ f。</p>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">放大倍率怎麼算？</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>公式</b>：放大倍率 M ＝ 物鏡（或主鏡）焦距 F ÷ 目鏡焦距 f。兩個焦距都用 mm。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>例子</b>：焦距 900 mm 的望遠鏡，配 25 mm 目鏡 → 900 ÷ 25 ＝ 36 倍；換 10 mm 目鏡 → 90 倍。目鏡焦距變成原來的一半，倍率就變成 2 倍。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>同一支望遠鏡，換目鏡就換倍率</b>。所以廣告上的「675 倍」沒有意義，要看的是口徑。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>倍率不是越大越好</b>：最大有效倍率約為口徑（mm）× 2。超過它只是把模糊的像放大，叫「空倍率」，影像又暗又糊。另外空氣會擾動，台灣平地多數夜晚用到 150 到 250 倍就是極限。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">倍率是「角度」的放大：月亮直徑約 0.5°，用 100 倍看，看起來就像 50° 那麼大。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">從目鏡看到的月亮</h2>
+        <span style="flex-grow: 1; font-size: 13px; color: #4b6670">目鏡視場 52°（常見的普羅素目鏡）</span>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="644" height="320" viewBox="0 0 644 320" role="img" aria-label="{{fieldAria}}" style="display: block; border-radius: 10px; background: #0a171c">
+        <defs>
+          <clipPath id="fieldClip"><circle cx="160" cy="160" r="140"></circle></clipPath>
+          <filter id="moonBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="{{blur}}"></feGaussianBlur></filter>
+        </defs>
+        <circle cx="160" cy="160" r="140" fill="#050c0f"></circle>
+        <g clip-path="url(#fieldClip)">
+          <g filter="url(#moonBlur)" style="opacity: {{moonOp}}">
+            <circle cx="160" cy="160" r="{{mr}}" fill="#e8e2cc"></circle>
+            <sc-for list="{{maria}}" as="mm" hint-placeholder-count="8">
+              <circle cx="{{mm.x}}" cy="{{mm.y}}" r="{{mm.r}}" fill="{{mm.c}}"></circle>
+            </sc-for>
+          </g>
+        </g>
+        <circle cx="160" cy="160" r="140" fill="none" stroke="#4b7f8c" style="stroke-width: 3px"></circle>
+        <text x="330" y="40" fill="#e4f2f5" style="font-size: 15px; font-weight: 700">實際視野（看到多大片天空）</text>
+        <foreignObject x="330" y="66" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(0, -82%); font-size: 20px; line-height: 1.2; font-weight: 700; color: #ffd84d">{{tfov}}</div></foreignObject>
+        <text x="330" y="88" fill="#a3adbd" style="font-size: 13px">＝ 目鏡視場 52° ÷ 倍率</text>
+        <text x="330" y="126" fill="#e4f2f5" style="font-size: 15px; font-weight: 700">月亮看起來有多大</text>
+        <foreignObject x="330" y="152" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(0, -82%); font-size: 20px; line-height: 1.2; font-weight: 700; color: #ffd84d">{{moonAppar}}</div></foreignObject>
+        <text x="330" y="174" fill="#a3adbd" style="font-size: 13px">＝ 月亮 0.5° × 倍率</text>
+        <text x="330" y="212" fill="#e4f2f5" style="font-size: 15px; font-weight: 700">影像亮度</text>
+        <foreignObject x="330" y="236" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(0, -82%); font-size: 17px; line-height: 1.2; font-weight: 700; color: {{brightC}}">{{brightT}}</div></foreignObject>
+        <text x="330" y="272" fill="#e4f2f5" style="font-size: 15px; font-weight: 700">清晰度</text>
+        <foreignObject x="330" y="296" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(0, -82%); font-size: 17px; line-height: 1.2; font-weight: 700; color: {{sharpC}}">{{sharpT}}</div></foreignObject>
+      </svg>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="8">
+          <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 5px 8px"><div style="font-size: 13px; line-height: 18px; color: #4b6670; white-space: nowrap">{{c.k}}</div><div style="font-size: 16px; line-height: 22px; font-weight: 700; color: #b5573f; white-space: nowrap">{{c.v}}</div><div style="font-size: 12px; line-height: 16px; color: #4b6670; white-space: nowrap">{{c.f}}</div></div>
+        </sc-for>
+      </div>
+      <div style="background: {{warnBg}}; border: 1px solid {{warnBorder}}; border-radius: 8px; padding: 8px 12px; font-size: 15px; line-height: 23px">{{warn}}</div>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">其他重要數字</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>焦比 ＝ F ÷ D</b>：f/5 叫「快」，視野寬、適合拍星雲；f/10 以上叫「慢」，適合高倍看行星。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>出瞳 ＝ D ÷ M</b>：從目鏡射出的光束粗細。大於眼睛瞳孔（約 7 mm）光會浪費；小於 0.5 mm 影像太暗太糊。倍率越高、出瞳越小、影像越暗。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>集光力 ＝（D ÷ 7）²</b>：和肉眼比收集多少倍的光，決定能看到多暗的星。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>解析力 ≈ 116 ÷ D（角秒）</b>：道斯極限，能分開兩顆星的最小角距離。口徑越大越能看清細節。1 角秒 ＝ 1/3600 度。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">結論：倍率可以靠換目鏡改變，但集光力和解析力只由口徑決定，所以望遠鏡最重要的是口徑。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 24px">
+    <label style="width: 340px; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>口徑 D（鏡片直徑）</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{D}} mm</span></span>
+      <input type="range" min="50" max="300" step="5" value="{{D}}" onChange="{{onD}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>50 mm</span><span>300 mm</span></span>
+    </label>
+    <label style="width: 340px; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>物鏡（主鏡）焦距 F</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{F}} mm</span></span>
+      <input type="range" min="300" max="3000" step="10" value="{{F}}" onChange="{{onF}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>300 mm</span><span>3000 mm</span></span>
+    </label>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670">常見組合</span>
+    <sc-for list="{{presets}}" as="pr" hint-placeholder-count="3">
+      <button type="button" onClick="{{pr.pick}}" style="height: 52px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/18px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; text-align: left; white-space: nowrap"><span style="display: block">{{pr.a}}</span><span style="display: block; font-weight: 400; font-size: 12px; color: #4b6670">{{pr.b}}</span></button>
+    </sc-for>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+var YC = 185, X0 = 40;
+var EPS = [32, 25, 20, 15, 10, 6, 4];
+var PRESETS = [
+  { a: '折射式 80 mm', b: '焦距 900 mm', D: 80, F: 900 },
+  { a: '牛頓式 130 mm', b: '焦距 650 mm', D: 130, F: 650 },
+  { a: '施卡式 200 mm', b: '焦距 2000 mm', D: 200, F: 2000 }
+];
+var MARIA = [[-0.28, -0.32, 0.22, '#b9b29c'], [0.1, -0.38, 0.17, '#bdb6a0'], [0.32, -0.12, 0.2, '#b9b29c'], [-0.42, 0.08, 0.26, '#c2bba5'], [0.05, 0.05, 0.14, '#bfb8a2'], [0.36, 0.3, 0.13, '#c4bda7'], [-0.12, 0.52, 0.07, '#f4efdf'], [0.55, -0.45, 0.05, '#d8d1bb'], [-0.6, -0.4, 0.06, '#d8d1bb'], [0.18, 0.62, 0.05, '#d8d1bb'], [-0.05, -0.08, 0.03, '#d2cbb5'], [0.62, 0.1, 0.04, '#d8d1bb']];
+
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function fmt(n, d) { var p = Math.pow(10, d); return (Math.round(n * p) / p).toString(); }
+function arc(cx, cy, r, a1, a2) {
+  var d = '';
+  for (var i = 0; i <= 16; i++) { var a = (a1 + (a2 - a1) * i / 16) * Math.PI / 180; d += (i ? ' L ' : 'M ') + f2(cx + r * Math.cos(a)) + ' ' + f2(cy + r * Math.sin(a)); }
+  return d;
+}
+function lens(x, h, w) { return 'M ' + f2(x) + ' ' + f2(YC - h) + ' Q ' + f2(x + w) + ' ' + YC + ' ' + f2(x) + ' ' + f2(YC + h) + ' Q ' + f2(x - w) + ' ' + YC + ' ' + f2(x) + ' ' + f2(YC - h) + ' Z'; }
+function dim(x1, x2, y) { return 'M ' + f2(x1) + ' ' + (y - 6) + ' L ' + f2(x1) + ' ' + (y + 6) + ' M ' + f2(x1) + ' ' + y + ' L ' + f2(x2) + ' ' + y + ' M ' + f2(x2) + ' ' + (y - 6) + ' L ' + f2(x2) + ' ' + (y + 6); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { D: 80, F: 900, ep: 25, help: null };
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+  componentWillUnmount() {
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+
+  renderVals() {
+    var self = this, s = this.state;
+    var Fe = s.F, f = s.ep, D = s.D;
+    var M = Fe / f;
+
+    // 光路圖：實像高度 ∝ F，目鏡長度 ∝ f，所以 θ′ 的大小真的跟著 F ÷ f 變
+    // 依「最長的 32 mm 目鏡」決定比例：換目鏡時物鏡焦距長度不變，整張圖填滿寬度
+    var Fpx0 = 190 + 120 * (Fe - 300) / 5700, f32 = 32 * 2.6;
+    var SC = 630 / (Fpx0 + 2 * f32 + f32 * f32 / Fpx0 + 34);
+    var Fpx = Fpx0 * SC;
+    var fpx = f * 2.6 * SC;
+    var xF = X0 + Fpx, xE = xF + fpx;
+    var hI = Fe * 0.009 * SC;
+    var tIn = hI / Fpx, tOut = hI / fpx;
+    var a = 22 + 60 * (D - 50) / 250;
+    var u = [fpx, -hI], ul = Math.hypot(u[0], u[1]); u = [u[0] / ul, u[1] / ul];
+    var xP = xE + fpx + fpx * fpx / Fpx;
+    var maxE = 8;
+    var rays = [-a, 0, a].map(function (y0) {
+      var ye = YC + y0 + (hI - y0) * (xE - X0) / (xF - X0);
+      maxE = Math.max(maxE, Math.abs(ye - YC));
+      var st = [0, YC + y0 - X0 * tIn];
+      var endX = xP + 6, endY = ye + (u[1] / u[0]) * (endX - xE);
+      return 'M ' + f2(st[0]) + ' ' + f2(st[1]) + ' L ' + X0 + ' ' + f2(YC + y0) + ' L ' + f2(xE) + ' ' + f2(ye) + ' L ' + f2(endX) + ' ' + f2(endY);
+    });
+    var eh = Math.min(maxE + 6, 100);
+    var degOut = Math.atan(tOut) * 180 / Math.PI;
+    // 眼睛看到的虛像：沿著射出的光往回延長
+    var LV = Math.min(330, xP - 30), xv = xP - LV, Hv = LV * tOut, Hd = Math.min(Hv, 190);
+    var virtArrow = 'M ' + f2(xv) + ' ' + YC + ' L ' + f2(xv) + ' ' + f2(YC + Hd) + (Hv <= 190 ? ' M ' + f2(xv - 6) + ' ' + f2(YC + Hd - 10) + ' L ' + f2(xv) + ' ' + f2(YC + Hd) + ' L ' + f2(xv + 6) + ' ' + f2(YC + Hd - 10) : '');
+    var tipX = Hv <= 190 ? xv : xP - 190 / tOut;
+    var virtLines = 'M ' + f2(xP) + ' ' + YC + ' L ' + f2(tipX) + ' ' + f2(YC + Hd);
+    var realArrow = 'M ' + f2(xF) + ' ' + YC + ' L ' + f2(xF) + ' ' + f2(YC + hI) + ' M ' + f2(xF - 4) + ' ' + f2(YC + hI - 6) + ' L ' + f2(xF) + ' ' + f2(YC + hI) + ' L ' + f2(xF + 4) + ' ' + f2(YC + hI - 6);
+    var wedge = function (cx, r, t, dirSign) {
+      var d = 'M ' + f2(cx) + ' ' + YC + ' L ' + f2(cx + dirSign * r) + ' ' + YC;
+      var ang = Math.atan(t);
+      for (var i = 1; i <= 16; i++) { var a2 = ang * i / 16; d += ' L ' + f2(cx + dirSign * r * Math.cos(a2)) + ' ' + f2(YC + r * Math.sin(a2)); }
+      return d + ' Z';
+    };
+    var eyeX = xP + 14;
+    var eyeShape = 'M ' + f2(eyeX - 14) + ' ' + YC + ' Q ' + f2(eyeX) + ' ' + (YC - 14) + ' ' + f2(eyeX + 14) + ' ' + YC + ' Q ' + f2(eyeX) + ' ' + (YC + 14) + ' ' + f2(eyeX - 14) + ' ' + YC + ' Z';
+
+    // 目鏡視野
+    var mr = 1.4 * M;
+    var cxm = 160, cym = 160;
+    var maria = MARIA.map(function (m) { return { x: f2(cxm + m[0] * mr), y: f2(cym + m[1] * mr), r: f2(m[2] * mr), c: m[3] }; });
+    var exitP = D / M;
+    var bright = Math.min(1, (exitP / 7) * (exitP / 7));
+    var moonOp = 0.25 + 0.75 * Math.pow(Math.min(1, exitP / 4), 0.8);
+    var maxUse = 2 * D, minUse = D / 7;
+    var blur = M > maxUse ? Math.min(9, (M / maxUse - 1) * 7) : 0;
+    var tf = 52 / M;
+
+    var warn, warnBg = '#ffffff', warnBorder = '#d3dfdc';
+    if (M > maxUse) { warn = '超過最大有效倍率（' + Math.round(maxUse) + ' 倍）：這是「空倍率」，影像只會又暗又糊。請換焦距長一點的目鏡。'; warnBg = '#fbe5df'; warnBorder = '#e76f51'; }
+    else if (exitP > 7) { warn = '出瞳 ' + fmt(exitP, 1) + ' mm 比瞳孔（約 7 mm）還大，有一部分光進不了眼睛。倍率太低了。'; warnBg = '#fbf3dc'; warnBorder = '#e9c46a'; }
+    else if (M > 1.5 * D) { warn = '倍率很高，接近極限。只有空氣很穩定的夜晚，才適合用這個倍率看行星。'; warnBg = '#fbf3dc'; warnBorder = '#e9c46a'; }
+    else if (tf >= 1) { warn = '低倍率、視野寬，整個月亮放得進來，適合找星、看星團和大範圍星雲。'; }
+    else { warn = '中高倍率，適合看月球坑洞、行星細節和雙星。'; }
+
+    var eps = EPS.map(function (e) {
+      var on = s.ep === e;
+      return { name: e + ' mm', on: on, bg: on ? '#264653' : '#ffffff', fg: on ? '#ffffff' : '#264653', border: on ? '#264653' : '#aebfbb', pick: function () { self.setState({ ep: e }); } };
+    });
+
+    return {
+      rays: rays, diagAria: '光路圖：目鏡焦距 ' + f + ' mm，眼睛看到的角度 θ′ 約 ' + Math.round(degOut) + ' 度',
+      objD: lens(X0, a + 8, 10), eyeD: lens(xE, eh, 5),
+      ix: f2(xF), imgLY: f2(YC + hI + 18), ex: f2(xE), objLY: f2(YC - a - 16), eyeLY: f2(YC - eh - 10),
+      realArrow: realArrow, virtArrow: virtArrow, virtLines: virtLines,
+      virtLX: f2(xv >= 190 ? xv - 10 : Math.max(xv + 10, 16)), virtTX: xv >= 190 ? '-100%' : '0', virtLY: f2(Math.min(YC + Hd + 4, 330)), virtLabel: Hv <= 190 ? '眼睛看到的放大像' : '眼睛看到的像大到超出畫面',
+      wedgeIn: wedge(X0, 90, tIn, 1), thX: X0 + 96, thY: YC + 18,
+      wedgeOut: wedge(xP, 46, tOut, -1), th2X: f2(xP - 50), th2Y: YC - 8, th2Deg: '約 ' + Math.round(degOut) + '°',
+      eyeShape: eyeShape, eyeCX: f2(eyeX), ep: f,
+      dimF: dim(X0, xF, 34), guides: 'M ' + X0 + ' 28 L ' + X0 + ' ' + (YC - a - 8) + ' M ' + f2(xF) + ' 28 L ' + f2(xF) + ' ' + YC + ' M ' + f2(xE) + ' 66 L ' + f2(xE) + ' ' + f2(YC - eh), focLY: f2(YC - 8), dimFX: f2((X0 + xF) / 2), dimFT: '物鏡焦距 F ＝ ' + Fe + ' mm',
+      dimE: dim(xF, xE, 64), dimEX: f2(Math.max((xF + xE) / 2, xF + 10)), dimET: '目鏡焦距 f ＝ ' + f + ' mm',
+      eps: eps,
+      magBig: fmt(M, 0),
+      formula: s.F + ' mm ÷ ' + f + ' mm ＝ ' + fmt(M, 1) + '　換更短焦距的目鏡，倍率就變大',
+      mr: f2(mr), maria: maria, moonOp: f2(moonOp), blur: f2(blur),
+      tfov: tf >= 1 ? fmt(tf, 2) + '°（月亮 0.5° 放得下）' : fmt(tf * 60, 1) + ' 角分（' + fmt(tf, 2) + '°）',
+      moonAppar: fmt(0.5 * M, 0) + '°，佔視野 ' + Math.min(999, Math.round(0.5 * M / 52 * 100)) + '%',
+      brightT: bright > 0.5 ? '明亮' : bright > 0.12 ? '中等' : bright > 0.02 ? '偏暗' : '很暗',
+      brightC: bright > 0.12 ? '#ffd84d' : '#ffb877',
+      sharpT: M > maxUse ? '模糊（空倍率）' : M > 1.5 * D ? '要看空氣穩不穩' : '清楚',
+      sharpC: M > maxUse ? '#ff8566' : M > 1.5 * D ? '#ffb877' : '#9fe0d3',
+      fieldAria: '用 ' + fmt(M, 0) + ' 倍在目鏡中看到的月亮',
+      cells: [
+        { k: '放大倍率', v: fmt(M, 1) + ' 倍', f: 'F ÷ f' },
+        { k: '焦比', v: 'f/' + fmt(Fe / D, 1), f: 'F ÷ D' },
+        { k: '出瞳直徑', v: fmt(exitP, 2) + ' mm', f: 'D ÷ M' },
+        { k: '實際視野', v: fmt(tf, 2) + '°', f: '52° ÷ M' },
+        { k: '最大有效倍率', v: Math.round(maxUse) + ' 倍', f: '約 D × 2' },
+        { k: '最低有效倍率', v: fmt(minUse, 0) + ' 倍', f: '約 D ÷ 7' },
+        { k: '集光力（比肉眼）', v: fmt((D / 7) * (D / 7), 0) + ' 倍', f: '（D ÷ 7）²' },
+        { k: '解析力', v: fmt(116 / D, 2) + ' 角秒', f: '116 ÷ D' }
+      ],
+      warn: warn, warnBg: warnBg, warnBorder: warnBorder,
+      D: D, F: s.F,
+      onD: function (e) { self.setState({ D: parseFloat(e.target.value) }); },
+      onF: function (e) { self.setState({ F: parseFloat(e.target.value) }); },
+      presets: PRESETS.map(function (p) { return { a: p.a, b: p.b, pick: function () { self.setState({ D: p.D, F: p.F }); } }; }),
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); },
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

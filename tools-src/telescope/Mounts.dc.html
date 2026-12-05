@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>赤道儀與經緯儀</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+</helmet>
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: center; gap: 8px; height: 40px">
+    <h1 style="margin: 0 12px 0 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">望遠鏡原理</h1>
+    <a href="Main.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">1 光路與優缺點</a>
+    <a href="Magnify.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">2 放大倍率</a>
+    <a href="Mounts.dc.html" aria-current="page" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #264653; background: #264653; color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">3 赤道儀與經緯儀</a>
+    <a href="Aberration.dc.html" style="height: 40px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font-size: 14px; font-weight: 700; text-decoration: none; display: flex; align-items: center; white-space: nowrap">4 色差與像差</a>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">星星在天上怎麼移動</h2>
+        <span style="flex-grow: 1; font-size: 13px; color: #4b6670">橫軸＝方位，直軸＝高度（離地平線幾度）</span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <svg width="688" height="420" viewBox="0 0 700 427" role="img" aria-label="{{chartAria}}" style="display: block; border-radius: 10px; background: #0f2128">
+        <rect x="30" y="370" width="640" height="30" fill="#5b7f66"></rect>
+        <sc-for list="{{gridA}}" as="g" hint-placeholder-count="3">
+          <g>
+            <path d="{{g.d}}" fill="none" stroke="#4b7f8c" style="stroke-width: 1px; stroke-dasharray: 3 5"></path>
+            <foreignObject x="24" y="{{g.ty}}" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-100%, -82%); font-size: 12px; line-height: 1.2; font-weight: 400; color: #a3adbd">{{g.t}}</div></foreignObject>
+          </g>
+        </sc-for>
+        <sc-for list="{{gridZ}}" as="g" hint-placeholder-count="9">
+          <g>
+            <path d="{{g.d}}" fill="none" stroke="#4b7f8c" style="stroke-width: 1px; stroke-dasharray: 3 5"></path>
+            <foreignObject x="{{g.x}}" y="392" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 13px; line-height: 1.2; font-weight: 700; color: #ffffff">{{g.t}}</div></foreignObject>
+          </g>
+        </sc-for>
+        <path d="{{trackD}}" fill="none" stroke="#e9c46a" style="stroke-width: 2px; stroke-dasharray: 6 5; opacity: 0.8"></path>
+        <path d="{{doneD}}" fill="none" stroke="#ffd84d" style="stroke-width: 3px"></path>
+        <circle cx="{{ncpX}}" cy="{{ncpY}}" r="5" fill="none" stroke="#f0a28b" style="stroke-width: 2px"></circle>
+        <text x="{{ncpLX}}" y="{{ncpLY}}" fill="#f0a28b" style="font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">北天極（高度＝緯度）</text>
+        <sc-if value="{{up}}" hint-placeholder-val="{{ true }}">
+          <g transform="translate({{sx}} {{sy}}) rotate({{qDeg}})">
+            <path d="M -34 -12 L 0 -28 L 24 6 L -8 26" fill="none" stroke="#9fe0d3" style="stroke-width: 1px; opacity: 0.7"></path>
+            <circle cx="-34" cy="-12" r="3" fill="#e4f2f5"></circle>
+            <circle cx="0" cy="-28" r="3.5" fill="#e4f2f5"></circle>
+            <circle cx="24" cy="6" r="3" fill="#e4f2f5"></circle>
+            <circle cx="-8" cy="26" r="2.5" fill="#e4f2f5"></circle>
+            <path d="M 0 -40 L 0 -60 M -5 -54 L 0 -60 L 5 -54" fill="none" stroke="#f0a28b" style="stroke-width: 2px"></path>
+          </g>
+        </sc-if>
+        <circle cx="{{sx}}" cy="{{sy}}" r="7" fill="#ffd84d" stroke="#0f2128" style="stroke-width: 2px; opacity: {{starOp}}"></circle>
+        <foreignObject x="{{sLX}}" y="{{sLY}}" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate(-50%, -82%); font-size: 14px; line-height: 1.2; font-weight: 700; color: #ffd84d; text-shadow: 0 0 3px #0f2128, 0 0 2px #0f2128, 0 0 1px #0f2128">{{starLabel}}</div></foreignObject>
+        <text x="40" y="26" fill="#ffffff" style="font-size: 13px">天頂 90°</text>
+        <text x="688" y="418" fill="#a3adbd" style="font-size: 12px; text-anchor: end">紅橘小箭頭＝這群星的「北方」　虛線＝星星一整天的路徑</text>
+      </svg>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{lcells}}" as="c" hint-placeholder-count="4">
+          <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 5px 8px"><div style="font-size: 13px; line-height: 18px; color: #4b6670; white-space: nowrap">{{c.k}}</div><div style="font-size: 16px; line-height: 22px; font-weight: 700; color: #b5573f; white-space: nowrap">{{c.v}}</div></div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 23px">地球自轉，星星每小時繞北天極轉 15°。它在地平座標裡走的是一條斜斜的弧線，而且整群星的方向（小箭頭）一邊走一邊歪。</p>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">兩種座標，兩種腳架</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>地平座標（方位、高度）</b>：以地平線為準。方位是朝哪個方向，高度是離地平線幾度。經緯儀就是照這個座標做的：一個軸左右轉（方位），一個軸上下轉（高度）。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>赤道座標（赤經、赤緯）</b>：以天球赤道和北天極為準，跟著天空一起轉。赤道儀的一個軸（極軸）對準北天極，另一個軸（赤緯軸）和它垂直。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>為什麼北天極的高度等於緯度？</b>在北極（緯度 90°）北天極在頭頂；在赤道（緯度 0°）北天極在地平線上。台北約北緯 25°，北極星就在北方約 25° 高的地方。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>星星繞著北天極轉</b>：地球每 23 時 56 分自轉一圈（恆星日），所以星星每小時轉約 15°。可以對照「恆星日與太陽日」教具。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">試試看：把緯度拉到 90°，星星會繞著天頂水平轉，這時經緯儀和赤道儀就一樣了。</p>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">兩種腳架怎麼追星星</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">優缺點</button>
+      </div>
+
+      <svg width="644" height="286" viewBox="0 0 644 286" role="img" aria-label="經緯儀與赤道儀的立體示意圖，望遠鏡都指向同一顆星" style="display: block; border-radius: 10px; background: #1f4a55">
+        <path d="M 322 10 L 322 276" fill="none" stroke="#4b7f8c" style="stroke-width: 1px"></path>
+        <text x="16" y="28" fill="#ffffff" style="font-size: 17px; font-weight: 700">經緯儀</text>
+        <text x="338" y="28" fill="#ffffff" style="font-size: 17px; font-weight: 700">赤道儀</text>
+        <sc-for list="{{mA}}" as="sg" hint-placeholder-count="8">
+          <path d="{{sg.d}}" fill="none" stroke="{{sg.c}}" style="stroke-width: {{sg.w}}px; stroke-linecap: round; stroke-dasharray: {{sg.dash}}"></path>
+        </sc-for>
+        <sc-for list="{{mE}}" as="sg" hint-placeholder-count="10">
+          <path d="{{sg.d}}" fill="none" stroke="{{sg.c}}" style="stroke-width: {{sg.w}}px; stroke-linecap: round; stroke-dasharray: {{sg.dash}}"></path>
+        </sc-for>
+        <circle cx="{{cwX}}" cy="{{cwY}}" r="11" fill="#a3adbd" stroke="#0f2128" style="stroke-width: 1.5px"></circle>
+        <sc-for list="{{mLabels}}" as="lb" hint-placeholder-count="5">
+          <foreignObject x="{{lb.x}}" y="{{lb.y}}" width="1" height="1" style="overflow: visible"><div style="width: max-content; white-space: nowrap; transform: translate({{lb.tx}}, -82%); font-size: 13px; line-height: 1.2; font-weight: 700; color: {{lb.c}}; text-shadow: 0 0 3px #1f4a55, 0 0 2px #1f4a55, 0 0 1px #1f4a55">{{lb.t}}</div></foreignObject>
+        </sc-for>
+        <text x="16" y="274" fill="#cfd6df" style="font-size: 12px">黃色虛線＝指向星星</text>
+        <text x="628" y="274" fill="#cfd6df" style="font-size: 12px; text-anchor: end">北方在右後方</text>
+      </svg>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px; display: flex; gap: 10px">
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+            <div style="font-size: 15px; font-weight: 700">經緯儀：兩個軸一起轉</div>
+            <sc-for list="{{aRows}}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; justify-content: space-between; gap: 6px; font-size: 13px; line-height: 19px"><span style="color: #4b6670">{{r.k}}</span><span style="font-weight: 700; color: #b5573f; white-space: nowrap">{{r.v}}</span></div>
+            </sc-for>
+          </div>
+          <svg width="116" height="116" viewBox="-58 -58 116 116" role="img" aria-label="經緯儀長時間曝光的畫面：星點拉成弧線" style="flex-shrink: 0; background: #0a171c; border-radius: 6px">
+            <sc-for list="{{trails}}" as="tr" hint-placeholder-count="4">
+              <path d="{{tr}}" fill="none" stroke="#e4f2f5" style="stroke-width: 2.2px; stroke-linecap: round"></path>
+            </sc-for>
+            <circle cx="0" cy="0" r="3" fill="#ffd84d"></circle>
+            <rect x="-56" y="-56" width="112" height="112" fill="none" stroke="#4b7f8c" style="stroke-width: 2px"></rect>
+          </svg>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px; display: flex; gap: 10px">
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+            <div style="font-size: 15px; font-weight: 700">赤道儀：只轉極軸</div>
+            <sc-for list="{{eRows}}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; justify-content: space-between; gap: 6px; font-size: 13px; line-height: 19px"><span style="color: #4b6670">{{r.k}}</span><span style="font-weight: 700; color: #b5573f; white-space: nowrap">{{r.v}}</span></div>
+            </sc-for>
+          </div>
+          <svg width="116" height="116" viewBox="-58 -58 116 116" role="img" aria-label="赤道儀長時間曝光的畫面：星點保持圓點" style="flex-shrink: 0; background: #0a171c; border-radius: 6px">
+            <circle cx="-30" cy="-10" r="2.6" fill="#e4f2f5"></circle>
+            <circle cx="0" cy="-26" r="3" fill="#e4f2f5"></circle>
+            <circle cx="22" cy="6" r="2.6" fill="#e4f2f5"></circle>
+            <circle cx="-8" cy="24" r="2.2" fill="#e4f2f5"></circle>
+            <circle cx="0" cy="0" r="3" fill="#ffd84d"></circle>
+            <rect x="-56" y="-56" width="112" height="112" fill="none" stroke="#4b7f8c" style="stroke-width: 2px"></rect>
+          </svg>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 15px; line-height: 23px">{{camNote}}</p>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">赤道儀與經緯儀的優缺點</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 25px"><b>經緯儀（含杜布森式）</b><br>＋ 構造簡單、便宜、輕巧，架好就能用，不用對極軸。<br>＋ 上下左右的動作很直覺，適合初學者和目視觀測。<br>－ 追星要兩個軸同時以不同速度轉，手動追蹤不方便。<br>－ 長時間曝光會「視野旋轉」，星點變成弧線，不適合深空攝影。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 25px"><b>赤道儀</b><br>＋ 極軸對準北天極後，只要極軸每小時轉 15° 就能追住星星。<br>＋ 不會視野旋轉，適合長時間曝光的天文攝影。<br>－ 要先「對極軸」，需要時間和練習；要配平衡錘，比較重、比較貴。<br>－ 星星過中天時可能要「翻轉」望遠鏡（中天翻轉）。</p>
+          <p style="margin: 0; font-size: 15px; line-height: 23px; color: #4b6670">現在很多電腦經緯儀能自動兩軸追蹤，目視觀測很方便；但要拍長曝光照片，仍然用赤道儀（或加裝視野旋轉器）。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>時間：星星東升西落</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{hLabel}}</span></span>
+      <input type="range" min="-6" max="6" step="0.02" value="{{H}}" onChange="{{onH}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>中天前 6 小時</span><span>中天（正南最高）</span><span>中天後 6 小時</span></span>
+    </label>
+    <button type="button" onClick="{{startExp}}" style="height: 52px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/18px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap; text-align: left"><span style="display: block">從現在開始曝光</span><span style="display: block; font-weight: 400; font-size: 12px; color: #4b6670">已曝光 {{expLabel}}</span></button>
+    <label style="width: 190px; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>觀測地緯度</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{lat}}°N</span></span>
+      <input type="range" min="0" max="90" step="0.5" value="{{lat}}" onChange="{{onLat}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="font-size: 13px; color: #4b6670">台北約 25°</span>
+    </label>
+    <label style="width: 190px; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>星星的赤緯</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{dec}}°</span></span>
+      <input type="range" min="-50" max="85" step="1" value="{{dec}}" onChange="{{onDec}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="font-size: 13px; color: #4b6670">0°＝天球赤道上</span>
+    </label>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":860}}'>
+var R2 = Math.PI / 180;
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function fmt(n, d) { var p = Math.pow(10, d); return (Math.round(n * p) / p).toString(); }
+function wrap180(a) { a = ((a + 180) % 360 + 360) % 360 - 180; return a; }
+
+function sky(phi, dec, H) {
+  var p = phi * R2, d = dec * R2, h = H * 15 * R2;
+  var sa = Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(h);
+  var alt = Math.asin(Math.max(-1, Math.min(1, sa)));
+  var A = Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(p) - Math.tan(d) * Math.cos(p));
+  var az = ((A / R2 + 180) % 360 + 360) % 360;
+  var q = Math.atan2(Math.sin(h), Math.tan(p) * Math.cos(d) - Math.sin(d) * Math.cos(h)) / R2;
+  return { alt: alt / R2, az: az, q: q };
+}
+function cX(az) { return 30 + 640 * az / 360; }
+function cY(alt) { return 370 - 330 * alt / 90; }
+
+// 3D 投影：從東南方稍高處看
+var RV = [0.643, 0.766, 0], UV = [-0.262, 0.22, 0.939];
+function prj(p, cx, cy, S) { return [cx + S * (p[0] * RV[0] + p[1] * RV[1] + p[2] * RV[2]), cy - S * (p[0] * UV[0] + p[1] * UV[1] + p[2] * UV[2])]; }
+function add(a, b, k) { return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function norm(a) { var l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+function seg(pts, cx, cy, S, c, w, dash) {
+  var d = '';
+  pts.forEach(function (p, i) { var q = prj(p, cx, cy, S); d += (i ? ' L ' : 'M ') + f2(q[0]) + ' ' + f2(q[1]); });
+  return { d: d, c: c, w: w, dash: dash || 'none' };
+}
+function tripod(cx, cy, S) {
+  var H = [0, 0, 1.05], out = [];
+  [30, 150, 270].forEach(function (a) { out.push(seg([H, [0.6 * Math.cos(a * R2), 0.6 * Math.sin(a * R2), 0]], cx, cy, S, '#6b5844', 4)); });
+  return out;
+}
+function ring(c, r, cx, cy, S) {
+  var pts = [];
+  for (var i = 0; i <= 36; i++) { var a = i * 10 * R2; pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2]]); }
+  return seg(pts, cx, cy, S, '#9fe0d3', 2);
+}
+var PAT = [[-30, -10], [0, -26], [22, 6], [-8, 24]];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { H: -3, H0: -3, lat: 25, dec: 20, playing: false, help: null };
+    this.timer = null;
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+  stopPlay() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  togglePlay() {
+    var self = this;
+    if (this.timer) { this.stopPlay(); this.setState({ playing: false }); return; }
+    if (this.state.H >= 5.98) this.setState({ H: -6, H0: -6 });
+    this.timer = setInterval(function () {
+      self.setState(function (s) {
+        var nh = s.H + 0.02;
+        if (nh >= 6) { self.stopPlay(); return { H: 6, playing: false }; }
+        return { H: nh };
+      });
+    }, 40);
+    this.setState({ playing: true });
+  }
+
+  renderVals() {
+    var self = this, s = this.state;
+    var phi = s.lat, dec = s.dec, H = s.H;
+    var now = sky(phi, dec, H);
+    var up = now.alt > 0;
+
+    // 一整天的路徑
+    var track = '', done = '', prev = null;
+    for (var i = 0; i <= 480; i++) {
+      var hh = -12 + 24 * i / 480, k = sky(phi, dec, hh);
+      if (k.alt < 0) { prev = null; continue; }
+      var x = cX(k.az), y = cY(k.alt);
+      var brk = !prev || Math.abs(x - prev[0]) > 300;
+      track += (brk ? ' M ' : ' L ') + f2(x) + ' ' + f2(y);
+      prev = [x, y];
+    }
+    prev = null;
+    for (var j = 0; j <= 120; j++) {
+      var h2 = s.H0 + (H - s.H0) * j / 120, k2 = sky(phi, dec, h2);
+      if (H <= s.H0 || k2.alt < 0) { prev = null; continue; }
+      var x2 = cX(k2.az), y2 = cY(k2.alt), b2 = !prev || Math.abs(x2 - prev[0]) > 300;
+      done += (b2 ? ' M ' : ' L ') + f2(x2) + ' ' + f2(y2);
+      prev = [x2, y2];
+    }
+    var gridA = [30, 60, 90].map(function (a) { return { d: 'M 30 ' + f2(cY(a)) + ' L 670 ' + f2(cY(a)), ty: f2(cY(a) + 4), t: a + '°' }; });
+    var names = ['北', '東北', '東', '東南', '南', '西南', '西', '西北', '北'];
+    var gridZ = names.map(function (n, i) { var x = cX(i * 45); return { d: 'M ' + f2(x) + ' 40 L ' + f2(x) + ' 370', x: f2(x), t: n }; });
+
+    // 速度（數值微分）
+    var dt = 0.01, a1 = sky(phi, dec, H - dt), a2 = sky(phi, dec, H + dt);
+    var vAz = wrap180(a2.az - a1.az) / (2 * dt), vAlt = (a2.alt - a1.alt) / (2 * dt);
+    var q0 = sky(phi, dec, s.H0).q;
+    var rot = H > s.H0 ? wrap180(now.q - q0) : 0;
+    if (H > s.H0) {
+      // 累積旋轉（避免跳過 ±180）
+      var acc = 0, last = q0;
+      for (var n = 1; n <= 60; n++) { var qq = sky(phi, dec, s.H0 + (H - s.H0) * n / 60).q; acc += wrap180(qq - last); last = qq; }
+      rot = acc;
+    }
+
+    // 3D 腳架
+    var d = [Math.cos(now.alt * R2) * Math.sin(now.az * R2), Math.cos(now.alt * R2) * Math.cos(now.az * R2), Math.sin(now.alt * R2)];
+    var S = 62;
+    var ax = 150, ay = 214;
+    var P = [0, 0, 1.45];
+    var hA = [Math.cos(now.az * R2), -Math.sin(now.az * R2), 0];
+    var mA = tripod(ax, ay, S).concat([
+      ring([0, 0, 1.1], 0.32, ax, ay, S),
+      seg([[0, 0, 0.75], [0, 0, 2.35]], ax, ay, S, '#ffffff', 1.5, '4 4'),
+      seg([add(P, hA, -0.55), add(P, hA, 0.55)], ax, ay, S, '#ffffff', 1.5, '4 4'),
+      seg([[0, 0, 1.05], [0, 0, 1.25]], ax, ay, S, '#3a6577', 12),
+      seg([add([0, 0, 1.25], hA, -0.2), add(P, hA, -0.2), add(P, hA, 0.2), add([0, 0, 1.25], hA, 0.2)], ax, ay, S, '#a3adbd', 4),
+      seg([P, add(P, d, 1.5)], ax, ay, S, '#ffd84d', 1.5, '5 5'),
+      seg([add(P, d, -0.7), add(P, d, 1.0)], ax, ay, S, '#e4f2f5', 14),
+      seg([add(P, d, 0.95), add(P, d, 1.0)], ax, ay, S, '#264653', 14)
+    ]);
+    var ex = 470, ey = 214;
+    var pA = [0, Math.cos(phi * R2), Math.sin(phi * R2)];
+    var C = [0, 0, 1.3];
+    var Cp = add(C, pA, 0.3);
+    var k = cross(d, pA);
+    if (Math.hypot(k[0], k[1], k[2]) < 0.05) k = [1, 0, 0];
+    k = norm(k); if (k[2] < 0) k = [-k[0], -k[1], -k[2]];
+    var T = add(Cp, k, 0.32);
+    var cw = add(Cp, k, -0.85);
+    var mE = tripod(ex, ey, S).concat([
+      seg([[0, 0, 1.05], C], ex, ey, S, '#3a6577', 12),
+      seg([add(C, pA, -0.45), add(C, pA, 2.0)], ex, ey, S, '#f0a28b', 1.5, '4 4'),
+      seg([add(C, pA, -0.2), add(C, pA, 0.3)], ex, ey, S, '#a3adbd', 12),
+      seg([add(Cp, k, -0.6), add(Cp, k, 0.75)], ex, ey, S, '#ffffff', 1.5, '4 4'),
+      seg([Cp, cw], ex, ey, S, '#a3adbd', 4),
+      seg([T, add(T, d, 1.5)], ex, ey, S, '#ffd84d', 1.5, '5 5'),
+      seg([add(T, d, -0.7), add(T, d, 1.0)], ex, ey, S, '#e4f2f5', 14),
+      seg([add(T, d, 0.95), add(T, d, 1.0)], ex, ey, S, '#264653', 14)
+    ]);
+    var cwP = prj(cw, ex, ey, S);
+    var lz = prj([0, 0, 2.4], ax, ay, S), lh = prj(add(P, hA, 0.95), ax, ay, S), lp = prj(add(C, pA, 2.05), ex, ey, S), lk = prj(add(Cp, k, 0.8), ex, ey, S);
+    var mLabels = [
+      { x: f2(lz[0]), y: f2(lz[1] - 6), t: '方位軸（垂直）', c: '#ffffff', a: 'middle' },
+      { x: f2(lh[0] + 4), y: f2(lh[1] + 16), t: '高度軸（水平）', c: '#ffffff', a: 'start' },
+      { x: f2(Math.min(lp[0], 600)), y: f2(Math.max(lp[1] - 6, 46)), t: '極軸→北天極', c: '#f0a28b', a: 'end' },
+      { x: f2(lk[0] + 8), y: f2(lk[1] + 4), t: '赤緯軸', c: '#ffffff', a: 'start' },
+      { x: f2(cwP[0]), y: f2(cwP[1] + 26), t: '平衡錘', c: '#cfd6df', a: 'middle' }
+    ];
+
+    // 經緯儀相機：視野旋轉造成的弧線
+    var trails = PAT.map(function (p) {
+      var r = Math.hypot(p[0], p[1]), a0 = Math.atan2(p[1], p[0]) / R2, dd = '';
+      var steps = Math.max(1, Math.ceil(Math.abs(rot) / 3));
+      for (var m = 0; m <= steps; m++) { var a = (a0 + rot * m / steps) * R2; dd += (m ? ' L ' : 'M ') + f2(r * Math.cos(a)) + ' ' + f2(r * Math.sin(a)); }
+      if (Math.abs(rot) < 0.5) dd += ' L ' + f2(r * Math.cos(a0 * R2) + 0.01) + ' ' + f2(r * Math.sin(a0 * R2));
+      return dd;
+    });
+
+    var expH = Math.max(0, H - s.H0);
+    var hl = Math.abs(H) < 0.01 ? '中天' : (H < 0 ? '中天前 ' : '中天後 ') + fmt(Math.abs(H), 1) + ' 小時';
+    var ncpX = cX(0) + 4, ncpY = cY(phi);
+    var hmin = function (x) { var m = Math.round(x * 60); return Math.floor(m / 60) + ' 時 ' + (m % 60) + ' 分'; };
+
+    return {
+      gridA: gridA, gridZ: gridZ, trackD: track, doneD: done,
+      ncpX: f2(ncpX), ncpY: f2(ncpY), ncpLX: f2(ncpX + 10), ncpLY: f2(ncpY - 8),
+      up: up, sx: f2(cX(now.az)), sy: f2(cY(Math.max(now.alt, -3))), qDeg: f2(now.q), starOp: up ? 1 : 0.35,
+      sLX: f2(Math.min(640, Math.max(60, cX(now.az)))), sLY: f2(up ? cY(now.alt) - 44 : 360), starLabel: up ? '星星' : '星星在地平線下',
+      chartAria: '地平座標圖：星星高度 ' + fmt(now.alt, 0) + ' 度、方位 ' + fmt(now.az, 0) + ' 度',
+      lcells: [
+        { k: '方位角（北起算）', v: fmt(now.az, 1) + '°' },
+        { k: '高度角', v: fmt(now.alt, 1) + '°' },
+        { k: '時角（離中天）', v: fmt(H * 15, 1) + '°' },
+        { k: '北天極高度', v: fmt(phi, 1) + '°' }
+      ],
+      mA: mA, mE: mE, cwX: f2(cwP[0]), cwY: f2(cwP[1]), mLabels: mLabels.map(function (l) { l.tx = l.a === 'middle' ? '-50%' : l.a === 'end' ? '-100%' : '0'; return l; }),
+      aRows: [
+        { k: '方位軸轉速', v: fmt(vAz, 1) + '°/時' },
+        { k: '高度軸轉速', v: fmt(vAlt, 1) + '°/時' },
+        { k: '兩軸速度', v: '一直在變' },
+        { k: '畫面旋轉了', v: fmt(rot, 1) + '°' }
+      ],
+      eRows: [
+        { k: '極軸轉速', v: '15°/時' },
+        { k: '赤緯軸轉速', v: '0°/時' },
+        { k: '速度', v: '固定不變' },
+        { k: '畫面旋轉了', v: '0°' }
+      ],
+      trails: trails,
+      camNote: expH > 0.01 ? '小方框是拍了 ' + hmin(expH) + ' 的照片。經緯儀雖然一直對準黃色的星，畫面卻跟著天空旋轉，其他星星拉成弧線；赤道儀的星點仍是圓點。' : '按下方「從現在開始曝光」再播放，比較兩種腳架拍出的照片。經緯儀的畫面會旋轉，赤道儀不會。',
+      H: H, hLabel: hl, expLabel: hmin(expH),
+      lat: s.lat, dec: s.dec,
+      onH: function (e) { self.stopPlay(); var v = parseFloat(e.target.value); self.setState({ H: v, H0: Math.min(s.H0, v), playing: false }); },
+      onLat: function (e) { self.setState({ lat: parseFloat(e.target.value) }); },
+      onDec: function (e) { self.setState({ dec: parseFloat(e.target.value) }); },
+      startExp: function () { self.setState({ H0: s.H }); },
+      togglePlay: function () { self.togglePlay(); },
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); },
+      rootRef: function (el) { self.rootEl = el; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || ''
+    };
+  }
+}
+</script>
+</body>
+</html>

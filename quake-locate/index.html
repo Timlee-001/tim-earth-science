@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地震波測距與定位教學模型｜Tim地科教具</title>
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="地震波測距與定位教學模型｜Tim地科教具">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2a9d8f}a:hover{color:#264653}
+input[type=range]{accent-color:#2a9d8f}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+</style>
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a2b}
+.dc-top{position:fixed;left:0;right:0;top:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0e1a2b;z-index:5}
+.dc-top a{color:#cfd8e3;font:500 14px/1 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.dc-top a:hover{color:#f5c451}
+#dc-stage{position:fixed;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+#dc-root{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0}
+.dc-rotate{display:none;position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:12px;background:#18283e;color:#eef1f5;font:500 15px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;z-index:6}
+@media (orientation:portrait) and (max-width:700px){.dc-rotate{display:block}}
+</style>
+</head>
+<body>
+<div class="dc-top"><a href="../">← Tim地科教具</a></div>
+<div class="dc-rotate">把手機轉成橫向，畫面會更大、更好操作</div>
+<div id="dc-stage"><div id="dc-root" data-w="1440" data-h="860"></div></div>
+<template id="dc-tpl">
+<div ref="{{rootRef}}" style="width: 1440px; height: 860px; background: #e6eeec; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<div style="width: 1440px; height: 860px; flex-shrink: 0; box-sizing: border-box; padding: 16px; background: #e6eeec; color: #264653; font-family: &quot;Noto Sans TC&quot;, system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px; transform: scale({{fsScale}}); transform-origin: center center">
+
+  <div style="display: flex; align-items: baseline; gap: 16px; height: 40px">
+    <h1 style="margin: 0; font-size: 30px; line-height: 38px; font-weight: 700; white-space: nowrap">地震波測距與定位</h1>
+    <p style="margin: 0; font-size: 16px; color: #4b6670">P 波跑得快、S 波跑得慢：兩者抵達的時間差越大，地震離得越遠。</p>
+    <span style="flex-grow: 1"></span>
+    <span style="font-size: 13px; color: #4b6670; align-self: center">{{fsMsg}}</span>
+    <button type="button" onClick="{{toggleFs}}" style="align-self: center; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="#264653" style="stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round"></path></svg>
+      {{fsLabel}}
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 12px; height: 654px">
+
+    <section style="position: relative; width: 720px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">{{leftTitle}}</h2>
+        <span style="width: 4px"></span>
+        <button type="button" onClick="{{setDist}}" aria-pressed="{{isDist}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{mABorder}}; background: {{mABg}}; color: {{mAFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">單站測距</button>
+        <button type="button" onClick="{{setLoc}}" aria-pressed="{{isLoc}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{mBBorder}}; background: {{mBBg}}; color: {{mBFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">三站定位</button>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{openHelpLeft}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <sc-if value="{{isDist}}" hint-placeholder-val="{{ true }}">
+        <svg width="688" height="420" viewBox="0 0 700 427" role="img" aria-label="地底剖面：震源在地底，P 波與 S 波從震源向外擴散，傳到地表的測站" style="display: block; border-radius: 10px; background: #0f2128">
+          <rect x="0" y="70" width="700" height="357" fill="#1f4a55"></rect>
+          <sc-for list="{{depthGrid}}" as="dg" hint-placeholder-count="5">
+            <g>
+              <path d="{{dg.d}}" fill="none" stroke="#a3adbd" style="stroke-width: 1px; stroke-dasharray: 2 6; opacity: 0.45"></path>
+              <text x="692" y="{{dg.ly}}" fill="#a3adbd" style="font-size: 12px; text-anchor: end">{{dg.label}}</text>
+            </g>
+          </sc-for>
+          <path d="{{sArcD}}" fill="#f4a261" stroke="#f4a261" style="stroke-width: 3px; fill-opacity: 0.08"></path>
+          <path d="{{pArcD}}" fill="#63d8c8" stroke="#63d8c8" style="stroke-width: 2.5px; fill-opacity: 0.06"></path>
+          <path d="M 0 70 L 700 70" fill="none" stroke="#9fe0d3" style="stroke-width: 2px"></path>
+
+          <path d="{{stCircD}}" fill="none" stroke="#e9c46a" style="stroke-width: 2px; stroke-dasharray: 8 5; opacity: 0.85"></path>
+          <text x="{{stCircLX}}" y="{{stCircLY}}" fill="#e9c46a" style="font-size: 12px; text-anchor: end; paint-order: stroke; stroke: #1f4a55; stroke-width: 4px; opacity: {{stCircOp}}">以測站為圓心、半徑 D：震源就在這個圓上</text>
+          <path d="{{depthLineD}}" fill="none" stroke="#ffffff" style="stroke-width: 1.5px; stroke-dasharray: 4 4; opacity: 0.8"></path>
+          <text x="{{depthLX}}" y="{{depthLY}}" fill="#ffffff" style="font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #1f4a55; stroke-width: 4px">深度 {{h}} km</text>
+          <path d="{{rayD}}" fill="none" stroke="#e9c46a" style="stroke-width: 2px; stroke-dasharray: 6 4"></path>
+          <text x="{{rayLX}}" y="{{rayLY}}" fill="#e9c46a" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #1f4a55; stroke-width: 4px">震源距離 D = {{Rtxt}} km</text>
+
+          <path d="{{dimD}}" fill="none" stroke="#9fe0d3" style="stroke-width: 1.5px"></path>
+          <text x="{{dimLX}}" y="20" fill="#9fe0d3" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">震央距離 Δ = {{dist}} km</text>
+
+          <path d="{{epiMarkD}}" fill="#f0a28b"></path>
+          <text x="50" y="48" fill="#f0a28b" style="font-size: 13px; font-weight: 700; text-anchor: middle">震央</text>
+          <path d="{{starD}}" fill="#e9c46a" stroke="#0f2128" style="stroke-width: 1.5px"></path>
+          <text x="{{focusLX}}" y="{{focusLY}}" fill="#e9c46a" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #1f4a55; stroke-width: 4px">震源</text>
+
+          <circle cx="{{stX}}" cy="60" r="17" fill="none" stroke="{{stGlow}}" style="stroke-width: 3px; opacity: {{stGlowOp}}"></circle>
+          <path d="{{stTriD}}" fill="#ffffff" stroke="#0f2128" style="stroke-width: 1.5px"></path>
+          <text x="{{stX}}" y="40" fill="#ffffff" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0f2128; stroke-width: 4px">測站</text>
+
+          <path d="M 14 404 L 40 404" fill="none" stroke="#63d8c8" style="stroke-width: 3px"></path>
+          <text x="46" y="409" fill="#ffffff" style="font-size: 12px">P 波（縱波）約 6 km/s</text>
+          <path d="M 196 404 L 222 404" fill="none" stroke="#f4a261" style="stroke-width: 3px"></path>
+          <text x="228" y="409" fill="#ffffff" style="font-size: 12px">S 波（橫波）約 3.5 km/s</text>
+          <text x="688" y="409" fill="#a3adbd" style="font-size: 12px; text-anchor: end">虛線每格 20 km（深度與距離同比例）</text>
+        </svg>
+
+        <div style="display: flex; align-items: center; gap: 6px; height: 40px">
+          <span style="font-size: 13px; color: #4b6670; margin-right: 2px; white-space: nowrap">震源深度</span>
+          <sc-for list="{{depthBtns}}" as="db" hint-placeholder-count="3">
+            <button type="button" onClick="{{db.pick}}" aria-pressed="{{db.on}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid {{db.border}}; background: {{db.bg}}; color: {{db.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{db.name}}</button>
+          </sc-for>
+          <span style="flex-grow: 1; font-size: 13px; line-height: 17px; color: #4b6670; text-align: right">深度改變，震源距離 D 也跟著改變</span>
+        </div>
+        <label style="display: flex; align-items: center; gap: 10px; height: 40px">
+          <span style="font-size: 13px; color: #4b6670; white-space: nowrap">測站離震央</span>
+          <input type="range" min="10" max="200" step="5" value="{{dist}}" onChange="{{onDist}}" style="flex-grow: 1; height: 28px">
+          <span style="width: 72px; font-size: 16px; font-weight: 700; color: #b5573f; text-align: right; white-space: nowrap">{{dist}} km</span>
+        </label>
+      </sc-if>
+
+      <sc-if value="{{isLoc}}" hint-placeholder-val="{{ false }}">
+        <svg width="688" height="420" viewBox="0 0 700 427" role="img" aria-label="地圖：三個測站 A、B、C，以震源距離為半徑畫圓，公共弦交點是震央" style="display: block; border-radius: 10px; background: #1f4a55">
+          <path d="{{mapGridD}}" fill="none" stroke="#a3adbd" style="stroke-width: 1px; opacity: 0.25"></path>
+          <path d="{{mapSD}}" fill="#f4a261" stroke="#f4a261" style="stroke-width: 3px; fill-opacity: 0.08; opacity: {{waveOp}}"></path>
+          <path d="{{mapPD}}" fill="#63d8c8" stroke="#63d8c8" style="stroke-width: 2.5px; fill-opacity: 0.06; opacity: {{waveOp}}"></path>
+          <sc-for list="{{distCircles}}" as="dc" hint-placeholder-count="3">
+            <circle cx="{{dc.x}}" cy="{{dc.y}}" r="{{dc.r}}" fill="none" stroke="{{dc.col}}" style="stroke-width: 2px; stroke-dasharray: 7 5"></circle>
+          </sc-for>
+          <sc-for list="{{chords}}" as="ch" hint-placeholder-count="3">
+            <path d="{{ch.d}}" fill="none" stroke="#ffffff" style="stroke-width: {{ch.w}}"></path>
+          </sc-for>
+          <path d="{{semiD}}" fill="none" stroke="#e9c46a" style="stroke-width: 2px"></path>
+          <path d="{{inscD}}" fill="none" stroke="#e9c46a" style="stroke-width: 1px; stroke-dasharray: 3 4; opacity: 0.7"></path>
+          <path d="{{perpD}}" fill="none" stroke="#e9c46a" style="stroke-width: 3.5px; stroke-linecap: round"></path>
+          <path d="{{rightAngD}}" fill="none" stroke="#e9c46a" style="stroke-width: 1.5px"></path>
+          <text x="{{perpLX}}" y="{{perpLY}}" fill="#e9c46a" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #1f4a55; stroke-width: 4px">{{perpLabel}}</text>
+
+          <sc-for list="{{stations}}" as="st" hint-placeholder-count="3">
+            <g>
+              <circle cx="{{st.x}}" cy="{{st.gy}}" r="16" fill="none" stroke="{{st.glow}}" style="stroke-width: 3px; opacity: {{st.glowOp}}"></circle>
+              <path d="{{st.tri}}" fill="{{st.col}}" stroke="#0f2128" style="stroke-width: 1.5px"></path>
+              <text x="{{st.lx}}" y="{{st.ly}}" fill="{{st.col}}" style="font-size: 15px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #1f4a55; stroke-width: 4px">{{st.id}} 站</text>
+            </g>
+          </sc-for>
+
+          <circle cx="{{epiX}}" cy="{{epiY}}" r="9" fill="none" stroke="#ffffff" style="stroke-width: 2.5px; opacity: {{epiOp}}"></circle>
+          <circle cx="{{epiX}}" cy="{{epiY}}" r="3.5" fill="#f0a28b" style="opacity: {{epiDotOp}}"></circle>
+          <text x="{{epiX}}" y="{{epiLY}}" fill="#ffffff" style="font-size: 14px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #1f4a55; stroke-width: 4px; opacity: {{epiOp}}">震央</text>
+
+          <text x="14" y="24" fill="#ffffff" style="font-size: 13px; font-weight: 700; paint-order: stroke; stroke: #1f4a55; stroke-width: 4px">{{mapHint}}</text>
+          <path d="M 576 404 L 676 404 M 576 398 L 576 410 M 676 398 L 676 410" fill="none" stroke="#ffffff" style="stroke-width: 2px"></path>
+          <text x="626" y="394" fill="#ffffff" style="font-size: 12px; text-anchor: middle">50 km</text>
+          <text x="14" y="414" fill="#cfd6df" style="font-size: 12px">格線每格 50 km；上方是北</text>
+        </svg>
+
+        <div style="display: flex; align-items: center; gap: 6px; height: 40px">
+          <span style="font-size: 13px; color: #4b6670; margin-right: 2px; white-space: nowrap">震源深度</span>
+          <sc-for list="{{depthBtns}}" as="db" hint-placeholder-count="3">
+            <button type="button" onClick="{{db.pick}}" aria-pressed="{{db.on}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid {{db.border}}; background: {{db.bg}}; color: {{db.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{db.name}}</button>
+          </sc-for>
+          <span style="flex-grow: 1; font-size: 13px; color: #4b6670; text-align: right">{{depthNote}}</span>
+          <button type="button" onClick="{{newQuake}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">隨機新地震</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; height: 40px">
+          <span style="font-size: 13px; color: #4b6670; margin-right: 2px; white-space: nowrap">作圖到</span>
+          <sc-for list="{{stepBtns}}" as="sb" hint-placeholder-count="4">
+            <button type="button" onClick="{{sb.pick}}" aria-pressed="{{sb.on}}" style="height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid {{sb.border}}; background: {{sb.bg}}; color: {{sb.fg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{sb.name}}</button>
+          </sc-for>
+          <span style="flex-grow: 1"></span>
+          <button type="button" onClick="{{toggleWaves}}" aria-pressed="{{showWaves}}" style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{wavesLabel}}</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{helpLeft}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">{{helpLTitle}}</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <sc-if value="{{isDist}}" hint-placeholder-val="{{ true }}">
+            <p style="margin: 0; font-size: 16px; line-height: 26px">地震在地底發生的位置叫<b>震源</b>，震源正上方的地表叫<b>震央</b>。震源到震央的垂直距離是<b>震源深度</b>；測站到震央是<b>震央距離 Δ</b>，測站到震源是<b>震源距離 D</b>。三者是直角三角形：D² ＝ Δ² ＋ 深度²。</p>
+            <p style="margin: 0; font-size: 16px; line-height: 26px"><b>P 波（縱波）</b>：振動方向和前進方向相同，像推拉彈簧，一疏一密往前傳。固體、液體、氣體都能傳，在地殼中每秒約 6 公里。<b>S 波（橫波）</b>：振動方向和前進方向垂直，像甩動繩子。只能在固體中傳，每秒約 3.5 公里。</p>
+            <p style="margin: 0; font-size: 16px; line-height: 26px">兩種波同時從震源出發，P 波先到、S 波後到。就像兩個速度不同的人賽跑，跑道越長，抵達的時間差得越多。所以只要量出 <b>S−P 時間差</b>，就能算出距離。</p>
+            <p style="margin: 0; font-size: 16px; line-height: 26px">D ÷ 3.5 − D ÷ 6 ＝ S−P　→　D ＝ (S−P) × 6×3.5 ÷ (6−3.5) ≈ <b>8.4 × (S−P)</b></p>
+            <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">這個關係叫「大森公式」：距離 ＝ 常數 × 時間差。常數會隨地區岩層而不同，課本常用約 7～8 公里／秒；本模型用 6 和 3.5 算出 8.4。</p>
+          </sc-if>
+          <sc-if value="{{isLoc}}" hint-placeholder-val="{{ false }}">
+            <p style="margin: 0; font-size: 16px; line-height: 26px"><b>一個測站只知道「多遠」，不知道「哪個方向」</b>。震源可能在以測站為中心、半徑 D 的球面上任何地方；畫在地圖上就是一個圓。</p>
+            <p style="margin: 0; font-size: 16px; line-height: 26px"><b>兩個測站</b>：兩個圓交在兩點，還是不確定。<b>三個測站</b>：兩兩相交的連線叫<b>公共弦</b>，三條公共弦會交在同一點，那一點就是<b>震央</b>。</p>
+            <p style="margin: 0; font-size: 16px; line-height: 26px"><b>為什麼三個圓沒有剛好交在一點？</b>因為震源在地底。圓的半徑是震源距離 D，比震央距離 Δ 長，所以圓會互相重疊。震源越深，重疊越多；如果深度是 0，三個圓就會剛好交在震央。</p>
+            <p style="margin: 0; font-size: 16px; line-height: 26px"><b>求深度</b>：以一條公共弦為直徑畫半圓，從震央作垂直線碰到半圓，這段長度就是震源深度。也可以直接算：深度 ＝ √(D² − Δ²)。</p>
+          </sc-if>
+        </div>
+      </sc-if>
+    </section>
+
+    <section style="position: relative; width: 676px; height: 654px; box-sizing: border-box; padding: 14px 16px 16px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px; height: 36px">
+        <h2 style="margin: 0; font-size: 19px; line-height: 26px; font-weight: 700; white-space: nowrap">{{rightTitle}}</h2>
+        <span style="flex-grow: 1"></span>
+        <button type="button" onClick="{{setSeis}}" aria-pressed="{{isSeis}}" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid {{cSBorder}}; background: {{cSBg}}; color: {{cSFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">震波圖</button>
+        <button type="button" onClick="{{setTT}}" aria-pressed="{{isTT}}" style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid {{cTBorder}}; background: {{cTBg}}; color: {{cTFg}}; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">走時曲線圖</button>
+        <button type="button" onClick="{{openHelpRight}}" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">說明</button>
+      </div>
+
+      <sc-if value="{{isSeis}}" hint-placeholder-val="{{ true }}">
+      <svg width="644" height="300" viewBox="0 0 600 280" role="img" aria-label="{{seisAria}}" style="display: block; border-radius: 10px; background: #0b1622">
+        <sc-for list="{{tickList}}" as="tk" hint-placeholder-count="8">
+          <g>
+            <path d="{{tk.d}}" fill="none" stroke="#3a5560" style="stroke-width: 1px; opacity: 0.7"></path>
+            <text x="{{tk.x}}" y="272" fill="#a3adbd" style="font-size: 11px; text-anchor: middle">{{tk.label}}</text>
+          </g>
+        </sc-for>
+        <sc-for list="{{arrMarks}}" as="am" hint-placeholder-count="2">
+          <g>
+            <path d="{{am.d}}" fill="none" stroke="{{am.col}}" style="stroke-width: 1.5px; stroke-dasharray: 4 3"></path>
+            <text x="{{am.x}}" y="{{am.ly}}" fill="{{am.col}}" style="font-size: 12px; font-weight: 700; text-anchor: middle">{{am.n}}</text>
+          </g>
+        </sc-for>
+        <sc-for list="{{traces}}" as="tr" hint-placeholder-count="1">
+          <g>
+            <path d="{{tr.d}}" fill="none" stroke="#e4f2f5" style="stroke-width: 1.2px; stroke-linejoin: round"></path>
+            <text x="6" y="{{tr.ly}}" fill="{{tr.col}}" style="font-size: 14px; font-weight: 700">{{tr.name}}</text>
+          </g>
+        </sc-for>
+        <sc-for list="{{brackets}}" as="bk" hint-placeholder-count="1">
+          <g>
+            <path d="{{bk.d}}" fill="none" stroke="#e9c46a" style="stroke-width: 2px"></path>
+            <text x="{{bk.x}}" y="{{bk.ly}}" fill="#e9c46a" style="font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">{{bk.label}}</text>
+          </g>
+        </sc-for>
+        <path d="{{cursorD}}" fill="none" stroke="#ffffff" style="stroke-width: 1px; opacity: 0.45"></path>
+        <text x="594" y="272" fill="#a3adbd" style="font-size: 11px; text-anchor: end">秒</text>
+      </svg>
+      </sc-if>
+      <sc-if value="{{isTT}}" hint-placeholder-val="{{ false }}">
+      <svg width="644" height="300" viewBox="0 0 600 280" role="img" aria-label="走時曲線圖：橫軸是震源距離，縱軸是震波抵達的時間，S 波線比 P 波線陡，兩線之間的差就是 S−P 時間差" style="display: block; border-radius: 10px; background: #0b1622">
+        <path d="{{ttGridD}}" fill="none" stroke="#3a5560" style="stroke-width: 1px; opacity: 0.7"></path>
+        <sc-for list="{{ttXLabels}}" as="xl" hint-placeholder-count="5">
+          <text x="{{xl.x}}" y="266" fill="#a3adbd" style="font-size: 11px; text-anchor: middle">{{xl.label}}</text>
+        </sc-for>
+        <sc-for list="{{ttYLabels}}" as="yl" hint-placeholder-count="7">
+          <text x="44" y="{{yl.y}}" fill="#a3adbd" style="font-size: 11px; text-anchor: end">{{yl.label}}</text>
+        </sc-for>
+        <text x="580" y="279" fill="#a3adbd" style="font-size: 11px; text-anchor: end">震源距離 D（km）</text>
+        <text x="8" y="14" fill="#a3adbd" style="font-size: 11px">時間（秒）</text>
+        <path d="{{ttGapD}}" fill="#e9c46a" style="opacity: 0.1"></path>
+        <path d="{{ttPD}}" fill="none" stroke="#63d8c8" style="stroke-width: 3px"></path>
+        <path d="{{ttSD}}" fill="none" stroke="#f4a261" style="stroke-width: 3px"></path>
+        <text x="{{ttPLX}}" y="{{ttPLY}}" fill="#63d8c8" style="font-size: 13px; font-weight: 700">P 波</text>
+        <text x="{{ttSLX}}" y="{{ttSLY}}" fill="#f4a261" style="font-size: 13px; font-weight: 700; text-anchor: end">S 波</text>
+        <path d="{{ttNowD}}" fill="none" stroke="#ffffff" style="stroke-width: 1px; stroke-dasharray: 4 4; opacity: 0.6"></path>
+        <sc-for list="{{ttNowDots}}" as="nd" hint-placeholder-count="2">
+          <circle cx="{{nd.x}}" cy="{{nd.y}}" r="4.5" fill="{{nd.col}}" stroke="#0b1622" style="stroke-width: 1.5px"></circle>
+        </sc-for>
+        <sc-for list="{{ttReads}}" as="rd" hint-placeholder-count="1">
+          <g>
+            <path d="{{rd.drop}}" fill="none" stroke="{{rd.col}}" style="stroke-width: 1.5px; stroke-dasharray: 4 3"></path>
+            <path d="{{rd.bar}}" fill="none" stroke="{{rd.col}}" style="stroke-width: 3px"></path>
+            <circle cx="{{rd.x}}" cy="{{rd.yp}}" r="5" fill="#63d8c8" stroke="#0b1622" style="stroke-width: 1.5px"></circle>
+            <circle cx="{{rd.x}}" cy="{{rd.ys}}" r="5" fill="#f4a261" stroke="#0b1622" style="stroke-width: 1.5px; opacity: {{rd.sOp}}"></circle>
+            <text x="{{rd.lx}}" y="{{rd.ly}}" fill="{{rd.col}}" style="font-size: 13px; font-weight: 700; text-anchor: {{rd.anchor}}; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">{{rd.label}}</text>
+            <text x="{{rd.x}}" y="{{rd.dy}}" fill="{{rd.col}}" style="font-size: 12px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">{{rd.dLabel}}</text>
+          </g>
+        </sc-for>
+        <text x="70" y="36" fill="#ffffff" style="font-size: 13px; paint-order: stroke; stroke: #0b1622; stroke-width: 4px">兩條線上下相差的秒數＝S−P；距離越遠，差越多</text>
+      </svg>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 13px; line-height: 18px; color: #4b6670">{{contactsTitle}}</div>
+        <div style="display: flex; gap: 6px">
+          <sc-for list="{{contacts}}" as="ct" hint-placeholder-count="3">
+            <div style="flex: 1 1 0; min-width: 0; border-radius: 8px; padding: 4px 6px; background: {{ct.bg}}; border: 1px solid {{ct.border}}; color: {{ct.fg}}; text-align: center"><div style="font-size: 13px; line-height: 17px; white-space: nowrap">{{ct.name}}</div><div style="font-size: 15px; line-height: 19px; font-weight: 700; white-space: nowrap">{{ct.time}}</div></div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{cells}}" as="c" hint-placeholder-count="8">
+          <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 5px 8px"><div style="font-size: 13px; line-height: 18px; color: #4b6670; white-space: nowrap">{{c.k}}</div><div style="font-size: 16px; line-height: 22px; font-weight: 700; color: #b5573f; white-space: nowrap">{{c.v}}</div></div>
+        </sc-for>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 6px 12px; font-size: 14px; line-height: 21px">{{calcNote}}</div>
+
+      <sc-if value="{{helpRight}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; border-radius: 10px; background: rgba(244,248,246,0.97); padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h3 style="margin: 0; font-size: 19px; line-height: 26px">說明：怎麼讀震波圖</h3><button type="button" onClick="{{closeHelp}}" style="height: 44px; padding: 0 24px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer">關閉</button></div>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">地震儀記下地面隨時間的搖晃。橫軸是地震發生後的秒數。<b>P 波先到</b>，搖晃較小（初期微震）；<b>S 波後到</b>，搖晃明顯變大（主震）。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">從紀錄上找出兩種波開始的時刻，相減就是 <b>S−P 時間差</b>。時間差越長，測站離震源越遠。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>走時曲線圖</b>：橫軸是距離、縱軸是抵達時間。P 波快，線比較平；S 波慢，線比較陡。兩線上下的差就是 S−P。量出 S−P 後，在圖上找到兩線剛好差這麼多秒的位置，往下讀就是距離；再以測站為圓心、這個距離為半徑畫圓，震源就在圓上。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px"><b>生活應用</b>：P 波比 S 波早到，靠近震央的測站一收到 P 波，就能在較強的 S 波抵達遠處之前發出警報，這就是地震預警的原理。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px">實際上，中央氣象署用全臺許多測站的資料，由電腦同時計算震央、深度和規模，比三個圓更精準。</p>
+          <p style="margin: 0; font-size: 16px; line-height: 26px; color: #4b6670">模型簡化：地殼當作均勻的岩石、震波走直線、速度固定。真實地層會讓波速改變、路徑彎曲，也還有較慢的表面波沒有畫出。</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <div style="height: 110px; box-sizing: border-box; padding: 8px 20px; background: #f4f8f6; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,38,79,0.2); display: flex; align-items: center; gap: 20px">
+    <button type="button" onClick="{{togglePlay}}" style="height: 52px; width: 108px; border-radius: 8px; border: none; background: #e9c46a; color: #264653; font: 700 16px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+      <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" fill="#264653"></rect><rect x="9.5" y="2" width="3.5" height="12" fill="#264653"></rect></svg>
+      </sc-if>
+      <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z" fill="#264653"></path></svg>
+      </sc-if>
+      <span>{{playLabel}}</span>
+    </button>
+
+    <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; line-height: 18px"><span>時間：地震發生後經過幾秒（拖曳看震波傳出去）</span><span style="font-size: 14px; font-weight: 700; color: #b5573f">{{tLabel}}</span></span>
+      <input type="range" min="0" max="{{tMax}}" step="0.1" value="{{t}}" onChange="{{onT}}" style="width: 100%; margin: 6px 0 2px; height: 28px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px; color: #4b6670"><span>0 秒（地震發生）</span><span>{{tMax}} 秒</span></span>
+    </label>
+
+    <button type="button" onClick="{{toEvent}}" style="height: 52px; padding: 0 16px; border-radius: 8px; border: 1px solid #aebfbb; background: #ffffff; color: #264653; font: 700 14px/20px &quot;Noto Sans TC&quot;, sans-serif; cursor: pointer; white-space: nowrap">{{jumpLabel}}</button>
+
+    <div style="display: flex; gap: 8px">
+      <div style="width: 150px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">現在</div><div style="font-size: 17px; line-height: 26px; font-weight: 700; color: {{stateCol}}; white-space: nowrap">{{stateName}}</div></div>
+      <div style="width: 116px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">P 波已走</div><div style="font-size: 19px; font-weight: 700; color: #2a9d8f; white-space: nowrap">{{pGone}}</div></div>
+      <div style="width: 116px; background: #ffffff; border: 1px solid #d3dfdc; border-radius: 8px; padding: 8px 10px"><div style="font-size: 13px; color: #4b6670">S 波已走</div><div style="font-size: 19px; font-weight: 700; color: #b5573f; white-space: nowrap">{{sGone}}</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</template>
+<script type="text/plain" id="dc-logic" data-props='{"$preview":{"width":1440,"height":860}}'>
+var VP = 6, VS = 3.5, K = VP * VS / (VP - VS);
+var ST = [
+  { id: 'A', x: 40, y: 50, col: '#9fe0d3', seed: 3 },
+  { id: 'B', x: 165, y: 45, col: '#f0a28b', seed: 7 },
+  { id: 'C', x: 105, y: 170, col: '#ffd84d', seed: 11 }
+];
+var DEPTHS = [10, 30, 70];
+
+function f1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+function f2(n) { return (Math.round(n * 100) / 100).toString(); }
+function r0(n) { return Math.round(n).toString(); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function hsh(i, seed) { var v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }
+function sec(x) { return f1(x) + ' 秒'; }
+
+function trace(tp, ts, tEnd, X, Y, amp, seed) {
+  var d = '', dt = 0.12, n = Math.floor(Math.max(tEnd, 0) / dt);
+  for (var i = 0; i <= n; i++) {
+    var t = i * dt, e = 0.035;
+    if (t > tp) { var a = t - tp; e += 0.3 * (1 - Math.exp(-a / 0.4)) * (0.5 + 0.5 * Math.exp(-a / 10)); }
+    if (t > ts) { var b = t - ts; e += 0.85 * (1 - Math.exp(-b / 0.5)) * (0.35 + 0.65 * Math.exp(-b / 12)); }
+    var fq = t > ts ? 1.2 : 2.4;
+    var v = e * (0.6 * hsh(i, seed) + 0.4 * Math.sin(2 * Math.PI * fq * t));
+    d += (i ? ' L ' : 'M ') + f2(X(t)) + ' ' + f2(Y - v * amp);
+  }
+  return d;
+}
+function star(cx, cy, R) {
+  var d = '';
+  for (var i = 0; i < 10; i++) {
+    var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * 0.45 : R;
+    d += (i ? ' L ' : 'M ') + f2(cx + r * Math.cos(a)) + ' ' + f2(cy + r * Math.sin(a));
+  }
+  return d + ' Z';
+}
+function tri(x, y, s) { return 'M ' + f2(x - s) + ' ' + f2(y) + ' L ' + f2(x + s) + ' ' + f2(y) + ' L ' + f2(x) + ' ' + f2(y - 1.8 * s) + ' Z'; }
+function circ(cx, cy, r) { if (r <= 0) return ''; return 'M ' + f2(cx - r) + ' ' + f2(cy) + ' A ' + f2(r) + ' ' + f2(r) + ' 0 1 0 ' + f2(cx + r) + ' ' + f2(cy) + ' A ' + f2(r) + ' ' + f2(r) + ' 0 1 0 ' + f2(cx - r) + ' ' + f2(cy) + ' Z'; }
+function arcBelow(cx, cy, r, sy) {
+  if (r <= 0) return '';
+  var dy = cy - sy;
+  if (r <= dy) return circ(cx, cy, r);
+  var w = Math.sqrt(r * r - dy * dy);
+  return 'M ' + f2(cx - w) + ' ' + sy + ' A ' + f2(r) + ' ' + f2(r) + ' 0 1 0 ' + f2(cx + w) + ' ' + sy + ' Z';
+}
+function MX(x) { return 150 + 2 * x; }
+function MY(y) { return 13 + 2 * y; }
+function inter(a, b) {
+  var dx = b.px - a.px, dy = b.py - a.py, d = Math.hypot(dx, dy);
+  var aa = (a.r * a.r - b.r * b.r + d * d) / (2 * d), hh = Math.sqrt(Math.max(a.r * a.r - aa * aa, 0));
+  var ux = dx / d, uy = dy / d, mx = a.px + aa * ux, my = a.py + aa * uy;
+  return [[mx - hh * uy, my + hh * ux], [mx + hh * uy, my - hh * ux]];
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'dist', h: 30, dist: 80, ex: 95, ey: 95, step: 3, waves: true, chart: 'seis', t: 0, playing: false, help: null };
+    this.timer = null;
+  }
+  componentDidMount() {
+    var self = this;
+    this._fsUpdate = function () {
+      var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      self.setState({ fs: on, fsScale: on ? Math.min(window.innerWidth / 1440, window.innerHeight / 860) : 1 });
+    };
+    document.addEventListener('fullscreenchange', this._fsUpdate);
+    document.addEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.addEventListener('resize', this._fsUpdate);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+    if (!this._fsUpdate) return;
+    document.removeEventListener('fullscreenchange', this._fsUpdate);
+    document.removeEventListener('webkitfullscreenchange', this._fsUpdate);
+    window.removeEventListener('resize', this._fsUpdate);
+  }
+  toggleFs() {
+    var self = this;
+    var fail = function () { self.setState({ fsMsg: '這裡無法切換全螢幕，請改用畫布的「播放」全螢幕' }); };
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      var el = this.rootEl;
+      if (!el) { fail(); return; }
+      this.setState({ fsMsg: '' });
+      if (el.requestFullscreen) { var pr = el.requestFullscreen(); if (pr && pr.catch) pr.catch(fail); }
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else fail();
+    } catch (err) { fail(); }
+  }
+  geom(s) {
+    if (s.mode === 'dist') {
+      var R = Math.hypot(s.dist, s.h);
+      return { list: [{ R: R, d: s.dist, tp: R / VP, ts: R / VS }], tMax: Math.ceil(R / VS + 10) };
+    }
+    var list = ST.map(function (st) {
+      var d = Math.hypot(st.x - s.ex, st.y - s.ey), R = Math.hypot(d, s.h);
+      return { st: st, R: R, d: d, tp: R / VP, ts: R / VS };
+    });
+    var m = 0; list.forEach(function (o) { m = Math.max(m, o.ts); });
+    return { list: list, tMax: Math.ceil(m + 8) };
+  }
+  stopPlay() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  togglePlay() {
+    var self = this;
+    if (this.timer) { this.stopPlay(); this.setState({ playing: false }); return; }
+    var T = this.geom(this.state).tMax;
+    if (this.state.t >= T - 0.1) this.setState({ t: 0 });
+    this.timer = setInterval(function () {
+      self.setState(function (s) {
+        var m = self.geom(s).tMax, nt = s.t + m / 220;
+        if (nt >= m) { self.stopPlay(); return { t: m, playing: false }; }
+        return { t: nt };
+      });
+    }, 50);
+    this.setState({ playing: true });
+  }
+  reset(patch) { this.stopPlay(); patch.playing = false; patch.help = null; this.setState(patch); }
+  newQuake() {
+    var x, y, ok = false, tries = 0;
+    while (!ok && tries < 50) {
+      x = 60 + Math.random() * 80; y = 60 + Math.random() * 80; tries++;
+      ok = ST.every(function (st) { return Math.hypot(st.x - x, st.y - y) > 20; });
+    }
+    var hs = [10, 20, 30, 40, 50, 60, 70];
+    this.reset({ ex: Math.round(x), ey: Math.round(y), h: hs[Math.floor(Math.random() * hs.length)], t: 0 });
+  }
+
+  renderVals() {
+    var self = this, s = this.state, G = this.geom(s), T = G.tMax, t = clamp(s.t, 0, T);
+    var dist = s.mode === 'dist', V = {};
+    var on = function (b) { return { bg: b ? '#264653' : '#ffffff', fg: b ? '#ffffff' : '#264653', bd: b ? '#264653' : '#aebfbb' }; };
+
+    var X0 = 50, X1 = 585, PX = function (tt) { return X0 + (X1 - X0) * tt / T; };
+    var step = T <= 40 ? 5 : 10, ticks = [];
+    for (var v = 0; v <= T + 0.01; v += step) ticks.push({ x: f2(PX(v)), label: r0(v), d: 'M ' + f2(PX(v)) + ' 10 L ' + f2(PX(v)) + ' 258' });
+
+    var depthBtns = DEPTHS.map(function (hv) {
+      var o = on(s.h === hv);
+      return { name: hv + ' km', on: s.h === hv, bg: o.bg, fg: o.fg, border: o.bd, pick: function () { self.reset({ h: hv, t: 0 }); } };
+    });
+
+    var allP = G.list.every(function (o) { return t >= o.tp; }), anyP = G.list.some(function (o) { return t >= o.tp; });
+    var allS = G.list.every(function (o) { return t >= o.ts; }), anyS = G.list.some(function (o) { return t >= o.ts; });
+
+    if (dist) {
+      var g = G.list[0], SC = 3, SY = 70, fx = X0, fy = SY + SC * s.h, sx = X0 + SC * s.dist;
+      var pArr = t >= g.tp, sArr = t >= g.ts, sp = g.ts - g.tp;
+      var grid = [];
+      for (var k = 20; k <= 110; k += 20) grid.push({ d: 'M 0 ' + (SY + SC * k) + ' L 700 ' + (SY + SC * k), ly: SY + SC * k - 4, label: k + ' km' });
+      var mx = (fx + sx) / 2, my = (fy + SY) / 2, ang = Math.atan2(SY - fy, sx - fx);
+      V = {
+        depthGrid: grid,
+        pArcD: arcBelow(fx, fy, SC * VP * t, SY), sArcD: arcBelow(fx, fy, SC * VS * t, SY),
+        depthLineD: 'M ' + fx + ' ' + SY + ' L ' + fx + ' ' + f2(fy), depthLX: fx + 10, depthLY: f2(Math.max((SY + fy) / 2 + 5, SY + 18)),
+        rayD: 'M ' + fx + ' ' + f2(fy) + ' L ' + f2(sx) + ' ' + SY,
+        rayLX: f2(mx - 16 * Math.sin(ang)), rayLY: f2(my + 16 * Math.cos(ang) + 14),
+        Rtxt: f1(g.R),
+        dimD: 'M ' + fx + ' 28 L ' + f2(sx) + ' 28 M ' + fx + ' 22 L ' + fx + ' 34 M ' + f2(sx) + ' 22 L ' + f2(sx) + ' 34',
+        dimLX: f2(Math.max(mx, 130)),
+        epiMarkD: 'M 43 58 L 57 58 L 50 70 Z',
+        starD: star(fx, fy, 11), focusLX: fx + 32, focusLY: f2(fy + 5),
+        stX: f2(sx), stTriD: tri(sx, SY, 9),
+        stGlow: sArr ? '#f4a261' : '#63d8c8', stGlowOp: pArr ? 0.9 : 0,
+        h: s.h, dist: s.dist,
+        stCircD: sArr ? 'M ' + f2(sx - SC * g.R) + ' ' + SY + ' A ' + f2(SC * g.R) + ' ' + f2(SC * g.R) + ' 0 0 0 ' + f2(sx + SC * g.R) + ' ' + SY : '',
+        stCircLX: 690, stCircLY: 392, stCircOp: sArr ? 1 : 0,
+        onDist: function (e) { self.reset({ dist: parseFloat(e.target.value), t: 0 }); },
+        leftTitle: '地底剖面（側面看）',
+        rightTitle: '測站的地震紀錄', rightSub: '橫軸：地震發生後的秒數',
+        seisAria: '震波圖：先出現 P 波的小搖晃，再出現 S 波的大搖晃',
+        tickList: ticks,
+        arrMarks: [pArr ? { d: 'M ' + f2(PX(g.tp)) + ' 22 L ' + f2(PX(g.tp)) + ' 250', col: '#63d8c8', x: f2(PX(g.tp)), ly: 18, n: 'P 波到' } : null,
+                   sArr ? { d: 'M ' + f2(PX(g.ts)) + ' 22 L ' + f2(PX(g.ts)) + ' 250', col: '#f4a261', x: f2(PX(g.ts)), ly: 18, n: 'S 波到' } : null].filter(Boolean),
+        traces: [{ d: trace(g.tp, g.ts, t, PX, 140, 90, 5), ly: 30, name: '', col: '#ffffff' }],
+        brackets: sArr ? [{ d: 'M ' + f2(PX(g.tp)) + ' 236 L ' + f2(PX(g.ts)) + ' 236 M ' + f2(PX(g.tp)) + ' 230 L ' + f2(PX(g.tp)) + ' 242 M ' + f2(PX(g.ts)) + ' 230 L ' + f2(PX(g.ts)) + ' 242', x: f2((PX(g.tp) + PX(g.ts)) / 2), ly: 228, label: 'S − P ＝ ' + sec(sp) }] : [],
+        contactsTitle: '兩種波抵達測站的時刻',
+        contacts: [{ name: 'P 波抵達', tt: g.tp, v: sec(g.tp) }, { name: 'S 波抵達', tt: g.ts, v: sec(g.ts) }, { name: 'S − P 時間差', tt: g.ts, v: sec(sp) }].map(function (c) {
+          var p = t >= c.tt;
+          return { name: c.name, time: p ? c.v : '等待中', bg: p ? '#2a9d8f' : '#ffffff', border: p ? '#2a9d8f' : '#d3dfdc', fg: p ? '#ffffff' : '#264653' };
+        }),
+        cells: [
+          { k: 'P 波速度', v: '6 km/s' }, { k: 'S 波速度', v: '3.5 km/s' },
+          { k: '每差 1 秒，距離多', v: '≈ ' + f1(K) + ' km' }, { k: '震源深度', v: s.h + ' km' },
+          { k: '震央距離 Δ', v: s.dist + ' km' }, { k: '算出的震源距離 D', v: sArr ? f1(sp * K) + ' km' : '？' },
+          { k: 'P 波走完要', v: sec(g.tp) }, { k: 'S 波走完要', v: sec(g.ts) }
+        ],
+        calcNote: sArr
+          ? 'D ÷ 3.5 − D ÷ 6 ＝ ' + f1(sp) + '　→　D ＝ ' + f1(sp) + ' × 8.4 ≈ ' + f1(sp * K) + ' km（再用 √(D² − 深度²) 可得 Δ ≈ ' + r0(Math.sqrt(Math.max(Math.pow(sp * K, 2) - s.h * s.h, 0))) + ' km）'
+          : (pArr ? 'P 波到了，S 波還在路上……等 S 波抵達，就能量出時間差。' : '兩種波同時從震源出發。按「播放」或拖曳時間，看誰先到測站。'),
+        jumpLabel: '跳到 S 波抵達', jumpT: g.ts + 1.5
+      };
+    } else {
+      var list = G.list, ep = { x: MX(s.ex), y: MY(s.ey) };
+      var gd = '';
+      for (var gx = -75; gx <= 275; gx += 50) gd += 'M ' + MX(gx) + ' 0 L ' + MX(gx) + ' 427 ';
+      for (var gy = 0; gy <= 200; gy += 50) gd += 'M 0 ' + MY(gy) + ' L 700 ' + MY(gy) + ' ';
+      var rP = VP * t, rS = VS * t;
+      var circs = [], C = list.map(function (o) { return { px: MX(o.st.x), py: MY(o.st.y), r: 2 * o.R, arr: t >= o.ts, o: o }; });
+      if (s.step >= 1) C.forEach(function (c) { if (c.arr) circs.push({ x: f2(c.px), y: f2(c.py), r: f2(c.r), col: c.o.st.col }); });
+      var chords = [], pairs = [[0, 1], [1, 2], [0, 2]], best = null;
+      pairs.forEach(function (pr) {
+        var a = C[pr[0]], b = C[pr[1]];
+        if (!(a.arr && b.arr)) return;
+        var P = inter(a, b), L = Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]);
+        if (!best || L < best.L) best = { P: P, L: L };
+        if (s.step >= 2) chords.push({ P: P });
+      });
+      var depthOn = s.step >= 3 && allS && best;
+      chords = chords.map(function (c) { return { d: 'M ' + f2(c.P[0][0]) + ' ' + f2(c.P[0][1]) + ' L ' + f2(c.P[1][0]) + ' ' + f2(c.P[1][1]), w: depthOn && best && c.P === best.P ? '3px' : '1.5px' }; });
+      var semiD = '', inscD = '', perpD = '', rightAngD = '', perpLX = 0, perpLY = 0, perpLabel = '';
+      if (depthOn) {
+        var P1 = best.P[0], P2 = best.P[1], Mx = (P1[0] + P2[0]) / 2, My = (P1[1] + P2[1]) / 2, rr = best.L / 2;
+        var ux = (P2[0] - P1[0]) / best.L, uy = (P2[1] - P1[1]) / best.L, nx = -uy, ny = ux, hp = 2 * s.h;
+        var a1 = Math.hypot(ep.x + hp * nx - 350, ep.y + hp * ny - 213), a2 = Math.hypot(ep.x - hp * nx - 350, ep.y - hp * ny - 213);
+        if (a2 < a1) { nx = -nx; ny = -ny; }
+        for (var i = 0; i <= 48; i++) {
+          var th = Math.PI * i / 48;
+          semiD += (i ? ' L ' : 'M ') + f2(Mx - rr * Math.cos(th) * ux + rr * Math.sin(th) * nx) + ' ' + f2(My - rr * Math.cos(th) * uy + rr * Math.sin(th) * ny);
+        }
+        var tx = ep.x + hp * nx, ty = ep.y + hp * ny;
+        inscD = 'M ' + f2(P1[0]) + ' ' + f2(P1[1]) + ' L ' + f2(tx) + ' ' + f2(ty) + ' L ' + f2(P2[0]) + ' ' + f2(P2[1]);
+        perpD = 'M ' + f2(ep.x) + ' ' + f2(ep.y) + ' L ' + f2(tx) + ' ' + f2(ty);
+        var q = 8;
+        rightAngD = 'M ' + f2(ep.x + q * ux) + ' ' + f2(ep.y + q * uy) + ' L ' + f2(ep.x + q * ux + q * nx) + ' ' + f2(ep.y + q * uy + q * ny) + ' L ' + f2(ep.x + q * nx) + ' ' + f2(ep.y + q * ny);
+        perpLX = f2(ep.x + hp * nx * 0.5 + 44 * ux); perpLY = f2(ep.y + hp * ny * 0.5 + 44 * uy + 5);
+        perpLabel = '深度 ' + s.h + ' km';
+      }
+      var epiKnown = s.step >= 2 && allS;
+      var stations = C.map(function (c) {
+        var o = c.o, pa = t >= o.tp, sa = t >= o.ts, below = o.st.y > 100;
+        return { id: o.st.id, x: f2(c.px), gy: f2(c.py - 8), tri: tri(c.px, c.py + 6, 8), col: o.st.col, lx: f2(c.px), ly: f2(below ? c.py + 26 : c.py - 18),
+          glow: sa ? '#f4a261' : '#63d8c8', glowOp: pa ? 0.9 : 0 };
+      });
+      var traces = [], brackets = [], arr = [];
+      list.forEach(function (o, i) {
+        var Y = 52 + i * 78;
+        traces.push({ d: trace(o.tp, o.ts, t, PX, Y, 28, o.st.seed), ly: Y + 5, name: o.st.id + ' 站', col: o.st.col });
+        if (t >= o.tp) arr.push({ d: 'M ' + f2(PX(o.tp)) + ' ' + (Y - 26) + ' L ' + f2(PX(o.tp)) + ' ' + (Y + 26), col: '#63d8c8', x: f2(PX(o.tp) + 8), ly: Y + 24, n: 'P' });
+        if (t >= o.ts) {
+          arr.push({ d: 'M ' + f2(PX(o.ts)) + ' ' + (Y - 26) + ' L ' + f2(PX(o.ts)) + ' ' + (Y + 26), col: '#f4a261', x: f2(PX(o.ts) + 8), ly: Y + 24, n: 'S' });
+          brackets.push({ d: 'M ' + f2(PX(o.tp)) + ' ' + (Y - 30) + ' L ' + f2(PX(o.ts)) + ' ' + (Y - 30) + ' M ' + f2(PX(o.tp)) + ' ' + (Y - 35) + ' L ' + f2(PX(o.tp)) + ' ' + (Y - 25) + ' M ' + f2(PX(o.ts)) + ' ' + (Y - 35) + ' L ' + f2(PX(o.ts)) + ' ' + (Y - 25),
+            x: f2(Math.max((PX(o.tp) + PX(o.ts)) / 2, 90)), ly: Y - 34, label: 'S−P ' + sec(o.ts - o.tp) });
+        }
+      });
+      var hint;
+      if (s.step === 0) hint = '先觀察：三個測站收到震波的時間都不一樣';
+      else if (!allS) hint = '等三個測站都收到 S 波，才能讀出各自的 S−P';
+      else if (s.step === 1) hint = '以各測站為圓心、震源距離 D 為半徑畫圓';
+      else if (s.step === 2) hint = '三條公共弦交於一點：震央';
+      else hint = '以最短的公共弦為直徑畫半圓，垂直線長＝深度';
+      var stepNames = ['只看震波', '① 畫距離圓', '② 找震央', '③ 求深度'];
+      var A0 = list[0];
+      V = {
+        mapGridD: gd,
+        mapPD: rP > s.h ? circ(ep.x, ep.y, 2 * Math.sqrt(rP * rP - s.h * s.h)) : '',
+        mapSD: rS > s.h ? circ(ep.x, ep.y, 2 * Math.sqrt(rS * rS - s.h * s.h)) : '',
+        waveOp: s.waves ? 1 : 0,
+        distCircles: circs, chords: chords,
+        semiD: semiD, inscD: inscD, perpD: perpD, rightAngD: rightAngD, perpLX: perpLX, perpLY: perpLY, perpLabel: perpLabel,
+        stations: stations,
+        epiX: f2(ep.x), epiY: f2(ep.y), epiLY: f2(ep.y - 14), epiOp: epiKnown ? 1 : 0,
+        epiDotOp: epiKnown || (s.waves && t > 0) ? 1 : 0,
+        mapHint: hint,
+        depthNote: DEPTHS.indexOf(s.h) < 0 ? '目前 ' + s.h + ' km' : '',
+        stepBtns: stepNames.map(function (nm, i) {
+          var o = on(s.step === i);
+          return { name: nm, on: s.step === i, bg: o.bg, fg: o.fg, border: o.bd, pick: function () { self.setState({ step: i }); } };
+        }),
+        showWaves: s.waves, wavesLabel: s.waves ? '隱藏波前' : '顯示波前',
+        leftTitle: '地圖（從上往下看）',
+        rightTitle: '三個測站的地震紀錄', rightSub: '各量一次 S−P，就知道各自離震源多遠',
+        seisAria: 'A、B、C 三站的震波圖，各標出 P 波與 S 波抵達時刻',
+        tickList: ticks, arrMarks: arr, traces: traces, brackets: brackets,
+        contactsTitle: '各站的 S−P 時間差',
+        contacts: list.map(function (o) {
+          var p = t >= o.ts;
+          return { name: o.st.id + ' 站 S−P', time: p ? sec(o.ts - o.tp) : '等待中', bg: p ? '#2a9d8f' : '#ffffff', border: p ? '#2a9d8f' : '#d3dfdc', fg: p ? '#ffffff' : '#264653' };
+        }),
+        cells: list.map(function (o) { return { k: o.st.id + ' 站震源距離 D', v: t >= o.ts ? f1((o.ts - o.tp) * K) + ' km' : '？' }; })
+          .concat([{ k: '震源深度', v: depthOn ? s.h + ' km' : '？' }])
+          .concat(list.map(function (o) { return { k: o.st.id + ' 站震央距離 Δ', v: epiKnown ? f1(o.d) + ' km' : '？' }; }))
+          .concat([{ k: '驗算 √(D² − Δ²)', v: depthOn ? '√(' + r0(A0.R) + '² − ' + r0(A0.d) + '²) ≈ ' + r0(Math.sqrt(A0.R * A0.R - A0.d * A0.d)) : '？' }]),
+        calcNote: !allS ? '每站的震源距離 D ＝ 8.4 × (S−P)。三站都收到 S 波後，就能開始作圖。'
+          : s.step < 2 ? '只有一個圓不知道方向；兩個圓交在兩點也不確定；要第三個圓才能找出震央。'
+          : s.step < 3 ? '三個圓兩兩相交的連線叫公共弦，三條公共弦交在同一點，就是震央。'
+          : '深度 ＝ √(D² − Δ²)。也能作圖：以公共弦為直徑畫半圓，從震央作垂直線碰到半圓，長度就是深度。',
+        jumpLabel: '跳到三站都收到', jumpT: T - 6
+      };
+    }
+
+    var DM = dist ? 250 : 200, TT = Math.ceil(DM / VS / 10) * 10;
+    var CX = function (D) { return 50 + 530 * D / DM; }, CY = function (tt) { return 250 - 230 * tt / TT; };
+    var ttGrid = '', xl = [], yl = [];
+    for (var dd = 0; dd <= DM; dd += 50) { ttGrid += 'M ' + f2(CX(dd)) + ' 20 L ' + f2(CX(dd)) + ' 250 '; xl.push({ x: f2(CX(dd)), label: dd }); }
+    for (var ty = 0; ty <= TT; ty += 10) { ttGrid += 'M 50 ' + f2(CY(ty)) + ' L 580 ' + f2(CY(ty)) + ' '; yl.push({ y: f2(CY(ty) + 4), label: ty }); }
+    var reads = [];
+    var nL = G.list.length;
+    G.list.forEach(function (o, i) {
+      if (t < o.tp) return;
+      var sIn = t >= o.ts, x = CX(o.R), yp = CY(o.tp), ys = CY(o.ts), col = o.st ? o.st.col : '#e9c46a', right = x < 420;
+      reads.push({ x: f2(x), yp: f2(yp), ys: f2(ys), col: col,
+        sOp: sIn ? 1 : 0,
+        drop: sIn ? 'M ' + f2(x) + ' ' + f2(yp) + ' L ' + f2(x) + ' 238' : '',
+        bar: !sIn ? '' : 'M ' + f2(x) + ' ' + f2(yp) + ' L ' + f2(x) + ' ' + f2(ys) + ' M ' + f2(x - 6) + ' ' + f2(yp) + ' L ' + f2(x + 6) + ' ' + f2(yp) + ' M ' + f2(x - 6) + ' ' + f2(ys) + ' L ' + f2(x + 6) + ' ' + f2(ys),
+        lx: f2(right ? x + 10 : x - 10), ly: f2((sIn ? (yp + ys) / 2 : yp) + 5 + (i - (nL - 1) / 2) * 20), dy: 248 - i * 14, anchor: right ? 'start' : 'end',
+        label: (o.st ? o.st.id + ' 站 ' : '') + (sIn ? 'S−P ' + f1(o.ts - o.tp) + ' 秒' : 'P 波到（' + f1(o.tp) + ' 秒）'),
+        dLabel: sIn ? 'D≈' + r0((o.ts - o.tp) * K) : '' });
+    });
+    var nowDots = [];
+    if (t > 0 && t <= TT) {
+      if (VP * t <= DM) nowDots.push({ x: f2(CX(VP * t)), y: f2(CY(t)), col: '#63d8c8' });
+      if (VS * t <= DM) nowDots.push({ x: f2(CX(VS * t)), y: f2(CY(t)), col: '#f4a261' });
+    }
+    var sEndD = Math.min(DM, VS * TT);
+    var ttVals = {
+      ttGridD: ttGrid, ttXLabels: xl, ttYLabels: yl,
+      ttPD: 'M 50 250 L ' + f2(CX(DM)) + ' ' + f2(CY(DM / VP)),
+      ttSD: 'M 50 250 L ' + f2(CX(sEndD)) + ' ' + f2(CY(sEndD / VS)),
+      ttGapD: 'M 50 250 L ' + f2(CX(sEndD)) + ' ' + f2(CY(sEndD / VS)) + ' L ' + f2(CX(sEndD)) + ' ' + f2(CY(sEndD / VP)) + ' Z',
+      ttPLX: f2(CX(DM) - 40), ttPLY: f2(CY(DM / VP) + 18),
+      ttSLX: f2(CX(sEndD) - 8), ttSLY: f2(CY(sEndD / VS) + 4),
+      ttNowD: t > 0 && t <= TT ? 'M 50 ' + f2(CY(t)) + ' L 580 ' + f2(CY(t)) : '',
+      ttNowDots: nowDots, ttReads: reads
+    };
+    if (s.chart === 'tt') {
+      V.calcNote = !anyS ? '走時曲線：P 波線較平（跑得快）、S 波線較陡（跑得慢）。白色虛線是現在的時間，兩個點是兩種波此刻跑到多遠。'
+        : '① 從震波圖量出 S−P　② 在圖上找兩條線上下剛好相差 S−P 秒的位置　③ 往下讀出震源距離 D　④ 以測站為圓心、D 為半徑畫圓' + (dist ? '' : '（左圖的三個圓）');
+    }
+    var cS = on(s.chart !== 'tt'), cT = on(s.chart === 'tt');
+    Object.assign(V, ttVals, {
+      isSeis: s.chart !== 'tt', isTT: s.chart === 'tt',
+      cSBg: cS.bg, cSFg: cS.fg, cSBorder: cS.bd, cTBg: cT.bg, cTFg: cT.fg, cTBorder: cT.bd,
+      setSeis: function () { self.setState({ chart: 'seis' }); },
+      setTT: function () { self.setState({ chart: 'tt' }); }
+    });
+    if (s.chart === 'tt') V.rightTitle = '走時曲線圖';
+
+    var pGone = VP * t, sGone = VS * t;
+    var stateName = allS ? (dist ? 'S 波已抵達' : '三站都收到了') : anyS ? '部分收到 S 波' : allP ? 'P 波已抵達' : anyP ? 'P 波陸續抵達' : t > 0 ? '震波傳遞中' : '地震發生';
+    var stateCol = allS ? '#b5573f' : anyP ? '#2a9d8f' : '#264653';
+    var mA = on(dist), mB = on(!dist), jt = V.jumpT;
+
+    return Object.assign(V, {
+      isDist: dist, isLoc: !dist, depthBtns: depthBtns,
+      mABg: mA.bg, mAFg: mA.fg, mABorder: mA.bd, mBBg: mB.bg, mBFg: mB.fg, mBBorder: mB.bd,
+      setDist: function () { self.reset({ mode: 'dist', t: 0, h: 30 }); },
+      setLoc: function () { self.reset({ mode: 'loc', t: 0, h: 30 }); },
+      newQuake: function () { self.newQuake(); },
+      toggleWaves: function () { self.setState({ waves: !s.waves }); },
+      cursorD: 'M ' + f2(PX(t)) + ' 10 L ' + f2(PX(t)) + ' 258',
+      helpLeft: s.help === 'left', helpRight: s.help === 'right',
+      helpLTitle: dist ? '說明：P 波、S 波與距離' : '說明：為什麼需要三個測站',
+      stateName: stateName, stateCol: stateCol,
+      pGone: r0(pGone) + ' km', sGone: r0(sGone) + ' km',
+      t: t, tMax: T, tLabel: f1(t) + ' 秒',
+      playing: s.playing, notPlaying: !s.playing, playLabel: s.playing ? '暫停' : '播放',
+      rootRef: function (e) { self.rootEl = e; },
+      toggleFs: function () { self.toggleFs(); },
+      fsLabel: s.fs ? '離開全螢幕' : '全螢幕', fsScale: s.fsScale || 1, fsMsg: s.fsMsg || '',
+      togglePlay: function () { self.togglePlay(); },
+      toEvent: function () { self.stopPlay(); self.setState({ t: Math.min(jt, T), playing: false }); },
+      onT: function (e) { self.stopPlay(); self.setState({ t: parseFloat(e.target.value), playing: false }); },
+      openHelpLeft: function () { self.setState({ help: 'left' }); },
+      openHelpRight: function () { self.setState({ help: 'right' }); },
+      closeHelp: function () { self.setState({ help: null }); }
+    });
+  }
+}
+</script>
+<script src="../dc-lite.js"></script>
+</body>
+</html>
