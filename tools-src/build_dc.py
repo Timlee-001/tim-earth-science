@@ -46,7 +46,15 @@ for f in files:
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta property="og:title" content="{html.escape(full_title)}｜Tim地科教具">
+<meta name="description" content="Tim地科教具：{html.escape(tool_name)}，給教師使用的地球科學互動教具。">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Tim地科教具：{html.escape(tool_name)}，給教師使用的地球科學互動教具。">
+<meta property="og:url" content="https://timlee-001.github.io/tim-earth-science/{os.path.basename(os.path.normpath(dst))}/{'' if names[f]=='index.html' else names[f]}">
 <meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
 {helmet.strip()}
 <style>
 html,body{{height:100%;margin:0;overflow:hidden;background:#0e1a2b}}
