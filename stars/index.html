@@ -146,7 +146,15 @@ table.t th{background:#e1ece9;width:120px}
     <div class="help" id="h1b">
       <div class="hh"><h3>光譜型 O B A F G K M</h3><button class="btn big" data-close>關閉</button></div>
       <p>天文學家依照恆星的溫度（顏色），把恆星分成七大類，<b>從最熱到最冷</b>依序是：</p>
-      <p style="font-size:28px;font-weight:700;letter-spacing:10px">O B A F G K M</p>
+      <div class="row" style="flex-wrap:nowrap"><p style="font-size:28px;font-weight:700;letter-spacing:10px">O B A F G K M</p><button class="btn sm" id="spOriginBtn">說明：字母從哪裡來？</button></div>
+      <div class="warn" id="spOrigin" style="display:none;font-size:15px;line-height:24px">
+        <b>這些字母不是英文單字的簡寫</b>，只是歷史留下來的「編號」。<br>
+        1. 約 1890 年代，美國哈佛天文台依照恆星光譜中「氫的吸收線」強弱分類，從強到弱用字母 A、B、C、D… 排到 P。<br>
+        2. 後來發現用<b>溫度</b>排序更有科學意義，就重新排列順序，變成 O B A F G K M。<br>
+        3. 有些類別後來證明是重複或分錯了，就被合併或刪掉（例如 C、D、E、H），所以字母看起來沒有規律。<br>
+        4. 女天文學家<b>安妮・坎農</b>（Annie Jump Cannon）整理並確定了這個順序，一直沿用到現在。<br>
+        「Oh Be A Fine Girl, Kiss Me」是後人為了好記才編的口訣，不是字母的本意。
+      </div>
       <p><b>英文口訣：</b>Oh Be A Fine Girl（Guy）, Kiss Me！每個字的第一個字母就是順序。</p>
       <p><b>太陽是 G 型星</b>，溫度在中間，看起來白偏黃。</p>
       <table class="t">
@@ -474,6 +482,7 @@ function drawOv(){var X0=60,X1=676,Y=380,TOP=40,LA=50,LB=1500,ox=function(l){ret
   $('ovLeg').innerHTML=h;qa('#ovLeg button').forEach(function(b){b.onclick=function(){ovSel=b.dataset.k||null;drawOv();};});drawOv();})();
 t1.oninput=draw1;
 qa('[data-t1]').forEach(function(b){b.onclick=function(){t1.value=TtoSlider(+b.dataset.t1);draw1();}});
+$('spOriginBtn').onclick=function(){var o=$('spOrigin'),on=o.style.display==='none';o.style.display=on?'block':'none';this.classList.toggle('on',on);this.textContent=on?'收起說明':'說明：字母從哪裡來？';};
 $('q1btn').onclick=function(){var a=$('q1ans');a.style.display=a.style.display==='none'?'block':'none';this.textContent=a.style.display==='none'?'看答案':'收起';};
 $('q2btn').onclick=function(){var a=$('q2ans');a.style.display=a.style.display==='none'?'block':'none';this.textContent=a.style.display==='none'?'看答案':'收起';};
 t1.value=TtoSlider(5800);draw1();
