@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天文大富翁｜Tim地科教具</title>
+<meta name="theme-color" content="#14535e">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="description" content="Tim地科教具：天文大富翁，投影在教室前方、全班分隊對戰的天文教學大富翁遊戲。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="天文大富翁｜Tim地科教具">
+<meta property="og:description" content="Tim地科教具：天文大富翁，投影在教室前方、全班分隊對戰的天文教學大富翁遊戲。">
+<meta property="og:url" content="https://timlee-001.github.io/tim-earth-science/astro-monopoly/">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+
+<meta name="claude:search" content="天文大富翁是一款投影在教室前方、全班分 2 到 6 隊對戰的天文教學大富翁，畫面是復古太空海報加色鉛筆筆觸的插畫風格。隊伍擲骰在太陽系棋盤上前進，買下星球探測站、抽天文事件卡，踩到天文題時答錯會隨機抽下一隊遞補作答。可設定遊戲時間、簡單、困難或綜合題庫與出題分類，並可瀏覽全部題目與答案。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 熱鬧的課堂遊戲，像一張 1960 年代太空旅遊海報
+   IDEA: 用色鉛筆畫在牛皮紙上的太陽系桌遊棋盤
+   PICTURE: 外圈 20 格棋盤，星球是有排線陰影的手繪球體，中央是骰子與輪到的隊伍
+   COLOUR and TYPE: 深青底、奶油紙色、橘色重點、粉色輔助，墨咖啡色鉛筆線；Noto Sans TC 粗體
+   LAYOUT: 左邊大棋盤，右邊計時與計分板；窄螢幕上下排列 */
+:root{color-scheme:light;--bg:#14535e;--deep:#0d3b45;--paper:#f3e4c4;--paper2:#fbf1da;--orange:#e8673a;--pink:#e9a3c0;--mustard:#f0a73a;--ink:#3a2416;--ink2:#6b4a30;--ok:#4f9a52;--bad:#c9372a;--pen:3.4px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:17px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;background-color:var(--bg);background-image:repeating-linear-gradient(35deg,#ffffff0d 0 2.3px,transparent 2.3px 9px)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.22;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0.23 0 0 0 0 0.14 0 0 0 0 0.09 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px dashed var(--orange);outline-offset:3px}
+[hidden]{display:none!important}
+.sk{position:relative;isolation:isolate}
+.sk::before{content:"";position:absolute;inset:0;border:var(--pen) solid var(--ink);border-radius:inherit;filter:url(#pen);pointer-events:none;z-index:2}
+.hatch{background-image:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="pen" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+    <pattern id="hk" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="8" stroke="#3a2416" stroke-width="2.2" opacity=".22"/></pattern>
+    <pattern id="hl" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="8" stroke="#fff6e0" stroke-width="2" opacity=".35"/></pattern>
+    <pattern id="cx" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7M0 0H7" stroke="#3a2416" stroke-width="1.7" opacity=".5"/></pattern>
+  </defs>
+</svg>
+
+<!-- ================= 設定頁 ================= -->
+<style>
+#setup{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 40px}
+.back{display:inline-flex;align-items:center;min-height:36px;margin-bottom:10px;color:#cfe3df;font-weight:700;text-decoration:none}.back:hover{color:var(--paper)}
+.hero{display:flex;align-items:center;gap:22px;margin-bottom:22px;color:var(--paper)}
+.hero h1{font-size:clamp(38px,6vw,58px);line-height:1.05;margin:0;font-weight:900;letter-spacing:.06em;color:var(--paper);text-shadow:4px 4px 0 var(--orange)}
+.hero p{margin:8px 0 0;color:#cfe3df}
+.hero svg{width:110px;height:110px;flex:none}
+.tabs{display:flex;gap:10px;margin-bottom:22px}
+.tabs button{border:0;border-radius:12px;padding:10px 24px;font-size:18px;font-weight:900;min-height:48px;background:var(--deep);color:var(--paper)}
+.tabs button.on{background:var(--orange);color:var(--paper2)}
+.grp{background-color:var(--paper);--h:#d9c49c;border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.grp h3{margin:0 0 12px;font-size:18px;font-weight:900;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:0;background:var(--paper2);border-radius:999px;padding:9px 20px;min-height:46px;font-weight:900}
+.chip.on{background:var(--orange);color:var(--paper2)}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px}
+.teams label{display:flex;align-items:center;gap:8px;background:var(--paper2);border-radius:12px;padding:6px 12px}
+.teams .dot{width:22px;height:22px;border-radius:50%;flex:none;border:3px solid var(--ink)}
+.teams input{width:100%;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:6px 0}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cats label{display:flex;align-items:center;gap:10px;background:var(--paper2);border-radius:12px;padding:10px 14px;min-height:46px;cursor:pointer;font-weight:700}
+.cats input{width:20px;height:20px;accent-color:var(--orange)}
+.cats small{margin-left:auto;color:var(--ink2);font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lnk{background:none;border:0;color:var(--orange);font-weight:900;text-decoration:underline;padding:6px 4px}
+.go{display:block;width:100%;margin-top:20px;padding:18px;border:0;border-radius:16px;background-color:var(--orange);--h:#c4502a99;color:var(--paper2);font-size:26px;font-weight:900;letter-spacing:.12em}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.warn{color:var(--bad);font-weight:900;margin:8px 0 0}
+.resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background-color:var(--pink);--h:#8f3d6b55}
+.btn{border:0;background:var(--paper2);border-radius:12px;padding:10px 20px;min-height:46px;font-weight:900}
+.btn.pri{background:var(--orange);color:var(--paper2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+details.rules summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:center}
+.rulebox ul{padding-left:1.2em;margin:6px 0}.rulebox li{margin:4px 0}
+.bankbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.bankbar span{color:var(--paper)}
+.bankcat{background-color:var(--paper);--h:#d9c49c;border-radius:14px;margin-bottom:12px}
+.bankcat summary{padding:14px 20px;font-weight:900;font-size:19px;cursor:pointer;display:flex;gap:10px}
+.bankcat summary small{color:var(--ink2);font-weight:500}
+.qi{border-top:2px dashed #b89a6e;padding:14px 20px;position:relative;z-index:3}
+.qi p{margin:0 0 6px;font-weight:900}
+.qi ol{margin:0 0 6px;padding-left:1.6em;list-style:upper-alpha}
+.qi li.ans{color:var(--ok);font-weight:900}
+.qi li.ans::after{content:" ✓ 正確答案"}
+.qi .ex{color:var(--ink2);font-size:15px}
+footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
+</style>
+<div id="setup">
+  <a class="back" href="../">← Tim地科教具</a>
+  <header class="hero">
+    <svg viewBox="-60 -60 120 120" aria-hidden="true"><g filter="url(#pen)">
+      <ellipse rx="56" ry="13" fill="none" stroke="#e8673a" stroke-width="8" transform="rotate(-16)"/>
+      <circle r="36" fill="#f0a73a"/><circle r="36" fill="url(#hk)"/>
+      <path d="M0 -36 A36 36 0 0 1 0 36 A23 36 0 0 0 0 -36z" fill="url(#cx)"/>
+      <circle r="36" fill="none" stroke="#3a2416" stroke-width="3.4"/>
+      <path d="M-55 6 Q0 34 55 -20" fill="none" stroke="#e8673a" stroke-width="8"/>
+      <circle cx="44" cy="-44" r="4" fill="#f3e4c4"/><circle cx="-48" cy="40" r="3" fill="#f3e4c4"/>
+    </g></svg>
+    <div><h1>天文大富翁</h1><p>投影一個畫面，全班分隊對戰；擲骰、買星球、答天文題。</p></div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button class="on sk" data-tab="cfg">遊戲設定</button>
+    <button class="sk" data-tab="bank">題庫</button>
+  </nav>
+
+  <section id="tab-cfg">
+    <div class="grp resume sk hatch" id="resume" hidden>
+      <div><b>有一場未完成的遊戲</b><div id="resumeInfo"></div></div>
+      <div class="row"><button class="btn pri sk" id="resumeGo">繼續上一場</button><button class="btn sk" id="resumeDel">捨棄</button></div>
+    </div>
+    <div class="grp sk hatch"><h3>遊戲時間</h3><div class="chips" id="cMin"></div></div>
+    <div class="grp sk hatch"><h3>難度（題庫）</h3><div class="chips" id="cDiff"></div></div>
+    <div class="grp sk hatch"><h3>隊伍數量</h3><div class="chips" id="cTeams"></div><div class="teams" id="teamNames"></div></div>
+    <div class="grp sk hatch">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">出題分類</h3>
+        <div><button class="lnk" id="catAll">全選</button><button class="lnk" id="catNone">全不選</button></div></div>
+      <div class="cats" id="cCats" style="margin-top:12px"></div>
+      <p class="warn" id="catWarn" hidden>請至少勾選一個分類</p>
+    </div>
+    <details class="grp rules sk hatch"><summary>規則說明</summary><div class="rulebox" id="rulesSetup"></div></details>
+    <button class="go sk hatch" id="startBtn">開始遊戲</button>
+  </section>
+
+  <section id="tab-bank" hidden>
+    <div class="bankbar"><div class="chips" id="bankTabs"></div><span id="bankCount"></span></div>
+    <div id="bankList"></div>
+  </section>
+  <footer>Tim製作</footer>
+</div>
+
+<template id="rulesTpl">
+  <ul>
+    <li>每隊開局 <b>1500 星幣</b>，每經過「地球太空站」<b>+200</b>。</li>
+    <li><b>星球</b>：沒人買過可購買探測站；別隊踩到要付<b>燃料費（購買價的一半）</b>給擁有者。</li>
+    <li><b>天文題</b>：踩到的隊伍先答，答對 <b>+200</b>、答錯 <b>−100</b>。答錯時隨機抽一隊遞補：答對 <b>+300</b>／答錯 <b>−150</b>；再錯再抽：答對 <b>+400</b>／答錯 <b>−200</b>。最多 3 隊作答，答過的隊伍不會再被抽到。</li>
+    <li><b>天文事件</b>：抽一張事件卡，可能加減星幣、暫停、再擲一次或傳送。</li>
+    <li><b>黑洞</b>：掉進去後，下一回合要答對一題才能逃出（答錯 −100）。連續答錯兩次，第三回合自動逃出。</li>
+    <li><b>小行星帶</b>：太空船受損，付 100 修理費。</li>
+    <li>星幣可以變成負數，但不會出局。時間到時完成當下這一回合後結算，<b>星幣＋探測站價值</b>最高的隊伍獲勝。</li>
+    <li>操作：<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕。</li>
+  </ul>
+</template>
+
+<!-- ================= 遊戲畫面 ================= -->
+<style>
+#game{--gap:6px;--c:min(calc((100vw - 24px - 8*var(--gap))/9),calc((100vh - 24px - 4*var(--gap))/5));--b:calc(var(--c)*6);min-height:100vh;display:grid;place-items:center;padding:12px}
+#board{width:calc(var(--c)*9 + 8*var(--gap));height:calc(var(--c)*5 + 4*var(--gap));display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(9,minmax(0,1fr));gap:var(--gap)}
+.sq{border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px 4px calc(var(--c)*.2);overflow:visible;background-color:var(--paper)}
+.sq .ic{width:calc(var(--c)*.42);height:calc(var(--c)*.42);flex:none;display:block}
+.sq .nm{font-weight:900;font-size:calc(var(--c)*.145);line-height:1.15;margin-top:calc(var(--c)*.04)}
+.sq .pr{font-size:calc(var(--c)*.1);color:var(--ink2);line-height:1.2;font-weight:700}
+.sq .own{position:absolute;top:-2px;left:10%;right:10%;font-size:calc(var(--c)*.095);font-weight:900;color:var(--paper2);padding:1px 0;border-radius:0 0 8px 8px;z-index:3}
+.sq .tks{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;z-index:4}
+.sq .tks .tk+.tk{margin-left:calc(var(--c)*-.05)}
+.tk{width:calc(var(--c)*.19);height:calc(var(--c)*.19);border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:calc(var(--c)*.11);color:var(--paper2)}
+.tk.now{animation:bob .8s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px)}}
+.sq.quiz{background-color:var(--orange)}.sq.quiz .nm{color:var(--paper2)}
+.sq.event{background-color:var(--pink)}
+.sq.start{background-color:#8fc9bd}
+.sq.hole{background-color:#1d1a2b}.sq.hole .nm{color:var(--paper)}.sq.hole .pr{color:#cdbfa3}
+.sq.ast{background-color:#c9b48f}
+#center{grid-area:2/2/5/9;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(var(--c)*.2);padding:calc(var(--c)*.1)}
+.mid{display:flex;flex-direction:column;align-items:center;gap:calc(var(--c)*.09);text-align:center}
+.mid h2{margin:0;font-size:calc(var(--c)*.34);line-height:1.1;font-weight:900;letter-spacing:.08em;color:var(--paper);text-shadow:calc(var(--c)*.025) calc(var(--c)*.025) 0 var(--orange);white-space:nowrap}
+#turnChip{font-size:calc(var(--c)*.19);font-weight:900;padding:3px 24px;border-radius:999px;color:var(--paper2);white-space:nowrap}
+#dice{width:calc(var(--c)*.68);height:calc(var(--c)*.68);background-color:var(--paper2);border-radius:18%}
+#dice span{position:absolute;width:calc(var(--c)*.13);height:calc(var(--c)*.13);transform:translate(-50%,-50%);border-radius:50%;background:var(--ink);visibility:hidden}
+#dice span.v{visibility:visible}
+#dice.roll{animation:shake .12s linear infinite}
+@keyframes shake{50%{transform:rotate(8deg) scale(1.05)}}
+#rollBtn{border:0;border-radius:14px;background-color:var(--orange);color:var(--paper2);font-weight:900;font-size:calc(var(--c)*.16);padding:5px 26px;min-height:44px;white-space:nowrap}
+#rollBtn:disabled{opacity:.5;cursor:default}
+#msg{color:var(--paper);font-weight:700;font-size:calc(var(--c)*.11);min-height:1.4em}
+#timeUp{background:var(--bad);color:var(--paper2);font-weight:900;padding:3px 14px;border-radius:10px;font-size:calc(var(--c)*.11)}
+.mini{background-color:var(--paper);border-radius:14px;padding:calc(var(--c)*.08) calc(var(--c)*.12);justify-self:center}
+#tbox{text-align:center;width:calc(var(--c)*1.55)}
+.tlabel{color:var(--ink2);font-size:calc(var(--c)*.09);font-weight:700}
+#timer{font-size:calc(var(--c)*.36);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+#timer.low{color:var(--bad)}
+.mbtns{display:flex;gap:6px;justify-content:center;margin-top:calc(var(--c)*.06)}
+.mbtns .btn{padding:4px 10px;min-height:36px;font-size:calc(var(--c)*.09);border-radius:9px}
+#scores{width:calc(var(--c)*1.85)}
+.sc{display:flex;align-items:center;gap:8px;padding:calc(var(--c)*.025) 6px;border-radius:9px;border:2.5px dashed transparent;position:relative;z-index:3}
+.sc.cur{border-color:var(--orange);background:var(--paper2)}
+.sc .dot{width:calc(var(--c)*.13);height:calc(var(--c)*.13);border-radius:50%;flex:none;border:2px solid var(--ink)}
+.sc .n{font-weight:900;flex:1;font-size:calc(var(--c)*.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .n em{font-style:normal;font-weight:700;color:var(--bad);font-size:.8em;margin-left:4px}
+.sc .m{font-weight:900;font-size:calc(var(--c)*.12);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc .m.neg{color:var(--bad)}
+.flash{animation:fl 1s}
+@keyframes fl{0%{background:#f0a73a88}}
+</style>
+<div id="game" hidden>
+  <div id="board"><div id="center">
+    <div class="mini sk" id="tbox"><div class="tlabel">剩餘時間</div><div id="timer">20:00</div>
+      <div class="mbtns"><button class="btn sk" id="pauseBtn">暫停</button><button class="btn sk" id="rulesBtn">規則</button><button class="btn sk" id="endBtn">結束</button></div></div>
+    <div class="mid">
+      <h2>天文大富翁</h2>
+      <div id="turnChip" class="sk"></div>
+      <div id="dice" class="sk" aria-label="骰子"></div>
+      <button id="rollBtn" class="sk">擲骰子</button>
+      <div id="timeUp" class="sk" hidden>時間到！完成這一回合後結算</div>
+      <div id="msg"></div>
+    </div>
+    <div class="mini sk" id="scores"></div>
+  </div></div>
+</div>
+
+<!-- ================= 視窗 ================= -->
+<style>
+.ov{position:fixed;inset:0;background:#0d3b45cc;display:grid;place-items:center;padding:3vh 3vw;z-index:10;overflow:auto}
+.card{width:min(960px,100%);background-color:var(--paper);--h:#d9c49c99;border-radius:20px;padding:clamp(18px,3vw,34px)}
+.card>*{position:relative;z-index:3}
+.kick{display:inline-block;background:var(--orange);color:var(--paper2);font-weight:900;font-size:17px;padding:3px 14px;border-radius:8px}
+.card h2{font-size:clamp(28px,3.6vw,42px);line-height:1.15;margin:10px 0 12px;font-weight:900}
+.card .body{font-size:clamp(19px,2.2vw,24px)}
+.card .sci{margin-top:16px;padding:12px 18px;background:var(--paper2);border:3px dashed #b89a6e;border-radius:12px;color:var(--ink2);font-size:clamp(16px,1.8vw,19px)}
+.card .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:22px}
+.card .acts .btn{font-size:20px;padding:12px 28px}
+.chipT{display:inline-block;padding:3px 16px;border-radius:999px;font-weight:900;color:var(--paper2);line-height:1.3;border:3px solid var(--ink)}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0 6px}
+.who .chipT{font-size:22px;padding:5px 18px}
+.stake{font-weight:900;font-size:20px}
+.stake .p{color:var(--ok)}.stake .n{color:var(--bad)}
+.steps{display:flex;gap:6px}.steps i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink);background:var(--paper2)}.steps i.on{background:var(--orange)}
+.qtext{font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.35;margin:14px 0 18px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper2);border:0;border-radius:14px;padding:14px 16px;font-size:clamp(18px,2.1vw,24px);font-weight:700;min-height:66px}
+.opt b{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--mustard);border:3px solid var(--ink)}
+.opt:hover:not(:disabled){background:#fff6e0;transform:rotate(-.4deg)}
+.opt:disabled{cursor:default}
+.opt.wrong{background:#e7c3b5;opacity:.65;text-decoration:line-through}
+.opt.right{background:#b9d9a4}
+.opt.right b{background:var(--ok);color:var(--paper2)}
+.res{margin-top:16px;font-size:clamp(20px,2.4vw,26px);font-weight:900}
+.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
+.hint{color:var(--ink2);margin-top:14px;font-size:16px;font-weight:700}
+.roul{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.roul span{padding:8px 20px;border-radius:999px;font-weight:900;font-size:22px;background:var(--paper2);border:3px solid var(--ink);transition:transform .1s}
+.roul span.hi{color:var(--paper2);transform:scale(1.15) rotate(-2deg)}
+.planet-big{width:130px;height:130px;flex:none}
+.buyrow{display:flex;gap:22px;align-items:center}
+.rank{width:100%;border-collapse:collapse;font-size:clamp(17px,2vw,22px)}
+.rank th,.rank td{padding:10px 8px;border-bottom:2px dashed #b89a6e;text-align:right;white-space:nowrap}
+.rank th:nth-child(2),.rank td:nth-child(2){text-align:left}
+.rank tr.first td{font-weight:900;color:var(--orange)}
+.ev-ic{width:96px;height:96px;float:right;margin:0 0 8px 16px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}.buyrow{flex-direction:column;align-items:flex-start}}
+</style>
+<div class="ov" id="ov" hidden><div class="card sk hatch" id="card"></div></div>
+<div class="ov" id="pz" hidden style="z-index:20"><div class="card sk hatch" style="text-align:center">
+  <h2>暫停中</h2><p class="body" style="color:var(--ink2)">計時已停止</p>
+  <div class="acts" style="justify-content:center"><button class="btn pri primary sk" id="resumePz">繼續遊戲</button></div>
+</div></div>
+
+<script src="questions.js"></script>
+<script>
+{
+const QB = window.QUESTION_BANK, EV = window.EVENT_CARDS;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['#d9472b','#2f6fb3','#3f8a46','#d99a14','#7d4fa8','#d4588a'];
+const REWARD = [200,300,400], PENALTY = [100,150,200];
+const START_MONEY = 1500, START_BONUS = 200, ASTEROID = 100, HOLE_PENALTY = 100;
+const SAVE_KEY = 'astroMonopoly.save', CFG_KEY = 'astroMonopoly.cfg';
+const INK = '#3a2416';
+const PLANET = {
+  '月球':{c:'#cfc6b2',f:'地球唯一的天然衛星，距離約 38 萬公里；自轉和公轉週期相同，所以永遠以同一面朝向地球。',x:'<circle cx="-12" cy="-10" r="7" fill="#a89c84"/><circle cx="10" cy="8" r="9" fill="#a89c84"/><circle cx="-6" cy="18" r="4" fill="#a89c84"/>'},
+  '水星':{c:'#b39f88',f:'離太陽最近、公轉最快（約 88 天）；幾乎沒有大氣，日夜溫差極大。',x:'<circle cx="8" cy="-12" r="5" fill="#8f7c66"/><circle cx="-12" cy="10" r="6" fill="#8f7c66"/>'},
+  '金星':{c:'#f2c66d',f:'濃厚的二氧化碳大氣造成強烈溫室效應，表面約 460°C，是最熱的行星；自轉方向和多數行星相反。',x:'<path d="M-30 -8 Q0 -16 30 -6 M-32 10 Q0 2 32 12" fill="none" stroke="#e0a347" stroke-width="5"/>'},
+  '火星':{c:'#d9573b',f:'表面富含氧化鐵而呈紅色，擁有太陽系最高的火山「奧林帕斯山」。',x:'<ellipse cx="0" cy="-28" rx="13" ry="5" fill="#fff6e0"/><circle cx="-10" cy="6" r="7" fill="#a83c24"/>'},
+  '木星':{c:'#e3b47c',f:'最大的行星，質量是其他行星總和的 2 倍以上；大紅斑是持續數百年的巨大風暴。',x:'<path d="M-32 -12 H32 M-34 2 H34 M-31 16 H31" stroke="#b77a45" stroke-width="6"/><ellipse cx="12" cy="10" rx="8" ry="5" fill="#c9472a"/>'},
+  '土星':{c:'#f0b54a',f:'平均密度比水還小；光環主要由冰塊和岩石碎片組成。',ring:'#c9472a'},
+  '天王星':{c:'#8fd0cf',f:'自轉軸傾斜約 98°，幾乎是「躺著」繞太陽公轉。',ring:'#5d9fa0',tilt:80,rx:44},
+  '冥王星':{c:'#d8bfa0',f:'2006 年被重新分類為矮行星；表面有一塊心形的冰原「湯博區」，是新視野號在 2015 年飛掠時拍到的。',x:'<path d="M8 4 C8 -6 22 -6 22 4 C22 14 8 20 8 26 C8 20 -6 14 -6 4 C-6 -6 8 -6 8 4z" fill="#f6ead6"/><circle cx="-16" cy="-12" r="5" fill="#b89a74"/>'},
+  '海王星':{c:'#3f7fbf',f:'離太陽最遠的行星，風速可超過每小時 2000 公里；是先用數學計算預測位置後才被發現的。',x:'<ellipse cx="-8" cy="-6" rx="9" ry="5" fill="#244f86"/><path d="M-26 12 Q0 6 26 14" fill="none" stroke="#7fb0e0" stroke-width="3"/>'}
+};
+const ball = (c, inner='') => `<circle r="34" fill="${c}"/>${inner}<circle r="34" fill="url(#hk)"/><path d="M0 -34 A34 34 0 0 1 0 34 A22 34 0 0 0 0 -34z" fill="url(#cx)"/><circle r="34" fill="none" stroke="${INK}" stroke-width="3.4"/>`;
+function planetSVG(n, cls='ic'){
+  const P = PLANET[n], t = P.tilt!=null ? P.tilt : -14;
+  const R = P.rx || 54;
+  const back = P.ring ? `<ellipse rx="${R}" ry="12" fill="none" stroke="${P.ring}" stroke-width="7" transform="rotate(${t})"/>` : '';
+  const front = P.ring ? `<path d="M-${R-1} 0 A${R-1} 12 0 0 0 ${R-1} 0" fill="none" stroke="${P.ring}" stroke-width="7" transform="rotate(${t})"/>` : '';
+  return `<svg class="${cls}" viewBox="-60 -60 120 120" aria-hidden="true"><g filter="url(#pen)">${back}<g>${ball(P.c, P.x||'')}</g>${front}</g></svg>`;
+}
+const ICON = {
+  start: ball('#3f86c4','<path d="M-22 -16 q10 -8 18 0 q4 10 -6 14 q-10 2 -12 -14z M6 6 q14 -6 20 4 q-2 14 -14 12 q-8 -4 -6 -16z" fill="#5f9a4a"/>'),
+  quiz: `<circle r="34" fill="#f3e4c4"/><circle r="34" fill="url(#hk)"/><circle r="34" fill="none" stroke="${INK}" stroke-width="3.4"/><text y="17" text-anchor="middle" font-size="50" font-weight="900" fill="#e8673a" font-family="Noto Sans TC,sans-serif">?</text>`,
+  event: `<path d="M34 -30 L-30 34" stroke="#f3e4c4" stroke-width="16" stroke-linecap="round" opacity=".75"/><path d="M34 -30 L-14 22" stroke="#fff6e0" stroke-width="8" stroke-linecap="round"/><circle cx="30" cy="-26" r="16" fill="#fff6e0"/><circle cx="30" cy="-26" r="16" fill="url(#hk)"/><circle cx="30" cy="-26" r="16" fill="none" stroke="${INK}" stroke-width="3.4"/>`,
+  hole: `<ellipse rx="52" ry="15" fill="none" stroke="#7d4fa8" stroke-width="6" transform="rotate(-12)"/><circle r="30" fill="#e8673a"/><circle r="22" fill="#08060f"/><circle r="30" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="M-50 4 A52 15 0 0 0 50 -16" fill="none" stroke="#f0a73a" stroke-width="6"/>`,
+  ast: `<g fill="#9a8668" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"><path d="M-36 -6 l14 -14 16 4 4 16 -14 12 -18 -4z"/><path d="M8 -30 l14 -4 10 10 -4 14 -16 2 -8 -10z"/><path d="M6 14 l18 -4 12 12 -6 16 -20 0 -8 -12z"/></g><g fill="url(#hk)"><path d="M-36 -6 l14 -14 16 4 4 16 -14 12 -18 -4z"/><path d="M8 -30 l14 -4 10 10 -4 14 -16 2 -8 -10z"/><path d="M6 14 l18 -4 12 12 -6 16 -20 0 -8 -12z"/></g>`
+};
+const iconSVG = (k, cls='ic') => `<svg class="${cls}" viewBox="-60 -60 120 120" aria-hidden="true"><g filter="url(#pen)">${ICON[k]}</g></svg>`;
+const SQ = [
+  {t:'start',n:'地球太空站'},{t:'planet',n:'月球',p:100},{t:'quiz'},{t:'planet',n:'水星',p:150},{t:'event'},
+  {t:'planet',n:'金星',p:200},{t:'quiz'},{t:'planet',n:'火星',p:250},{t:'ast',n:'小行星帶'},
+  {t:'event'},{t:'planet',n:'木星',p:300},{t:'quiz'},
+  {t:'hole',n:'黑洞'},{t:'planet',n:'土星',p:350},{t:'quiz'},{t:'event'},{t:'planet',n:'天王星',p:400},
+  {t:'quiz'},{t:'planet',n:'海王星',p:450},{t:'event'},{t:'quiz'},
+  {t:'planet',n:'冥王星',p:500},{t:'event'},{t:'quiz'}
+];
+const N = SQ.length, HOLE = SQ.findIndex(s=>s.t==='hole');
+const sqIndex = name => { const i = SQ.findIndex(s=>s.n===name); return i<0 ? 0 : i; };
+const cell = i => i<=8 ? [1,i+1] : i<=11 ? [i-7,9] : i<=20 ? [5,9-(i-12)] : [5-(i-20),1];
+const catName = id => (QB.categories.find(c=>c.id===id)||{}).name || id;
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const store = {get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+
+/* ---------- 設定 ---------- */
+let cfg = Object.assign({minutes:20,diff:'easy',teams:4,names:[],cats:QB.categories.map(c=>c.id)}, store.get(CFG_KEY)||{});
+const DIFF = {easy:'簡單',hard:'困難',mix:'綜合'};
+const bankOf = d => d==='mix' ? QB.easy.concat(QB.hard) : (QB[d] || QB.easy);
+function chips(el, vals, cur, label, pick){
+  $(el).innerHTML = vals.map(v=>`<button class="chip sk${v===cur?' on':''}" data-v="${v}">${esc(label(v))}</button>`).join('');
+  $(el).onclick = e => { const b=e.target.closest('.chip'); if(!b) return; const v=b.dataset.v; pick(isNaN(v)?v:Number(v)); };
+}
+function renderSetup(){
+  chips('cMin',[15,20,30,45,60],cfg.minutes,v=>v+' 分鐘',v=>{cfg.minutes=v;renderSetup();});
+  chips('cDiff',['easy','hard','mix'],cfg.diff,v=>DIFF[v],v=>{cfg.diff=v;renderSetup();});
+  chips('cTeams',[2,3,4,5,6],cfg.teams,v=>v+' 隊',v=>{cfg.teams=v;renderSetup();});
+  $('teamNames').innerHTML = Array.from({length:cfg.teams},(_,i)=>`<label class="sk"><span class="dot" style="background:${COLORS[i]}"></span><input data-i="${i}" maxlength="10" value="${esc(cfg.names[i]||('第'+(i+1)+'隊'))}" aria-label="第${i+1}隊名稱"></label>`).join('');
+  $('cCats').innerHTML = QB.categories.map(c=>{const n=bankOf(cfg.diff).filter(q=>q.cat===c.id).length;return `<label class="sk"><input type="checkbox" data-c="${c.id}"${cfg.cats.includes(c.id)?' checked':''}>${esc(c.name)}<small>${n} 題</small></label>`;}).join('');
+  $('catWarn').hidden = cfg.cats.length>0; $('startBtn').disabled = cfg.cats.length===0;
+  store.set(CFG_KEY,cfg);
+}
+$('teamNames').addEventListener('input',e=>{const i=+e.target.dataset.i; cfg.names[i]=e.target.value; store.set(CFG_KEY,cfg);});
+$('cCats').addEventListener('change',e=>{const c=e.target.dataset.c; cfg.cats = e.target.checked ? [...new Set([...cfg.cats,c])] : cfg.cats.filter(x=>x!==c); renderSetup();});
+$('catAll').onclick=()=>{cfg.cats=QB.categories.map(c=>c.id);renderSetup();};
+$('catNone').onclick=()=>{cfg.cats=[];renderSetup();};
+document.querySelector('.tabs').onclick = e => { const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $('tab-cfg').hidden = b.dataset.tab!=='cfg'; $('tab-bank').hidden = b.dataset.tab!=='bank'; };
+$('rulesSetup').innerHTML = $('rulesTpl').innerHTML;
+
+/* ---------- 題庫頁 ---------- */
+let bankDiff = 'easy';
+function renderBank(){
+  chips('bankTabs',['easy','hard'],bankDiff,v=>DIFF[v],v=>{bankDiff=v;renderBank();});
+  const list = QB[bankDiff];
+  $('bankCount').textContent = `共 ${list.length} 題`;
+  $('bankList').innerHTML = QB.categories.map(c=>{
+    const qs = list.filter(q=>q.cat===c.id);
+    return `<details class="bankcat sk hatch"><summary>${esc(c.name)} <small>${qs.length} 題</small></summary>${qs.map((q,i)=>`<div class="qi"><p>${i+1}. ${esc(q.q)}</p><ol>${q.opts.map((o,j)=>`<li${j===q.ans?' class="ans"':''}>${esc(o)}</li>`).join('')}</ol><div class="ex">解說：${esc(q.exp)}</div></div>`).join('')}</details>`;
+  }).join('');
+}
+
+/* ---------- 遊戲狀態 ---------- */
+let S = null, Q = null, busy = false;
+const team = i => S.teams[i==null?S.cur:i];
+const chipT = t => `<span class="chipT" style="background:${t.color}">${esc(t.name)}</span>`;
+function newGame(){
+  const B = bankOf(cfg.diff), pool = B.map((q,i)=>i).filter(i=>cfg.cats.includes(B[i].cat));
+  S = { diff:cfg.diff, cats:[...cfg.cats], minutes:cfg.minutes, remaining:cfg.minutes*60000, timeUp:false, over:false, cur:0, phase:'roll',
+    owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'按「擲骰子」或空白鍵開始',
+    teams:Array.from({length:cfg.teams},(_,i)=>({name:(cfg.names[i]||'').trim()||('第'+(i+1)+'隊'),color:COLORS[i],money:START_MONEY,pos:0,skip:false,hole:false,holeTries:0})) };
+  enterGame(false);
+}
+function drawQ(){
+  const B = bankOf(S.diff);
+  if(!S.qDeck.length) S.qDeck = shuffle(B.map((q,i)=>i).filter(i=>S.cats.includes(B[i].cat)));
+  return B[S.qDeck.pop()];
+}
+function drawEv(){ if(!S.evDeck.length) S.evDeck = shuffle(EV.map((e,i)=>i)); return EV[S.evDeck.pop()]; }
+function save(){ if(S && !S.over && S.phase==='roll') store.set(SAVE_KEY,S); }
+
+/* ---------- 棋盤 ---------- */
+function buildBoard(){
+  const b = $('board'); b.querySelectorAll('.sq').forEach(x=>x.remove());
+  SQ.forEach((s,i)=>{
+    const d = document.createElement('div'); const [r,c] = cell(i);
+    d.className = 'sq sk hatch '+s.t; d.id = 'sq'+i; d.style.gridArea = `${r}/${c}`;
+    let ic = s.t==='planet' ? planetSVG(s.n) : iconSVG(s.t), nm = s.n, pr = '';
+    if(s.t==='planet') pr=`${s.p}｜過路 ${s.p/2}`;
+    if(s.t==='quiz') nm='天文題';
+    if(s.t==='event') nm='天文事件';
+    if(s.t==='start') pr='經過 +200';
+    if(s.t==='ast') pr='修理 −100';
+    if(s.t==='hole') pr='答對才能逃出';
+    d.innerHTML = `<div class="own"></div>${ic}<div class="nm">${esc(nm)}</div><div class="pr">${pr}</div><div class="tks"></div>`;
+    b.appendChild(d);
+  });
+}
+function renderBoard(){
+  SQ.forEach((s,i)=>{
+    const d=$('sq'+i), o=S.owner[i], own=d.querySelector('.own');
+    d.style.boxShadow = o>=0 ? `inset 0 0 0 calc(var(--b)*.009) ${S.teams[o].color}` : '';
+    own.textContent = o>=0 ? S.teams[o].name : ''; own.style.background = o>=0 ? S.teams[o].color : 'transparent';
+    d.querySelector('.tks').innerHTML = S.teams.map((t,k)=>t.pos===i?`<span class="tk${k===S.cur?' now':''}" style="background:${t.color}">${k+1}</span>`:'').join('');
+  });
+}
+const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function setDice(n){ $('dice').innerHTML = Array.from({length:9},(_,i)=>`<span class="${PIPS[n].includes(i)?'v':''}" style="left:${[24,50,76][i%3]}%;top:${[24,50,76][Math.floor(i/3)]}%"></span>`).join(''); }
+function renderScores(flash){
+  $('scores').innerHTML = S.teams.map((t,i)=>{
+    const props = S.owner.map((o,k)=>o===i?SQ[k].n:null).filter(Boolean);
+    const st = [t.hole?'黑洞':'', t.skip?'暫停':''].filter(Boolean).join('・');
+    return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(props.join('、'))}"><span class="dot" style="background:${t.color}"></span><span class="n">${esc(t.name)}${st?`<em>${st}</em>`:''}</span><span class="m${t.money<0?' neg':''}">${t.money}</span></div>`;
+  }).join('');
+}
+function renderCenter(){
+  const t = team(); $('turnChip').textContent = '輪到：'+t.name; $('turnChip').style.background = t.color;
+  let label = '擲骰子';
+  if(t.skip) label = '暫停一回合 → 換下一隊';
+  else if(t.hole) label = t.holeTries>=2 ? '自動逃出黑洞並擲骰' : '黑洞挑戰：答題逃脫';
+  $('rollBtn').textContent = label; $('rollBtn').disabled = S.phase!=='roll' || busy;
+  $('msg').textContent = S.msg || ''; $('timeUp').hidden = !S.timeUp;
+}
+function renderAll(flash){ renderBoard(); renderScores(flash); renderCenter(); renderTimer(); }
+function renderTimer(){
+  const s = Math.ceil(S.remaining/1000), m = Math.floor(s/60);
+  $('timer').textContent = `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  $('timer').classList.toggle('low', s<=60);
+}
+
+/* ---------- 計時 ---------- */
+let lastTs = performance.now(), paused = false;
+setInterval(()=>{
+  const now = performance.now(), dt = now-lastTs; lastTs = now;
+  if(!S || S.over || paused || $('game').hidden) return;
+  S.remaining = Math.max(0, S.remaining-dt);
+  if(S.remaining===0 && !S.timeUp){ S.timeUp = true; renderCenter(); if(S.phase==='roll' && !busy && $('ov').hidden) return gameOver(); }
+  renderTimer();
+}, 250);
+setInterval(()=>{ if(S && !S.over){ const sv = store.get(SAVE_KEY); if(sv){ sv.remaining = S.remaining; store.set(SAVE_KEY,sv); } } }, 3000);
+
+/* ---------- 視窗 ---------- */
+function card(html, acts){
+  $('card').innerHTML = html + (acts&&acts.length ? `<div class="acts">${acts.map((a,i)=>`<button class="btn sk ${a.pri?'pri primary':''}" data-a="${i}"${a.dis?' disabled':''}>${esc(a.t)}</button>`).join('')}</div>` : '');
+  $('card').onclick = e => { const b=e.target.closest('[data-a]'); if(b && !b.disabled) acts[+b.dataset.a].fn(); };
+  $('ov').hidden = false;
+  const p = $('card').querySelector('.primary'); if(p) p.focus();
+}
+const closeCard = () => { $('ov').hidden = true; $('card').innerHTML=''; };
+function info({kick,title,body,sci,btn='繼續',then,icon}){
+  card(`${icon||''}<div class="kick">${esc(kick||'')}</div><h2>${esc(title)}</h2><div class="body">${body}</div>${sci?`<div class="sci">${esc(sci)}</div>`:''}`,
+    [{t:btn,pri:1,fn:()=>{closeCard(); then&&then();}}]);
+}
+function money(i,v){ S.teams[i].money += v; }
+
+/* ---------- 回合 ---------- */
+function onRoll(){
+  if(!S || S.phase!=='roll' || busy || S.over || paused || !$('ov').hidden) return;
+  const t = team();
+  if(t.skip){ t.skip=false; S.msg = `${t.name} 暫停一回合`; return endTurn(); }
+  if(t.hole){
+    if(t.holeTries>=2){ t.hole=false; t.holeTries=0; S.phase='busy';
+      return info({kick:'黑洞',icon:iconSVG('hole','ev-ic'),title:'霍金輻射！逃出黑洞',body:`${chipT(t)} 被困太久，黑洞慢慢「蒸發」，終於逃出來了！`,sci:'霍金預測黑洞會放出極微弱的輻射而慢慢蒸發（目前仍是理論預測，尚未直接觀測到）。',btn:'擲骰子',then:doRoll}); }
+    return startQuiz('hole');
+  }
+  doRoll();
+}
+function doRoll(){
+  S.phase='busy'; busy=true; renderCenter();
+  const d=$('dice'); d.classList.add('roll'); let k=0;
+  const iv = setInterval(()=>{ setDice(1+Math.floor(Math.random()*6)); if(++k>=7){ clearInterval(iv); d.classList.remove('roll');
+    const n = 1+Math.floor(Math.random()*6); setDice(n); S.msg = `${team().name} 擲出 ${n} 點`; renderCenter(); step(n); } }, 90);
+}
+function step(n){
+  const t = team(); let left = n;
+  const iv = setInterval(()=>{
+    t.pos = (t.pos+1)%N;
+    if(t.pos===0){ money(S.cur,START_BONUS); S.msg = `${t.name} 經過地球太空站 +${START_BONUS}`; renderScores([S.cur]); renderCenter(); }
+    renderBoard();
+    if(--left<=0){ clearInterval(iv); setTimeout(land, 300); }
+  }, 260);
+}
+function moveTo(to){
+  const t = team();
+  if(to!==HOLE && (to<=t.pos || to===0)){ money(S.cur,START_BONUS); S.msg = `${t.name} 經過地球太空站 +${START_BONUS}`; }
+  t.pos = to; renderAll([S.cur]); setTimeout(land, 400);
+}
+function land(){
+  busy=false; const t=team(), s=SQ[t.pos], i=S.cur;
+  if(s.t==='start'){ S.msg = `${t.name} 停在地球太空站`; return endTurn(); }
+  if(s.t==='planet'){
+    const o = S.owner[t.pos], P = PLANET[s.n];
+    if(o===-1){
+      const can = t.money>=s.p;
+      return card(`<div class="kick">星球</div><div class="buyrow">${planetSVG(s.n,'planet-big')}<div><h2>${esc(s.n)}</h2><div class="body">${esc(P.f)}</div></div></div>
+        <div class="sci">購買探測站 <b>${s.p}</b> 星幣，別隊踩到要付燃料費 <b>${s.p/2}</b>。<br>${chipT(t)} 目前有 <b>${t.money}</b> 星幣${can?'':'，星幣不足無法購買'}</div>`,
+        [{t:'不購買',fn:()=>{closeCard(); S.msg=`${t.name} 沒有購買${s.n}`; endTurn();}},
+         {t:`購買（−${s.p}）`,pri:1,dis:!can,fn:()=>{closeCard(); money(i,-s.p); S.owner[t.pos]=i; S.msg=`${t.name} 在${s.n}建立探測站`; renderAll([i]); endTurn();}}]);
+    }
+    if(o===i){ S.msg = `${t.name} 回到自己的${s.n}探測站`; return endTurn(); }
+    const r = s.p/2; money(i,-r); money(o,r); renderScores([i,o]);
+    return info({kick:'燃料費',icon:planetSVG(s.n,'ev-ic'),title:`${s.n}是 ${S.teams[o].name} 的地盤`,body:`${chipT(t)} 付給 ${chipT(S.teams[o])} <b>${r}</b> 星幣燃料費。`,sci:P.f,then:endTurn});
+  }
+  if(s.t==='quiz') return startQuiz('normal');
+  if(s.t==='event') return doEvent();
+  if(s.t==='ast'){ money(i,-ASTEROID); renderScores([i]);
+    return info({kick:'小行星帶',icon:iconSVG('ast','ev-ic'),title:'撞上小行星！',body:`太空船受損，${chipT(t)} 付 <b>${ASTEROID}</b> 星幣修理費。`,sci:'太陽系的主小行星帶在火星與木星之間（就像棋盤上的位置），但小行星彼此平均相距數十萬公里以上，真實的太空船很少會撞到。',then:endTurn}); }
+  if(s.t==='hole'){ t.hole=true; t.holeTries=0; renderScores();
+    return info({kick:'黑洞',icon:iconSVG('hole','ev-ic'),title:'掉進黑洞！',body:`${chipT(t)} 下一回合要<b>答對一題</b>才能逃出（答錯 −${HOLE_PENALTY}）。連續答錯兩次，第三回合會自動逃出。`,sci:'黑洞的重力極強，在事件視界之內，連光都無法逃脫。',then:endTurn}); }
+}
+function doEvent(){
+  const e = drawEv(), t = team(), i = S.cur, f = e.effect; let line = '', then = endTurn;
+  if(f.type==='money'){ money(i,f.v); line = `${chipT(t)} ${f.v>0?'獲得':'損失'} <b>${Math.abs(f.v)}</b> 星幣`; }
+  if(f.type==='all'){ S.teams.forEach((x,k)=>money(k,f.v)); line = `所有隊伍各 ${f.v>0?'+':'−'}<b>${Math.abs(f.v)}</b> 星幣`; }
+  if(f.type==='skip'){ t.skip = true; line = `${chipT(t)} 下一回合暫停`; }
+  if(f.type==='again'){ line = `${chipT(t)} 再擲一次！`; then = ()=>endTurn(true); }
+  if(f.type==='move'){ const to = sqIndex(f.to); line = `${chipT(t)} 移動到「${esc(SQ[to].n)}」`; then = ()=>moveTo(to); }
+  renderScores(f.type==='all'?S.teams.map((x,k)=>k):[i]);
+  info({kick:'天文事件',icon:iconSVG('event','ev-ic'),title:e.title,body:`${esc(e.text)}<br>${line}`,sci:e.sci,then});
+}
+function endTurn(again){
+  busy=false; closeCard();
+  if(S.timeUp) return gameOver();
+  if(!again) S.cur = (S.cur+1)%S.teams.length;
+  S.phase='roll'; save(); renderAll();
+}
+
+/* ---------- 天文題 ---------- */
+function startQuiz(mode){
+  S.phase='busy';
+  const q = drawQ();
+  Q = { q, mode, perm:shuffle([0,1,2,3]), answerer:S.cur, tried:[S.cur], attempt:0, wrong:[], done:false, result:null,
+        max: mode==='hole' ? 1 : Math.min(3, S.teams.length) };
+  renderQuiz();
+}
+function renderQuiz(){
+  const t = team(Q.answerer), a = Q.attempt, hole = Q.mode==='hole';
+  const stake = hole ? `<span class="p">答對即可逃出黑洞</span>　<span class="n">答錯 −${HOLE_PENALTY}</span>`
+                     : `<span class="p">答對 +${REWARD[a]}</span>　<span class="n">答錯 −${PENALTY[a]}</span>`;
+  const steps = hole ? '' : `<span class="steps">${Array.from({length:Q.max},(_,k)=>`<i class="${k<=a?'on':''}"></i>`).join('')}</span>`;
+  const opts = Q.perm.map((o,j)=>{
+    let cls = 'opt sk'; if(Q.wrong.includes(j)) cls+=' wrong'; if(Q.done && o===Q.q.ans) cls+=' right';
+    const dis = Q.done || Q.wrong.includes(j) || (Q.result && !Q.result.ok);
+    return `<button class="${cls}" data-o="${j}"${dis?' disabled':''}><b>${'ABCD'[j]}</b><span>${esc(Q.q.opts[o])}</span></button>`;
+  }).join('');
+  let res = '', acts = [];
+  if(!Q.result) res = `<div class="hint">請 ${esc(t.name)} 舉牌作答，老師點選該隊的答案（其他隊伍也想一想，可能會被抽中！）</div>`;
+  else if(Q.result.ok){
+    res = `<div class="res ok">✓ 答對！${esc(t.name)} ${hole?'逃出黑洞':'+'+Q.result.v}</div>`;
+  } else {
+    res = `<div class="res no">✗ 答錯！${esc(t.name)} −${Q.result.v}</div>`;
+    if(Q.result.next) acts = [{t:'隨機抽選下一隊',pri:1,fn:roulette}];
+  }
+  if(Q.done){
+    res += `<div class="sci">解說：${esc(Q.q.exp)}</div>`;
+    acts = [{t: hole && Q.result.ok ? '擲骰子' : '繼續', pri:1, fn:()=>{ closeCard();
+      if(hole){ if(Q.result.ok){ renderAll(); doRoll(); } else { t.holeTries++; endTurn(); } }
+      else endTurn(); }}];
+  }
+  card(`<div class="kick">${hole?'黑洞挑戰':'天文題'}｜${esc(catName(Q.q.cat))}</div>
+    <div class="who">${chipT(t)}<span style="color:var(--ink2);font-weight:700">${hole?'':`第 ${a+1} 位作答`}</span>${steps}<span class="stake">${stake}</span></div>
+    <div class="qtext">${esc(Q.q.q)}</div><div class="opts">${opts}</div><div id="roul"></div>${res}`, acts);
+  $('card').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pick(+b.dataset.o));
+}
+function pick(j){
+  if(Q.done || Q.result) return;
+  const i = Q.answerer, a = Q.attempt, ok = Q.perm[j]===Q.q.ans, hole = Q.mode==='hole';
+  if(ok){
+    const v = hole ? 0 : REWARD[a]; if(v) money(i,v);
+    if(hole){ team(i).hole=false; team(i).holeTries=0; }
+    Q.result = {ok:true,v}; Q.done = true;
+  } else {
+    const v = hole ? HOLE_PENALTY : PENALTY[a]; money(i,-v); Q.wrong.push(j);
+    const rest = S.teams.map((x,k)=>k).filter(k=>!Q.tried.includes(k));
+    const next = !hole && a+1<Q.max && rest.length>0;
+    Q.result = {ok:false,v,next}; if(!next) Q.done = true;
+  }
+  renderScores([i]); renderQuiz();
+}
+function roulette(){
+  const rest = S.teams.map((x,k)=>k).filter(k=>!Q.tried.includes(k));
+  const choice = rest[Math.floor(Math.random()*rest.length)];
+  $('card').querySelector('.acts')?.remove();
+  const box = $('roul'); box.className='roul';
+  box.innerHTML = rest.map(k=>`<span data-k="${k}">${esc(S.teams[k].name)}</span>`).join('');
+  const spans = [...box.children]; let n = 0, idx = 0;
+  const total = rest.length*3 + rest.indexOf(choice);
+  const tickR = () => {
+    spans.forEach(s=>{s.classList.remove('hi'); s.style.background='';});
+    const s = spans[idx%spans.length]; s.classList.add('hi'); s.style.background = S.teams[+s.dataset.k].color;
+    if(n++ >= total){ setTimeout(()=>{ Q.answerer=choice; Q.tried.push(choice); Q.attempt++; Q.result=null; renderQuiz(); }, 700); return; }
+    idx++; setTimeout(tickR, 70 + n*9);
+  };
+  tickR();
+}
+
+/* ---------- 結束 ---------- */
+function gameOver(){
+  S.over = true; S.phase='over'; store.del(SAVE_KEY); closeCard();
+  const rows = S.teams.map((t,i)=>{ const pv = S.owner.reduce((s,o,k)=>o===i?s+SQ[k].p:s,0), pc = S.owner.filter(o=>o===i).length; return {t,pv,pc,total:t.money+pv}; })
+    .sort((a,b)=>b.total-a.total);
+  let rank = 0, prev = null;
+  const body = `<table class="rank"><thead><tr><th>名次</th><th>隊伍</th><th>星幣</th><th>探測站</th><th>總資產</th></tr></thead><tbody>${rows.map((r,k)=>{ if(r.total!==prev){rank=k+1;prev=r.total;} return `<tr class="${rank===1?'first':''}"><td>${rank}</td><td>${chipT(r.t)}</td><td>${r.t.money}</td><td>${r.pc} 座（${r.pv}）</td><td>${r.total}</td></tr>`; }).join('')}</tbody></table>`;
+  renderAll();
+  card(`<div class="kick">遊戲結束</div><h2>${esc(rows.filter(r=>r.total===rows[0].total).map(r=>r.t.name).join('、'))} 獲勝！</h2>${body}`,
+    [{t:'回到設定',pri:1,fn:()=>{closeCard(); showSetup();}}]);
+}
+
+/* ---------- 畫面切換 ---------- */
+function showSetup(){
+  $('game').hidden = true; $('setup').hidden = false; paused=false; $('pz').hidden = true;
+  let sv = store.get(SAVE_KEY);
+  if(sv && (!sv.owner || sv.owner.length!==N)){ store.del(SAVE_KEY); sv = null; }
+  $('resume').hidden = !(sv && !sv.over);
+  if(sv && !sv.over){ const s=Math.ceil(sv.remaining/1000); $('resumeInfo').textContent = `${sv.teams.length} 隊・${DIFF[sv.diff]}・剩 ${Math.floor(s/60)} 分 ${s%60} 秒・輪到 ${sv.teams[sv.cur].name}`; }
+  renderSetup(); renderBank();
+}
+function enterGame(resumed){
+  $('setup').hidden = true; $('game').hidden = false; busy=false; Q=null;
+  window.scrollTo(0,0); buildBoard(); setDice(1); renderAll(); save();
+  lastTs = performance.now();
+  if(resumed){ paused = true; $('pz').hidden = false; $('resumePz').focus(); } else { paused=false; }
+}
+$('startBtn').onclick = () => { if(cfg.cats.length) newGame(); };
+$('resumeGo').onclick = () => { const sv = store.get(SAVE_KEY); if(!sv) return showSetup(); S = sv; S.phase='roll'; enterGame(true); };
+$('resumeDel').onclick = () => { store.del(SAVE_KEY); showSetup(); };
+$('rollBtn').onclick = onRoll;
+$('pauseBtn').onclick = () => { paused = true; $('pz').hidden = false; $('resumePz').focus(); };
+$('resumePz').onclick = () => { paused = false; $('pz').hidden = true; lastTs = performance.now();
+  if(S.timeUp && S.phase==='roll' && $('ov').hidden) gameOver(); };
+$('rulesBtn').onclick = () => { if(!$('ov').hidden) return;
+  card(`<div class="kick">規則說明</div><div class="rulebox body" style="font-size:19px">${$('rulesTpl').innerHTML}</div>`, [{t:'關閉',pri:1,fn:closeCard}]); };
+$('endBtn').onclick = () => { if(!$('ov').hidden || busy) return;
+  card(`<div class="kick">結束遊戲</div><h2>確定要現在結算嗎？</h2><div class="body">結算後無法繼續這一場遊戲。</div>`,
+    [{t:'取消',fn:closeCard},{t:'結束並結算',pri:1,fn:gameOver}]); };
+document.addEventListener('keydown', e => {
+  if($('game').hidden || e.target.tagName==='INPUT') return;
+  if(e.code==='Space'){ e.preventDefault(); if(!$('pz').hidden) return $('resumePz').click(); if($('ov').hidden) onRoll(); }
+  if(e.key==='Enter' && e.target.tagName!=='BUTTON'){
+    if($('ov').hidden && $('pz').hidden) return;
+    const p = (!$('pz').hidden ? $('pz') : $('ov')).querySelector('.primary:not(:disabled)');
+    if(p){ e.preventDefault(); p.click(); } }
+});
+showSetup();
+}
+</script>
+</body>
+</html>
