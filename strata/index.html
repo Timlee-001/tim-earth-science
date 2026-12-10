@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地層判讀與相對年代｜Tim地科教具</title>
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="地層判讀與相對年代｜Tim地科教具">
+<meta name="description" content="Tim地科教具：地層判讀與相對年代，給教師使用的地球科學互動教具。">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Tim地科教具：地層判讀與相對年代，給教師使用的地球科學互動教具。">
+<meta property="og:url" content="https://timlee-001.github.io/tim-earth-science/strata/">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a2b}
+.dc-top{position:fixed;left:0;right:0;top:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0e1a2b;z-index:5}
+.dc-top a{color:#cfd8e3;font:500 14px/1 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.dc-top a:hover{color:#f5c451}
+#stage{position:fixed;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+#root{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0;box-sizing:border-box;padding:16px;background:#e6eeec;color:#264653;font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px}
+.dc-rotate{display:none;position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:12px;background:#18283e;color:#eef1f5;font:500 15px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;z-index:6}
+@media (orientation:portrait) and (max-width:700px){.dc-rotate{display:block}}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+input[type=range]{accent-color:#2a9d8f}
+.hdr{display:flex;align-items:center;gap:8px;height:40px}
+.hdr h1{margin:0 12px 0 0;font-size:30px;line-height:38px;font-weight:700;white-space:nowrap}
+.tabbtn,.btn{height:40px;padding:0 14px;box-sizing:border-box;border-radius:8px;border:1px solid #aebfbb;background:#fff;color:#264653;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.tabbtn.on,.btn.on{border-color:#264653;background:#264653;color:#fff}
+.btn.sm{height:34px;padding:0 11px}
+.btn.act{background:#2a9d8f;border-color:#2a9d8f;color:#fff;height:38px}
+.btn.act:hover{background:#238579}
+.btn.warn{background:#e76f51;border-color:#e76f51;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.grow{flex-grow:1}
+.muted{font-size:13px;color:#4b6670}
+.tab{display:none;gap:12px;height:776px}
+.tab.on{display:flex}
+.panel{position:relative;box-sizing:border-box;padding:14px 16px 16px;background:#f4f8f6;border-radius:10px;box-shadow:0 1px 3px rgba(20,38,79,.2);display:flex;flex-direction:column;gap:10px;height:776px}
+.ph{display:flex;align-items:center;gap:8px;height:36px;flex-shrink:0;align-self:stretch}
+.ph h2{margin:0;font-size:19px;line-height:26px;font-weight:700;white-space:nowrap}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sl{width:420px}.sr{width:976px;align-items:center}
+.pzl{width:940px;align-items:center}.pzr{width:456px}
+canvas.sec{display:block;border-radius:10px;border:1px solid #b9c9c4;width:900px;height:540px;flex-shrink:0;background:#dbeef8}
+.grp{background:#fff;border:1px solid #d3dedb;border-radius:10px;padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.sl{gap:8px}
+.gt{font-size:16px;font-weight:700;line-height:22px}
+.lab{width:36px;flex-shrink:0}
+.grp input[type=range]{flex:1;height:26px}
+.tl{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;width:900px;min-height:34px}
+.tchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 4px;border-radius:16px;background:#fff;border:1px solid #d3dedb;font-size:14px;font-weight:700;white-space:nowrap}
+.tchip .no{color:#4b6670;font-size:12px;margin-left:4px}
+.arr{color:#8aa3a0;font-weight:700;font-size:14px}
+.sw{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#1b1b1b;border:1px solid rgba(0,0,0,.35);flex-shrink:0;box-sizing:border-box}
+.msg{width:900px;box-sizing:border-box;background:#fff;border:1px solid #d3dedb;border-radius:10px;padding:9px 14px;font-size:16px;line-height:26px}
+.msg.bad{border-color:#e9c46a;background:#fff8e6}
+.msg.good{border-color:#2a9d8f;background:#e3f4f1}
+.lawtag{display:inline-flex;align-items:center;height:26px;padding:0 9px;margin:0 2px;border-radius:6px;background:#264653;color:#fff;font-size:14px;font-weight:700;border:0;vertical-align:1px}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;width:900px;font-size:13px;color:#4b6670;line-height:18px}
+.legend i{display:inline-block;width:18px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px;border:1px solid rgba(0,0,0,.3)}
+.score{display:flex;gap:8px}
+.score>div{flex:1;background:#fff;border:1px solid #d3dedb;border-radius:10px;text-align:center;padding:5px 0 6px;font-size:13px;color:#4b6670}
+.score b{display:block;font-size:26px;line-height:32px;color:#264653}
+#pzList{display:flex;flex-direction:column;gap:6px;flex-grow:1;overflow:hidden}
+.ecard{display:flex;align-items:center;gap:10px;height:42px;flex-shrink:0;padding:0 12px 0 8px;background:#fff;border:2px solid #d3dedb;border-radius:10px;font-size:16px;font-weight:700;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}
+.ecard .n{width:24px;color:#4b6670;font-size:14px;text-align:right;flex-shrink:0}
+.ecard .grip{margin-left:auto;color:#aebfbb;font-size:18px;letter-spacing:-2px}
+.ecard.sel{border-color:#264653;background:#e1ece9}
+.ecard.drag{opacity:.75;border-style:dashed;border-color:#264653}
+.ecard.hl{border-color:#e76f51;background:#fde8e1}
+.ecard.ok{border-color:#2a9d8f;background:#e3f4f1;cursor:default}
+.ecard.rv{border-color:#e9c46a;background:#fff8e6;cursor:default}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:#4b6670;font-weight:700}
+.lawov{display:none;position:absolute;left:16px;right:16px;top:68px;bottom:16px;background:#f4f8f6;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.28);padding:16px 22px 20px;box-sizing:border-box;z-index:4;flex-direction:column;gap:12px}
+.lawov.on{display:flex}
+.lawgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:12px;flex:1;min-height:0}
+.law{background:#fff;border:2px solid #d3dedb;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.law.on{border-color:#e76f51;box-shadow:0 0 0 3px rgba(231,111,81,.22)}
+.law h4{margin:0;font-size:19px;line-height:26px}
+.law p{margin:0;font-size:15px;line-height:23px}
+.law svg{display:block;width:100%;height:auto;border-radius:8px;background:#eef5f8}
+</style>
+</head>
+<body>
+<div class="dc-top"><a href="../">← Tim地科教具</a></div>
+<div class="dc-rotate">把手機轉成橫向，畫面會更大、更好操作</div>
+<div id="stage"><div id="root">
+
+<div class="hdr">
+  <h1>地層判讀與相對年代</h1>
+  <button class="tabbtn on" data-tab="1">1 自由建構</button>
+  <button class="tabbtn" data-tab="2">2 解謎挑戰</button>
+  <span class="grow"></span>
+  <button class="tabbtn" id="lawBtn">判讀規則</button>
+  <button class="tabbtn" id="fsBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="margin-right:6px"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fsLabel">全螢幕</span></button>
+</div>
+
+<!-- ============ 1 自由建構 ============ -->
+<div class="tab on" id="tab1">
+  <section class="panel sl">
+    <div class="ph"><h2>選擇事件</h2><span class="muted">按一下，右邊就會播放</span></div>
+    <div class="grp">
+      <div class="gt">沉積一層</div>
+      <div class="row"><span class="muted lab">岩石</span>
+        <button class="btn sm on" data-rock="ss">砂岩</button><button class="btn sm" data-rock="sh">頁岩</button><button class="btn sm" data-rock="ls">石灰岩</button><button class="btn sm" data-rock="cg">礫岩</button></div>
+      <div class="row"><span class="muted lab">厚度</span>
+        <button class="btn sm" data-th="30">薄</button><button class="btn sm on" data-th="45">中</button><button class="btn sm" data-th="65">厚</button></div>
+      <div class="row"><span class="muted lab">化石</span>
+        <button class="btn sm on" data-fos="">無</button><button class="btn sm" data-fos="tri">三葉蟲</button><button class="btn sm" data-fos="amm">菊石</button><button class="btn sm" data-fos="num">貨幣蟲</button></div>
+      <button class="btn act" id="aDep">＋ 沉積</button>
+    </div>
+    <div class="grp">
+      <div class="gt">地殼變動</div>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn act" data-tilt="1" style="flex:1">右側抬高傾斜</button><button class="btn act" data-tilt="-1" style="flex:1">左側抬高傾斜</button><button class="btn act" id="aFold" style="flex:1">擠壓褶皺</button></div>
+    </div>
+    <div class="grp" id="gFault">
+      <div class="gt">斷層</div>
+      <div class="row"><span class="muted lab">位置</span><input type="range" id="fX" min="12" max="88" value="50"></div>
+      <div class="row"><span class="muted lab">傾向</span><button class="btn sm on" data-fs="1">斷層面往右下傾</button><button class="btn sm" data-fs="-1">斷層面往左下傾</button></div>
+      <div class="row"><button class="btn act" data-fault="normal" style="flex:1">＋ 正斷層</button><button class="btn act" data-fault="reverse" style="flex:1">＋ 逆斷層</button></div>
+    </div>
+    <div class="grp" id="gDike">
+      <div class="gt">岩漿侵入</div>
+      <div class="row" style="flex-wrap:nowrap"><span class="muted lab">位置</span><input type="range" id="kX" min="8" max="92" value="30"><button class="btn act" id="aDike" style="width:150px">＋ 岩脈侵入</button></div>
+    </div>
+    <div class="grp">
+      <div class="gt">抬升與侵蝕</div>
+      <div class="row"><button class="btn act" data-er="14" style="flex:1">＋ 淺侵蝕</button><button class="btn act" data-er="46" style="flex:1">＋ 深侵蝕</button></div>
+    </div>
+  </section>
+  <section class="panel sr">
+    <div class="ph"><h2>地層剖面</h2><span class="grow"></span>
+      <button class="btn sm on" id="sbLab">顯示代號</button>
+      <button class="btn sm" id="sbUndo">↶ 復原</button>
+      <button class="btn sm" id="sbClear">清除重來</button>
+      <button class="btn sm act" id="sbPlay" style="height:34px">▶ 重播形成過程</button></div>
+    <canvas class="sec" id="sbCv" width="900" height="540"></canvas>
+    <div class="msg" id="sbMsg"></div>
+    <div class="tl" id="sbTl"></div>
+  </section>
+</div>
+
+<!-- ============ 2 解謎挑戰 ============ -->
+<div class="tab" id="tab2">
+  <section class="panel pzl">
+    <div class="ph"><h2>這些事件發生的先後順序是？</h2><span class="grow"></span>
+      <span class="muted">難度</span>
+      <button class="btn sm on" data-lv="1">初級</button><button class="btn sm" data-lv="2">中級</button><button class="btn sm" data-lv="3">高級</button></div>
+    <canvas class="sec" id="pzCv" width="900" height="540"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="msg" id="pzMsg" style="flex-grow:1"></div>
+  </section>
+  <section class="panel pzr">
+    <div class="score"><div>分數<b id="scV">0</b></div><div>連續答對<b id="stV">0</b></div><div>最佳連勝<b id="bsV">0</b></div></div>
+    <div class="ends"><span>↓ 1 ＝ 最早發生</span><span>拖曳或點兩張交換</span></div>
+    <div id="pzList"></div>
+    <div class="row" style="flex-wrap:nowrap"><button class="btn act" id="pzCheck" style="flex:1.4;height:44px;font-size:16px">檢查答案</button><button class="btn" id="pzShow" style="flex:1;height:44px">看答案</button><button class="btn" id="pzNext" style="flex:1;height:44px">下一題 →</button></div>
+    <div class="row"><span class="muted grow">先答錯再答對得一半分數；看答案不計分</span><button class="btn sm" id="pzReset">重新計分</button></div>
+  </section>
+</div>
+
+<!-- ============ 判讀規則 ============ -->
+<div class="lawov" id="lawov">
+  <div class="row" style="flex-wrap:nowrap"><h3 style="margin:0;font-size:22px">地層判讀的六個規則</h3><span class="grow"></span><button class="btn" id="lawClose" style="height:44px">關閉</button></div>
+  <div class="lawgrid">
+    <div class="law" data-law="sup"><h4>疊置定律</h4>
+      <svg viewBox="0 0 400 128"><rect x="40" y="14" width="210" height="34" fill="#c4ced8"/><rect x="40" y="48" width="210" height="34" fill="#93a68b"/><rect x="40" y="82" width="210" height="34" fill="#e8c680"/><g stroke="#3a3128" stroke-width="1.5"><line x1="40" y1="48" x2="250" y2="48"/><line x1="40" y1="82" x2="250" y2="82"/></g><g font-size="16" font-weight="700" fill="#264653" text-anchor="middle"><text x="145" y="37">3（最年輕）</text><text x="145" y="71">2</text><text x="145" y="105">1（最老）</text></g><path d="M290 112V24" stroke="#264653" stroke-width="3"/><path d="M281 34l9-14 9 14z" fill="#264653"/><text x="306" y="72" font-size="15" fill="#264653" font-weight="700">越上面</text><text x="306" y="92" font-size="15" fill="#264653" font-weight="700">越年輕</text></svg>
+      <p>沒有翻轉過的地層，<b>越下面越老、越上面越年輕</b>。因為上面的沉積物一定是後來才堆上去的。</p></div>
+    <div class="law" data-law="hor"><h4>原始水平定律</h4>
+      <svg viewBox="0 0 400 128"><rect x="20" y="30" width="130" height="25" fill="#c4ced8"/><rect x="20" y="55" width="130" height="25" fill="#93a68b"/><rect x="20" y="80" width="130" height="25" fill="#e8c680"/><path d="M168 68h44" stroke="#264653" stroke-width="3"/><path d="M206 60l12 8-12 8z" fill="#264653"/><path d="M240 50L370 18V43L240 75Z" fill="#c4ced8"/><path d="M240 75L370 43V68L240 100Z" fill="#93a68b"/><path d="M240 100L370 68V93L240 125Z" fill="#e8c680"/><text x="85" y="22" font-size="14" text-anchor="middle" fill="#264653" font-weight="700">剛沉積：水平</text><text x="300" y="120" font-size="14" text-anchor="middle" fill="#264653" font-weight="700">後來受力而傾斜</text></svg>
+      <p>沉積物在水中<b>一層層平平地堆積</b>，所以地層剛形成時是水平的。看到地層傾斜或彎曲，代表它<b>沉積之後</b>才受力變形。</p></div>
+    <div class="law" data-law="cut"><h4>截切定律</h4>
+      <svg viewBox="0 0 400 128"><rect x="30" y="14" width="340" height="36" fill="#c4ced8"/><rect x="30" y="50" width="340" height="36" fill="#93a68b"/><rect x="30" y="86" width="340" height="36" fill="#e8c680"/><path d="M100 14h16l6 108h-18z" fill="#b04a38"/><path d="M96 14h4l4 108h-12zM118 14h4l4 108h-4z" fill="#6a3a2a" opacity=".35"/><path d="M290 14L340 122" stroke="#1b1b1b" stroke-width="3"/><text x="112" y="40" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">K</text><text x="322" y="40" font-size="15" fill="#1b1b1b" font-weight="700">F</text><text x="136" y="110" font-size="13" text-anchor="start" fill="#264653" font-weight="700">K、F 都比被切過的地層年輕</text></svg>
+      <p>斷層或岩脈<b>切過</b>哪些岩層，就<b>比那些岩層年輕</b>。要先有被切的岩層，才能被切。岩脈旁邊常有被岩漿烤過的<b>接觸變質帶</b>。</p></div>
+    <div class="law" data-law="inc"><h4>包含定律</h4>
+      <svg viewBox="0 0 400 128"><rect x="30" y="70" width="340" height="52" fill="#c4ced8"/><path d="M30 70Q120 62 200 70T370 68V18H30Z" fill="#d6925f"/><path d="M30 70Q120 62 200 70T370 68" stroke="#8c3416" stroke-width="3" fill="none"/><g fill="#c4ced8" stroke="#3a3128" stroke-width="1.2"><ellipse cx="70" cy="58" rx="12" ry="7"/><ellipse cx="150" cy="56" rx="9" ry="6"/><ellipse cx="236" cy="60" rx="13" ry="7"/><ellipse cx="318" cy="56" rx="10" ry="6"/></g><text x="200" y="36" font-size="14" text-anchor="middle" fill="#264653" font-weight="700">礫岩裡的碎塊來自下面的石灰岩</text><text x="200" y="104" font-size="14" text-anchor="middle" fill="#264653" font-weight="700">石灰岩（比較老）</text></svg>
+      <p>被包在岩層裡的<b>岩石碎塊，比包住它的岩層老</b>。礫岩常含有下方岩層被侵蝕下來的碎塊。</p></div>
+    <div class="law" data-law="fos"><h4>化石層序</h4>
+      <svg viewBox="0 0 400 128"><rect x="30" y="14" width="200" height="36" fill="#e8c680"/><rect x="30" y="50" width="200" height="36" fill="#93a68b"/><rect x="30" y="86" width="200" height="36" fill="#c4ced8"/><g stroke="#3a3128" stroke-width="1.5"><line x1="30" y1="50" x2="230" y2="50"/><line x1="30" y1="86" x2="230" y2="86"/></g><g font-size="15" font-weight="700" fill="#264653"><text x="250" y="37">貨幣蟲：新生代</text><text x="250" y="73">菊石：中生代</text><text x="250" y="109">三葉蟲：古生代</text></g><g fill="#f6f0e2" stroke="#2e2418" stroke-width="1.4"><circle cx="130" cy="32" r="9"/><circle cx="130" cy="32" r="4"/><circle cx="130" cy="68" r="10"/><ellipse cx="130" cy="104" rx="8" ry="11"/></g><path d="M130 68m-6 0a6 6 0 1 1 6 6a3.5 3.5 0 1 1 3-4" fill="none" stroke="#2e2418" stroke-width="1.3"/><path d="M126 94v20M134 94v20M122 100h16M122 106h16" stroke="#2e2418" stroke-width="1.1"/></svg>
+      <p>生物隨時間演化，不同年代有不同的<b>指準化石</b>。含三葉蟲的地層屬<b>古生代</b>，比含菊石（<b>中生代</b>）、貨幣蟲（<b>新生代</b>）的地層老。</p></div>
+    <div class="law" data-law="unc"><h4>不整合（侵蝕面）</h4>
+      <svg viewBox="0 0 400 128"><defs><clipPath id="lc"><path d="M30 122V70Q110 62 200 70T370 66V122Z"/></clipPath></defs><g clip-path="url(#lc)"><path d="M30 122L30 100L370 30V56L30 126Z" fill="#c4ced8"/><path d="M30 100L370 30V4L30 74Z" fill="#93a68b"/><path d="M30 74L370 4V-22L30 48Z" fill="#e8c680"/><path d="M30 148L370 78V56L30 126Z" fill="#93a68b"/></g><path d="M30 70Q110 62 200 70T370 66V40H30Z" fill="#e8c680"/><path d="M30 40H370V14H30Z" fill="#c4ced8"/><path d="M30 70Q110 62 200 70T370 66" stroke="#8c3416" stroke-width="3" fill="none"/><text x="200" y="32" font-size="14" text-anchor="middle" fill="#264653" font-weight="700">上方：水平的新地層</text><text x="300" y="112" font-size="14" text-anchor="middle" fill="#264653" font-weight="700">下方：傾斜的老地層</text></svg>
+      <p>地層<b>抬升</b>露出地表被<b>侵蝕</b>，之後再<b>下沉</b>接受新的沉積，中間的侵蝕面就是<b>不整合面</b>，代表一段消失的時間。上下地層不平行時稱為<b>交角不整合</b>。</p></div>
+  </div>
+</div>
+
+</div></div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var qa=function(s){return [].slice.call(document.querySelectorAll(s))};
+
+/* ---------- 版面縮放 ---------- */
+var root=$('root'),stage=$('stage');
+function fit(){var W=stage.clientWidth,H=stage.clientHeight,s=Math.min(W/1440,H/860);
+  root.style.transform='translate('+Math.max(0,(W-1440*s)/2)+'px,'+Math.max(0,(H-860*s)/2)+'px) scale('+s+')';}
+window.addEventListener('resize',fit);fit();
+$('fsBtn').onclick=function(){var d=document;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}
+  else{var e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e);}};
+function fsch(){var on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('fsLabel').textContent=on?'離開全螢幕':'全螢幕';setTimeout(fit,60);}
+document.addEventListener('fullscreenchange',fsch);document.addEventListener('webkitfullscreenchange',fsch);
+
+/* ---------- 分頁、判讀規則 ---------- */
+qa('.tabbtn[data-tab]').forEach(function(b){b.onclick=function(){
+  qa('.tabbtn[data-tab]').forEach(function(x){x.classList.toggle('on',x===b)});
+  qa('.tab').forEach(function(t){t.classList.toggle('on',t.id==='tab'+b.dataset.tab)});
+  if(b.dataset.tab==='2'&&!PZ.W)newPuzzle();
+};});
+function openLaw(id){qa('.law').forEach(function(l){l.classList.toggle('on',l.dataset.law===id)});$('lawov').classList.add('on');}
+$('lawBtn').onclick=function(){openLaw('');};
+$('lawClose').onclick=function(){$('lawov').classList.remove('on');};
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.lawtag');if(t)openLaw(t.dataset.law);});
+
+/* =====================================================
+   地層引擎：每個像素記錄「屬於哪個岩體」和「沉積時的原始位置」
+   ===================================================== */
+var GW=900,GH=540,N=GW*GH;
+var ROCK={ss:{name:'砂岩',rgb:[232,198,128]},sh:{name:'頁岩',rgb:[146,166,138]},ls:{name:'石灰岩',rgb:[190,203,214]},cg:{name:'礫岩',rgb:[214,146,98]},ig:{name:'火成岩',rgb:[176,70,54]}};
+var FOS={tri:{name:'三葉蟲',era:0,eraName:'古生代'},amm:{name:'菊石',era:1,eraName:'中生代'},num:{name:'貨幣蟲',era:2,eraName:'新生代'}};
+var DUR={dep:900,tilt:1100,fold:1100,fault:1000,dike:1000,eros:1000};
+
+function hash(a,b){var h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h);}
+function mod(a,m){return ((a%m)+m)%m;}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+var R=Math.random;
+function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+
+function newState(){return {U:new Int16Array(N).fill(-1),PU:new Float32Array(N),PV:new Float32Array(N),MK:new Uint8Array(N),MT:new Uint8Array(N)};}
+function copyState(a,b){b.U.set(a.U);b.PU.set(a.PU);b.PV.set(a.PV);b.MK.set(a.MK);b.MT.set(a.MT);}
+function surface(S){var s=new Int16Array(GW),U=S.U;for(var x=0;x<GW;x++){var y=0;while(y<GH&&U[y*GW+x]<0)y++;s[x]=y;}return s;}
+function minArr(a){var m=1e9;for(var i=0;i<a.length;i++)if(a[i]<m)m=a[i];return m;}
+function maxArr(a){var m=-1e9;for(var i=0;i<a.length;i++)if(a[i]>m)m=a[i];return m;}
+function medianSurf(sf){var a=[];for(var i=0;i<sf.length;i+=3)if(sf[i]<GH)a.push(sf[i]);if(!a.length)return GH;a.sort(function(p,q){return p-q});return a[a.length>>1];}
+
+function World(){this.evs=[];this.units=[];this.marks=[];this.rc={};}
+function addUnit(W,kind,rock){var c=W.rc[rock]=(W.rc[rock]||0)+1,f=[1,0.86,1.07,0.93][(c-1)%4];
+  var b=ROCK[rock].rgb.map(function(v){return Math.min(255,Math.round(v*f))});
+  var d=kind==='ig'?[226,150,126]:b.map(function(v){return Math.round(v*0.6)});
+  W.units.push({kind:kind,rock:rock,rgb:b,drk:d,fossil:null,clastsOf:[]});return W.units.length-1;}
+function addMark(W,kind){W.marks.push({kind:kind});return W.marks.length;}
+
+/* 建立事件（把需要的參數算好存起來，重播時結果一樣） */
+function makeEv(W,S,type,o,R){
+  var sf=surface(S),top=minArr(sf),ev={t:type},x;
+  if(type==='dep'){
+    ev.rock=o.rock;ev.uid=addUnit(W,'sed',o.rock);var u=W.units[ev.uid];
+    ev.T=Math.round(top>=GH?GH-o.thick:top-o.thick);
+    if(o.fossil){var tries=0;do{x=Math.round(GW*(0.14+0.72*R()));tries++;}while(tries<60&&Math.min(sf[x],GH)-ev.T<22);
+      var bot=Math.min(sf[x],GH);u.fossil={type:o.fossil,u:x,v:ev.T+(bot-ev.T)*0.5};}
+    if(o.rock==='cg'&&top<GH){ev.clasts=[];
+      for(var xx=16+R()*24;xx<GW-16;xx+=32+R()*40){x=Math.round(xx);var sy=sf[x];if(sy>=GH-5)continue;var su=S.U[(sy+3)*GW+x];if(su<0)continue;
+        var rx=5+R()*5,ry=3.2+R()*2.6,cy=sy-ry-0.3;if(cy-ry<ev.T+2)continue;
+        ev.clasts.push({x:x,y:cy,rx:rx,ry:ry,src:su});if(u.clastsOf.indexOf(su)<0)u.clastsOf.push(su);}}
+  }else if(type==='tilt'){ev.ang=o.ang;ev.dir=o.dir;}
+  else if(type==='fold'){ev.amp=o.amp;ev.lam=o.lam;ev.ph=o.ph;}
+  else if(type==='fault'){ev.kind=o.kind;ev.s=o.s;ev.dip=o.dip||60;ev.D=o.D||30;ev.y0=top;ev.x0=o.x0;ev.mid=addMark(W,'fault');}
+  else if(type==='dike'){ev.uid=addUnit(W,'ig','ig');ev.x0=o.x0;ev.sl=o.sl||0;ev.w=o.w||8;ev.ph=o.ph||0;}
+  else if(type==='eros'){ev.E=o.E;ev.a=o.a==null?3.5:o.a;ev.per=o.per||24;ev.ph=o.ph||0;ev.mid=addMark(W,'eros');}
+  W.evs.push(ev);return ev;}
+
+/* 逆向取樣：新位置 (x,y) 的岩石來自舊位置 */
+function remap(src,dst,fn){var o=[0,0],sU=src.U,sPU=src.PU,sPV=src.PV,sMK=src.MK,sMT=src.MT,U=dst.U,PU=dst.PU,PV=dst.PV,MK=dst.MK,MT=dst.MT;
+  for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){var i=y*GW+x,j,du=0,dv=0;
+    if(!fn(x,y,o)){j=i;}else{var sx=Math.round(o[0]),sy=Math.round(o[1]);
+      if(sy<0){U[i]=-1;MK[i]=0;MT[i]=0;continue;}
+      if(sx<0){du=sx;sx=0;}else if(sx>=GW){du=sx-GW+1;sx=GW-1;}
+      if(sy>=GH){dv=sy-GH+1;sy=GH-1;}
+      j=sy*GW+sx;}
+    U[i]=sU[j];PU[i]=sPU[j]+du;PV[i]=sPV[j]+dv;MK[i]=(du||dv)?0:sMK[j];MT[i]=sMT[j];}}
+
+/* 套用事件，p＝進度 0～1 */
+function applyEv(W,ev,src,dst,p){var x,y,i,sf,top;
+  if(ev.t==='dep'){copyState(src,dst);sf=surface(src);var lo=maxArr(sf),L=Math.ceil(lo+(ev.T-lo)*p),U=dst.U;
+    for(y=Math.max(0,L);y<GH;y++)for(x=0;x<GW;x++){i=y*GW+x;if(U[i]<0){U[i]=ev.uid;dst.PU[i]=x;dst.PV[i]=y;dst.MK[i]=0;dst.MT[i]=0;}}
+    if(ev.clasts)ev.clasts.forEach(function(c){for(var yy=Math.floor(c.y-c.ry);yy<=Math.ceil(c.y+c.ry);yy++){if(yy<L||yy<0||yy>=GH)continue;
+      for(var xx=Math.floor(c.x-c.rx);xx<=Math.ceil(c.x+c.rx);xx++){if(xx<0||xx>=GW)continue;var dx=(xx-c.x)/c.rx,dy=(yy-c.y)/c.ry;if(dx*dx+dy*dy>1)continue;
+        var k=yy*GW+xx;if(src.U[k]>=0)continue;dst.U[k]=c.src;dst.PU[k]=xx+3000;dst.PV[k]=yy;}}});
+  }else if(ev.t==='tilt'){var t=Math.tan(ev.ang*p*Math.PI/180)*ev.dir,cx=GW/2;
+    remap(src,dst,function(x,y,o){o[0]=x;o[1]=y+(x-cx)*t;return true;});
+  }else if(ev.t==='fold'){var A=ev.amp*p,k2=2*Math.PI/ev.lam;
+    remap(src,dst,function(x,y,o){o[0]=x;o[1]=y+A*Math.sin(x*k2+ev.ph);return true;});
+  }else if(ev.t==='fault'){var th=ev.dip*Math.PI/180,tn=Math.tan(th),sn=Math.sin(th),sg=ev.kind==='normal'?1:-1,
+      ddx=sg*ev.D*p*ev.s*Math.cos(th),ddy=sg*ev.D*p*sn;
+    remap(src,dst,function(x,y,o){var xp=ev.x0+ev.s*(y-ev.y0)/tn;if(ev.s*(x-xp)>0){o[0]=x-ddx;o[1]=y-ddy;return true;}return false;});
+    for(y=0;y<GH;y++){var xp=ev.x0+ev.s*(y-ev.y0)/tn,x1=Math.max(0,Math.floor(xp-3)),x2=Math.min(GW-1,Math.ceil(xp+3));
+      for(x=x1;x<=x2;x++){i=y*GW+x;if(dst.U[i]>=0&&Math.abs(x-xp)*sn<1.3)dst.MK[i]=ev.mid;}}
+  }else if(ev.t==='dike'){copyState(src,dst);sf=surface(src);top=minArr(sf);if(top>=GH)return;var lev=GH-p*(GH-top+2);
+    for(y=Math.max(0,Math.floor(lev));y<GH;y++){var xc=ev.x0+(GH-y)*ev.sl,w=ev.w+1.6*Math.sin(y/17+ev.ph)+0.8*Math.sin(y/5.3+ev.ph*2);
+      for(x=Math.max(0,Math.floor(xc-w-6));x<=Math.min(GW-1,Math.ceil(xc+w+6));x++){i=y*GW+x;if(src.U[i]<0)continue;var d=Math.abs(x-xc);
+        if(d<=w){dst.U[i]=ev.uid;dst.PU[i]=x;dst.PV[i]=y;dst.MK[i]=0;dst.MT[i]=0;}else if(d<=w+6&&src.U[i]!==ev.uid)dst.MT[i]=1;}}
+  }else if(ev.t==='eros'){copyState(src,dst);sf=surface(src);top=minArr(sf);if(top>=GH)return;
+    for(x=0;x<GW;x++){var cut=ev.E+ev.a*Math.sin(x/ev.per+ev.ph),Lc=top+(cut-top)*p;
+      for(y=0;y<Lc&&y<GH;y++){i=y*GW+x;if(dst.U[i]>=0){dst.U[i]=-1;dst.MK[i]=0;dst.MT[i]=0;}}}
+    if(p>=1)for(x=0;x<GW;x++){y=0;while(y<GH&&dst.U[y*GW+x]<0)y++;for(var k=0;k<3&&y+k<GH;k++){i=(y+k)*GW+x;if(dst.U[i]>=0)dst.MK[i]=ev.mid;}}
+  }}
+
+function rebuild(W){var S=newState(),T=newState();W.evs.forEach(function(ev){applyEv(W,ev,S,T,1);var t=S;S=T;T=t;});return S;}
+
+/* ---------- 代號位置 ---------- */
+function farFrom(taken,p,d){for(var i=0;i<taken.length;i++)if(Math.hypot(taken[i].x-p.x,taken[i].y-p.y)<d)return false;return true;}
+function unitLabel(S,uid,taken,narrow){var U=S.U,MK=S.MK,best=null,bs=-1e9;
+  function is(i){return U[i]===uid&&!MK[i];}
+  for(var x=22;x<GW-22;x+=5){var y=0;
+    while(y<GH){if(!is(y*GW+x)){y++;continue;}var y1=y;while(y<GH&&is(y*GW+x))y++;var len=y-y1;if(len<20)continue;
+      var yc=(y1+y)>>1;if(yc<16||yc>GH-16)continue;var l=0;while(l<70&&x-l>0&&is(yc*GW+x-l))l++;var r=0;while(r<70&&x+r<GW-1&&is(yc*GW+x+r))r++;
+      if(narrow){if(l+r<8)continue;var sc=Math.min(len/2,30);}else{if(Math.min(len/2,l,r)<10)continue;sc=Math.min(len/2,24)+Math.min(l,r)/6;}
+      for(var t=0;t<taken.length;t++){var dd=Math.hypot(taken[t].x-x,taken[t].y-yc);if(dd<44)sc-=(44-dd)*1.5;}
+      sc-=Math.abs(x-GW/2)/GW*5;
+      if(sc>bs){bs=sc;best={x:x,y:yc};}}}
+  return best&&bs>-20?best:null;}
+function markLabel(S,mid,kind,taken){var xs=[],ys=[],i;for(i=0;i<N;i++)if(S.MK[i]===mid){xs.push(i%GW);ys.push((i/GW)|0);}
+  if(xs.length<(kind==='fault'?25:120))return null;
+  var idx=xs.map(function(_,k){return k}),fr=[.5,.38,.62,.28,.72,.2,.8,.12,.88],n=idx.length;
+  if(kind==='fault')idx.sort(function(a,b){return ys[a]-ys[b]});else idx.sort(function(a,b){return xs[a]-xs[b]});
+  var order=kind==='fault'?fr:[.1,.9,.3,.7,.5,.2,.8,.4,.6];
+  for(var f=0;f<order.length;f++){var j=idx[Math.floor(order[f]*(n-1))];
+    var cands=kind==='fault'?[{x:xs[j]+18,y:ys[j]},{x:xs[j]-18,y:ys[j]}]:[{x:xs[j],y:ys[j]+1}];
+    for(var c=0;c<cands.length;c++){var p=cands[c];if(p.x>14&&p.x<GW-14&&p.y>14&&p.y<GH-14&&farFrom(taken,p,32))return p;}}
+  return null;}
+function calcLabels(S,W,upTo){var out=[],taken=[],miss=false,order=[],i;
+  for(i=0;i<upTo&&i<W.evs.length;i++)if(W.evs[i].label)order.push(i);
+  var rank={dep:0,dike:1,fault:2,eros:3};order.sort(function(a,b){return rank[W.evs[a].t]-rank[W.evs[b].t]||a-b});
+  order.forEach(function(k){var ev=W.evs[k],p=(ev.t==='dep'||ev.t==='dike')?unitLabel(S,ev.uid,taken,ev.t==='dike'):markLabel(S,ev.mid,ev.t,taken);
+    if(p){p.txt=ev.label;p.k=k;out.push(p);taken.push(p);}else miss=true;});
+  out.missing=miss;return out;}
+function findFossil(S,uid,f){var U=S.U,best=1e9,bi=-1;for(var i=0;i<N;i++){if(U[i]!==uid)continue;var du=S.PU[i]-f.u,dv=S.PV[i]-f.v,d=du*du+dv*dv;if(d<best){best=d;bi=i;}}
+  return best<30?{x:bi%GW,y:(bi/GW)|0}:null;}
+
+/* ---------- 繪圖 ---------- */
+var SKY=[];for(var yy=0;yy<GH;yy++){var t=yy/GH;SKY.push([Math.round(196+40*t),Math.round(224+20*t),Math.round(242+8*t)]);}
+function pat(r,u,v){var h,cu,cv;
+  switch(r){
+  case 'ss':cu=Math.floor(u/6);cv=Math.floor(v/6);h=hash(cu,cv);if(h>0.55)return false;
+    return Math.abs(u-(cu*6+1+h*6.5))<0.9&&Math.abs(v-(cv*6+1+((h*13.7)%1)*3.5))<0.9;
+  case 'sh':cv=Math.floor(v/6);if(v-cv*6>=1.1)return false;return mod(u+cv*7,16)<10;
+  case 'ls':cv=Math.floor(v/9);if(v-cv*9<1.1)return true;return mod(u+(cv&1)*10,20)<1.1;
+  case 'cg':cu=Math.floor(u/13);cv=Math.floor(v/11);h=hash(cu,cv);var cx=cu*13+6.5+(h-0.5)*4,cy=cv*11+5.5+(((h*7.3)%1)-0.5)*3,d=Math.hypot(u-cx,v-cy);return Math.abs(d-(3+h*1.5))<0.85;
+  case 'ig':return hash(Math.floor(u/3),Math.floor(v/3))<0.2;}
+  return false;}
+function drawFossil(c,type,x,y){c.save();c.translate(x,y);c.lineWidth=1.4;c.strokeStyle='#2e2418';c.fillStyle='#f6f0e2';var k;
+  if(type==='tri'){c.beginPath();c.ellipse(0,1,7.5,10,0,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(-2.6,-8);c.lineTo(-2.6,10);c.moveTo(2.6,-8);c.lineTo(2.6,10);for(k=-4;k<=8;k+=3){c.moveTo(-7,k);c.lineTo(7,k);}c.lineWidth=1;c.stroke();
+    c.beginPath();c.ellipse(0,-6,8,4.5,0,Math.PI,0);c.lineWidth=1.4;c.fill();c.stroke();}
+  else if(type==='amm'){c.beginPath();c.arc(0,0,10,0,7);c.fill();c.stroke();c.beginPath();for(k=0;k<=4.4*Math.PI;k+=0.15){var r=1.2+8.4*k/(4.4*Math.PI);var px=Math.cos(k)*r,py=Math.sin(k)*r;if(k===0)c.moveTo(px,py);else c.lineTo(px,py);}c.stroke();
+    c.beginPath();for(k=0;k<12;k++){var a=k*Math.PI/6;c.moveTo(Math.cos(a)*6.5,Math.sin(a)*6.5);c.lineTo(Math.cos(a)*9.6,Math.sin(a)*9.6);}c.lineWidth=0.9;c.stroke();}
+  else{c.beginPath();c.ellipse(0,0,9,8,0,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(0,0,5,4.4,0,0,7);c.stroke();c.beginPath();for(k=0;k<10;k++){var b=k*Math.PI/5;c.moveTo(Math.cos(b)*5,Math.sin(b)*4.4);c.lineTo(Math.cos(b)*9,Math.sin(b)*8);}c.lineWidth=0.9;c.stroke();}
+  c.restore();}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+function View(id,W){this.cv=$(id);this.ctx=this.cv.getContext('2d');this.img=this.ctx.createImageData(GW,GH);this.S=newState();this.pre=newState();this.W=W;this.tok=0;}
+View.prototype.draw=function(o){o=o||{};var S=this.S,U=S.U,PU=S.PU,PV=S.PV,MK=S.MK,MT=S.MT,d=this.img.data,units=this.W.units,marks=this.W.marks,sea=o.sea==null?-1:o.sea,c=this.ctx;
+  for(var y=0;y<GH;y++){var sk=SKY[y];for(var x=0;x<GW;x++){var i=y*GW+x,k=i*4,u=U[i],r,g,b;
+    if(u<0){if(sea>=0&&y>=sea){r=150;g=196;b=224;}else{r=sk[0];g=sk[1];b=sk[2];}}
+    else{var mk=MK[i];
+      if(mk){if(marks[mk-1].kind==='fault'){r=22;g=20;b=18;}else{r=150;g=52;b=20;}}
+      else if((x<GW-1&&U[i+1]!==u)||(y<GH-1&&U[i+GW]!==u)||(x>0&&U[i-1]<0)||(y>0&&U[i-GW]<0)){r=58;g=46;b=38;}
+      else{var un=units[u],cc=pat(un.rock,PU[i],PV[i])?un.drk:un.rgb;r=cc[0];g=cc[1];b=cc[2];
+        if(MT[i]){r=r*0.6+88*0.4;g=g*0.6+38*0.4;b=b*0.6+30*0.4;}}}
+    d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255;}}
+  c.putImageData(this.img,0,0);
+  var self=this;
+  units.forEach(function(un,uid){if(!un.fossil)return;var p=findFossil(S,uid,un.fossil);if(p)drawFossil(c,un.fossil.type,p.x,p.y);});
+  if(o.prev)drawPreview(c,S,o.prev);
+  if(o.labels)o.labels.forEach(function(L){var hl=o.hl&&o.hl.indexOf(L.k)>=0;
+    if(hl){c.beginPath();c.arc(L.x,L.y,19,0,7);c.lineWidth=4;c.strokeStyle='#e76f51';c.stroke();}
+    c.beginPath();c.arc(L.x,L.y,13,0,7);c.fillStyle=hl?'#fde8e1':'#fff';c.fill();c.lineWidth=2;c.strokeStyle='#1d2a30';c.stroke();
+    c.fillStyle='#1d2a30';c.font='700 16px "Noto Sans TC","PingFang TC",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(L.txt,L.x,L.y+1);});
+  if(o.cap){c.font='700 18px "Noto Sans TC","PingFang TC",sans-serif';var w=c.measureText(o.cap).width+28;rr(c,12,12,w,38,9);c.fillStyle='rgba(14,26,43,.82)';c.fill();
+    c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.fillText(o.cap,26,32);}
+  if(o.empty){c.font='700 22px "Noto Sans TC","PingFang TC",sans-serif';c.fillStyle='#4b6670';c.textAlign='center';c.textBaseline='middle';
+    c.fillText('從左邊選擇事件，開始一層一層建造地層',GW/2,GH/2-14);c.font='16px "Noto Sans TC","PingFang TC",sans-serif';c.fillText('第一步通常是「沉積」',GW/2,GH/2+18);}
+  if(o.msg){c.font='700 20px "Noto Sans TC","PingFang TC",sans-serif';c.fillStyle='#4b6670';c.textAlign='center';c.textBaseline='middle';c.fillText(o.msg,GW/2,GH/2);}
+};
+function drawPreview(c,S,pv){var top=minArr(surface(S));if(top>=GH)return;c.save();c.setLineDash([8,6]);c.lineWidth=3;c.strokeStyle='#e76f51';
+  if(pv.t==='fault'){var tn=Math.tan(60*Math.PI/180);c.beginPath();c.moveTo(pv.x0,top-10);c.lineTo(pv.x0+pv.s*(GH-top+10)/tn,GH);c.stroke();}
+  else{c.strokeRect(pv.x0-9,top-6,18,GH-top+10);}
+  c.restore();}
+
+/* 依序播放事件動畫 */
+function animate(view,evs,opts,done){var tok=++view.tok,k=0;
+  function next(){if(tok!==view.tok)return;if(k>=evs.length){if(done)done();return;}
+    var ev=evs[k];copyState(view.S,view.pre);var t0=null,dur=DUR[ev.t];
+    function fr(now){if(tok!==view.tok)return;if(t0===null)t0=now;var raw=Math.min(1,(now-t0)/dur),p=raw<1?ease(raw):1;
+      applyEv(view.W,ev,view.pre,view.S,p);
+      view.draw({cap:opts.cap?opts.cap(ev):null,sea:(ev.t==='dep'&&raw<1)?ev.T-26:null,labels:(raw>=1&&opts.labels)?opts.labels(ev):null});
+      if(raw<1)requestAnimationFrame(fr);else{k++;setTimeout(next,opts.gap==null?380:opts.gap);}}
+    requestAnimationFrame(fr);}
+  next();}
+
+/* ---------- 文字 ---------- */
+function evName(ev){switch(ev.t){case 'dep':return ROCK[ev.rock].name+'層';case 'fault':return ev.kind==='normal'?'正斷層':'逆斷層';
+  case 'dike':return '岩脈（岩漿侵入）';case 'eros':return '侵蝕面（不整合）';case 'tilt':return '地層傾斜';case 'fold':return '地層褶皺';}return '';}
+function cardText(ev,W){var t=evName(ev);if(ev.t==='dep'){var f=W.units[ev.uid].fossil;if(f)t+='（含'+FOS[f.type].name+'）';}return t;}
+function refName(ev){switch(ev.t){case 'dep':return '地層 '+ev.label;case 'fault':return '斷層 '+ev.label;case 'dike':return '岩脈 '+ev.label;
+  case 'eros':return '侵蝕面 '+ev.label;case 'tilt':return '「地層傾斜」';case 'fold':return '「地層褶皺」';}return '';}
+function capText(ev,W){var L=ev.label?ev.label+' ':'';switch(ev.t){
+  case 'dep':var f=W.units[ev.uid].fossil;return '沉積：'+L+ROCK[ev.rock].name+'層'+(f?'，埋入'+FOS[f.type].name+'化石':'')+(ev.clasts&&ev.clasts.length?'，包進下方岩層的碎塊':'');
+  case 'fault':return '斷層 '+L+'形成：'+(ev.kind==='normal'?'正斷層，上盤往下滑':'逆斷層，上盤往上推');
+  case 'dike':return '岩漿侵入，形成岩脈 '+L+'，旁邊岩石被烤成接觸變質帶';
+  case 'eros':return '地層抬升、遭到侵蝕，形成侵蝕面 '+L;
+  case 'tilt':return '地殼變動：地層傾斜';case 'fold':return '地殼受擠壓：地層褶皺';}return '';}
+function chipHTML(ev,W){var bg,fg='#1b1b1b',t=ev.label||'';
+  if(ev.t==='dep'||ev.t==='dike')bg='rgb('+W.units[ev.uid].rgb.join(',')+')';
+  if(ev.t==='dike')fg='#fff';
+  if(ev.t==='fault'){bg='#222';fg='#fff';}if(ev.t==='eros'){bg='#96341a';fg='#fff';}
+  if(ev.t==='tilt'){bg='#e1ece9';t='⟋';}if(ev.t==='fold'){bg='#e1ece9';t='∿';}
+  return '<span class="sw" style="background:'+bg+';color:'+fg+'">'+t+'</span>';}
+
+/* 圖例 */
+(function(){var h='';[['ss','砂岩'],['sh','頁岩'],['ls','石灰岩'],['cg','礫岩'],['ig','岩脈（火成岩）']].forEach(function(a){h+='<span><i style="background:rgb('+ROCK[a[0]].rgb.join(',')+')"></i>'+a[1]+'</span>';});
+  h+='<span><i style="background:rgb(150,92,72)"></i>接觸變質帶</span><span><i style="background:#161412;height:3px;vertical-align:3px"></i>斷層</span><span><i style="background:#96341a;height:4px;vertical-align:3px"></i>侵蝕面</span>';
+  h+='<span>化石：三葉蟲（古生代）、菊石（中生代）、貨幣蟲（新生代）</span>';$('legend').innerHTML=h;})();
+
+/* =====================================================
+   模式一：自由建構
+   ===================================================== */
+var SB={W:new World(),busy:false,lab:true};
+SB.view=new View('sbCv',SB.W);
+var sbOpt={rock:'ss',th:45,fos:'',fs:1};
+function optGroup(attr,key,num){qa('[data-'+attr+']').forEach(function(b){b.onclick=function(){qa('[data-'+attr+']').forEach(function(x){x.classList.toggle('on',x===b)});
+  var v=b.dataset[attr];sbOpt[key]=num?+v:v;if(attr==='fs')sbPreview({t:'fault'});};});}
+optGroup('rock','rock');optGroup('th','th',true);optGroup('fos','fos');optGroup('fs','fs',true);
+var SB_TIP='從左邊選事件，一步一步建造地層；下方時間軸會記錄發生的先後順序。可以先試試：沉積 3 層 → 斷層 → 侵蝕 → 再沉積。';
+function sbMsg(t,bad){var m=$('sbMsg');m.innerHTML=t||SB_TIP;m.className='msg'+(bad?' bad':'');}
+function sbLetters(){var n=0;SB.W.evs.forEach(function(ev){if(ev.t==='tilt'||ev.t==='fold'){ev.label='';return;}ev.label=String.fromCharCode(65+n);n++;});}
+function sbLabels(){return SB.lab?calcLabels(SB.view.S,SB.W,SB.W.evs.length):null;}
+function sbRedraw(extra){var o={labels:sbLabels(),empty:!SB.W.evs.length};if(extra)for(var k in extra)o[k]=extra[k];SB.view.draw(o);sbTimeline();}
+function sbTimeline(){var h='';SB.W.evs.forEach(function(ev,i){if(i)h+='<span class="arr">→</span>';
+  h+='<span class="tchip"><span class="no">'+(i+1)+'</span>'+chipHTML(ev,SB.W)+cardText(ev,SB.W)+'</span>';});
+  $('sbTl').innerHTML=h||'<span class="muted">事件時間軸（還沒有事件）</span>';}
+function sbAdd(type,o){
+  if(SB.busy){SB.view.tok++;SB.busy=false;SB.view.S=rebuild(SB.W);}
+  if(SB.W.evs.length>=14){sbMsg('最多 14 個事件。可以按「復原」或「清除重來」。',true);return;}
+  var S=SB.view.S,sf=surface(S),top=minArr(sf),has=top<GH;
+  if(type!=='dep'&&!has){sbMsg('還沒有地層喔，先按「＋ 沉積」堆積一些地層吧。',true);return;}
+  var warn='';
+  if(type==='dep'&&!has)o={rock:o.rock,thick:o.thick+170,fossil:o.fossil};
+  if(type==='dep'){if(has&&top-o.thick<30){sbMsg('上方空間不夠了。先「侵蝕」把地層削低，再繼續沉積。',true);return;}
+    if(o.fossil){var e=FOS[o.fossil].era,bad=null;SB.W.units.forEach(function(un,uid){if(un.fossil&&FOS[un.fossil.type].era>e&&findFossil(S,uid,un.fossil))bad=un.fossil.type;});
+      if(bad)warn='注意：下方地層已經有'+FOS[bad].name+'（'+FOS[bad].eraName+'），上方卻放了比較古老的'+FOS[o.fossil].name+'（'+FOS[o.fossil].eraName+'）。這不符合<b>化石層序</b>，除非地層曾經倒轉。';}
+    if(o.rock==='cg'&&has)warn=warn||'礫岩沉積時，會把下方岩層被侵蝕下來的碎塊包進去（<b>包含定律</b>）。';}
+  if(type==='eros'){var med=medianSurf(sf);o={E:Math.min(med+o.depth,GH-12),a:3.5,per:18+R()*12,ph:R()*6};}
+  var ev=makeEv(SB.W,S,type,o,R);sbLetters();SB.busy=true;sbTimeline();
+  sbMsg(warn||capText(ev,SB.W)+'。',!!warn&&warn.indexOf('注意')===0);
+  animate(SB.view,[ev],{cap:function(e){return capText(e,SB.W);},gap:0},function(){SB.busy=false;sbRedraw();});}
+$('aDep').onclick=function(){sbAdd('dep',{rock:sbOpt.rock,thick:sbOpt.th,fossil:sbOpt.fos});};
+qa('[data-tilt]').forEach(function(b){b.onclick=function(){sbAdd('tilt',{ang:12,dir:+b.dataset.tilt});};});
+$('aFold').onclick=function(){sbAdd('fold',{amp:34,lam:560,ph:0});};
+qa('[data-fault]').forEach(function(b){b.onclick=function(){sbAdd('fault',{kind:b.dataset.fault,s:sbOpt.fs,dip:60,D:30,x0:GW*$('fX').value/100});};});
+$('aDike').onclick=function(){sbAdd('dike',{x0:GW*$('kX').value/100,sl:0.03,w:8,ph:R()*6});};
+qa('[data-er]').forEach(function(b){b.onclick=function(){sbAdd('eros',{depth:+b.dataset.er});};});
+var pvTimer=null;
+function sbPreview(pv){if(SB.busy||!SB.W.evs.length)return;if(pv.t==='fault'){pv.x0=GW*$('fX').value/100;pv.s=sbOpt.fs;}else pv.x0=GW*$('kX').value/100;
+  sbRedraw({prev:pv});clearTimeout(pvTimer);pvTimer=setTimeout(function(){if(!SB.busy)sbRedraw();},2200);}
+$('fX').oninput=function(){sbPreview({t:'fault'});};$('kX').oninput=function(){sbPreview({t:'dike'});};
+$('gFault').onmouseenter=function(){sbPreview({t:'fault'});};$('gDike').onmouseenter=function(){sbPreview({t:'dike'});};
+$('sbLab').onclick=function(){SB.lab=!SB.lab;this.classList.toggle('on',SB.lab);if(!SB.busy)sbRedraw();};
+$('sbUndo').onclick=function(){SB.view.tok++;SB.busy=false;var ev=SB.W.evs.pop();if(!ev){sbRedraw();return;}
+  if(ev.uid!=null){var un=SB.W.units.pop();SB.W.rc[un.rock]--;}if(ev.mid)SB.W.marks.pop();
+  sbLetters();SB.view.S=rebuild(SB.W);sbRedraw();sbMsg('已復原上一步。');};
+$('sbClear').onclick=function(){SB.view.tok++;SB.busy=false;SB.W=new World();SB.view.W=SB.W;SB.view.S=newState();sbRedraw();sbMsg();};
+$('sbPlay').onclick=function(){if(!SB.W.evs.length)return;SB.view.tok++;SB.busy=true;SB.view.S=newState();sbMsg('從頭播放這個剖面的形成過程……');
+  animate(SB.view,SB.W.evs.slice(),{cap:function(e){return '第 '+(SB.W.evs.indexOf(e)+1)+' 步　'+capText(e,SB.W);},labels:function(e){return SB.lab?calcLabels(SB.view.S,SB.W,SB.W.evs.indexOf(e)+1):null;}},
+    function(){SB.busy=false;sbRedraw();sbMsg('播放完畢。');});};
+sbMsg();sbRedraw();
+
+/* =====================================================
+   模式二：解謎挑戰
+   ===================================================== */
+var PZ={level:1,W:null,score:0,streak:0,best:0,tries:0,done:false,busy:false};
+PZ.view=new View('pzCv',new World());
+var POOL='ABCDEGHJKLMNPRSTUW'.split('');
+var TPL1=['dddF','ddFd','dddFd','ddFdd'];
+var TPL2=['dddKdF','ddFdKd','dddFKd','dddTEdd','ddKdTEd','dddTEdK','ddFKdd','ddKFdd','ddTEdKd','dddTEdF'];
+var NEXT={d:'dFKTGE',c:'dFKTGE',F:'dKE',K:'dFE',T:'E',G:'E',E:'dc'};
+function tokOK(s){if(s[0]!=='d')return false;for(var i=1;i<s.length;i++){if(NEXT[s[i-1]].indexOf(s[i])<0)return false;if(s[i]==='c'&&s[i-1]!=='E')return false;}return 'dcFK'.indexOf(s[s.length-1])>=0;}
+function tokHard(){var base='dd'+(R()<.5?'d':''),blocks=shuffle(['F','K',(R()<.5?'T':'G')+'Ec']);if(R()<.4)blocks.splice(Math.floor(R()*(blocks.length+1)),0,'Ed');
+  var s=base;blocks.forEach(function(b){var last=s[s.length-1];if((b[0]==='T'||b[0]==='G')&&'dc'.indexOf(last)<0)s+='d';if(b[0]==='E'&&last==='E')s+='d';s+=b;if(R()<.55)s+='d';});return s;}
+function tokens(lv){for(var i=0;i<50;i++){var s=lv===1?pick(TPL1):lv===2?pick(TPL2):tokHard();if(!tokOK(s))continue;if(lv===3&&(s.length<8||s.length>11))continue;return s;}return 'dddF';}
+function featTest(ev){if(ev.t==='dep'||ev.t==='dike'){var id=ev.uid;return function(S,i){return S.U[i]===id};}var m=ev.mid;return function(S,i){return S.MK[i]===m};}
+function adjacent(S,a,b){var fa=featTest(a),fb=featTest(b),cnt=0;
+  for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){var i=y*GW+x;if(!fa(S,i))continue;
+    for(var dy=-2;dy<=2;dy++){var yy=y+dy;if(yy<0||yy>=GH)continue;for(var dx=-2;dx<=2;dx++){var xx=x+dx;if(xx<0||xx>=GW)continue;if(fb(S,yy*GW+xx)&&++cnt>=8)return true;}}}
+  return false;}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shufR(a,R){for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function buildPuzzle(s,lv,seed,extra){var R=rng(seed),W=new World(),S=newState(),T=newState(),n=s.length,depLeft=(s.match(/[dc]/g)||[]).length,lastTh=40,lastRock='',fos={},k;
+  if(lv===3){var di=[];for(k=1;k<n;k++)if(s[k]==='d')di.push(k);var nf=Math.min(di.length,R()<.5?2:3);
+    var ch=shufR(di.slice(),R).slice(0,nf).sort(function(a,b){return a-b}),er=shufR([0,1,2],R).slice(0,nf).sort();ch.forEach(function(ci,j){fos[ci]=['tri','amm','num'][er[j]];});}
+  for(k=0;k<n;k++){var c=s[k],pv=s[k-1],sf=surface(S),top=minArr(sf),o,ev,tn;
+    if(c==='d'||c==='c'){var th;var r1=R();if(top>=GH)th=72+r1*30+extra;else{th=Math.min(40+r1*26,(top+extra-30)/depLeft);if(th<22)return null;}
+      var rs=['ss','sh','ls'].filter(function(r){return r!==lastRock}),rock=c==='c'?'cg':rs[Math.floor(R()*rs.length)];lastRock=rock;
+      ev=makeEv(W,S,'dep',{rock:rock,thick:th,fossil:fos[k]||''},R);depLeft--;lastTh=th;}
+    else if(c==='F'){o={kind:R()<.5?'normal':'reverse',s:R()<.5?1:-1,dip:55+R()*10,D:24+R()*14};tn=Math.tan(o.dip*Math.PI/180);
+      if(pv==='K'){var dk=W.evs[W.evs.length-1],ym=(top+GH)/2,xc=dk.x0+(GH-ym)*dk.sl;o.x0=xc-o.s*(ym-top)/tn;
+        if(o.x0<GW*.12||o.x0>GW*.88){o.s=-o.s;o.x0=xc-o.s*(ym-top)/tn;}if(o.x0<GW*.12||o.x0>GW*.88)return null;}
+      else o.x0=GW*(0.28+0.44*R());
+      ev=makeEv(W,S,'fault',o,R);}
+    else if(c==='K'){o={sl:(R()-.5)*.1,w:6+R()*3,ph:R()*6};
+      if(pv==='F'){var f=W.evs[W.evs.length-1],ym2=(top+GH)/2,xc2=f.x0+f.s*(ym2-f.y0)/Math.tan(f.dip*Math.PI/180);if(xc2<GW*.1||xc2>GW*.9)return null;o.x0=xc2-(GH-ym2)*o.sl;}
+      else o.x0=GW*(0.15+0.7*R());
+      ev=makeEv(W,S,'dike',o,R);}
+    else if(c==='T')ev=makeEv(W,S,'tilt',{ang:9+R()*6,dir:R()<.5?1:-1},R);
+    else if(c==='G')ev=makeEv(W,S,'fold',{amp:26+R()*14,lam:420+R()*300,ph:R()*6.28},R);
+    else if(c==='E'){var E=(pv==='T'||pv==='G')?medianSurf(sf)+6+R()*10:top+lastTh*(0.35+0.2*R());
+      ev=makeEv(W,S,'eros',{E:Math.min(E,GH-40),a:2.5+R()*2,per:16+R()*14,ph:R()*6},R);}
+    applyEv(W,ev,S,T,1);var tt=S;S=T;T=tt;}
+  var ftop=minArr(surface(S));if(ftop<20)return null;
+  var L=shufR(POOL.slice(),R),li=0;W.evs.forEach(function(ev){ev.label=(ev.t==='tilt'||ev.t==='fold')?'':L[li++];});
+  var labs=calcLabels(S,W,W.evs.length);if(labs.missing)return null;
+  for(k=0;k<n-1;k++){var a=W.evs[k],b=W.evs[k+1];if(a.t==='tilt'||a.t==='fold'||b.t==='tilt'||b.t==='fold')continue;if(!adjacent(S,a,b))return null;}
+  W.units.forEach(function(un,uid){if(un.fossil&&!findFossil(S,uid,un.fossil))un.fossil=null;});
+  return {W:W,S:S,labels:labs,top:ftop};}
+function genPuzzle(lv){for(var i=0;i<300;i++){var s=tokens(lv),seed=Math.floor(Math.random()*1e9),r=buildPuzzle(s,lv,seed,0);if(!r)continue;
+    if(r.top>150){var r2=buildPuzzle(s,lv,seed,Math.round(r.top-(80+Math.random()*30)));if(r2&&r2.top>=40)r=r2;}
+    return r;}
+  return buildPuzzle('dddF',1,1,0);}
+
+var PZ_TIP='右邊每張卡片是圖中發生過的一個事件。請把卡片排成「1 ＝ 最早發生」到最晚的順序：可以<b>拖曳</b>卡片，或<b>點一張、再點另一張</b>交換位置。排好按「檢查答案」。';
+function pzMsg(h,cls){var m=$('pzMsg');m.innerHTML=h;m.className='msg'+(cls?' '+cls:'');}
+function pzScore(){$('scV').textContent=PZ.score;$('stV').textContent=PZ.streak;$('bsV').textContent=PZ.best;}
+function pzDraw(hl){PZ.view.draw({labels:PZ.labels,hl:hl||null});}
+function newPuzzle(){PZ.view.tok++;PZ.busy=true;pzMsg('出題中……');PZ.view.draw({msg:'出題中……'});$('pzList').innerHTML='';
+  setTimeout(function(){var r=genPuzzle(PZ.level);PZ.W=r.W;PZ.view.W=r.W;PZ.view.S=r.S;PZ.labels=r.labels;PZ.tries=0;PZ.done=false;PZ.busy=false;
+    buildCards();pzDraw();pzMsg(PZ_TIP);setBtns();},40);}
+function setBtns(){$('pzCheck').disabled=PZ.done||PZ.busy;$('pzShow').disabled=PZ.done||PZ.busy;}
+function buildCards(){var list=$('pzList'),n=PZ.W.evs.length,idx=[];for(var i=0;i<n;i++)idx.push(i);
+  do{shuffle(idx);}while(idx.every(function(v,i){return v===i}));
+  list.innerHTML='';idx.forEach(function(k){var ev=PZ.W.evs[k],d=document.createElement('div');d.className='ecard';d.dataset.k=k;
+    d.innerHTML='<span class="n"></span>'+chipHTML(ev,PZ.W)+'<span>'+cardText(ev,PZ.W)+'</span><span class="grip">⋮⋮</span>';list.appendChild(d);});renum();}
+function cards(){return qa('#pzList .ecard');}
+function renum(){cards().forEach(function(c,i){c.querySelector('.n').textContent=i+1;});}
+function clearMarks(){cards().forEach(function(c){c.classList.remove('hl','sel');});}
+
+/* 拖曳與點選交換 */
+(function(){var list=$('pzList'),drag=null,sel=null;
+  list.addEventListener('pointerdown',function(e){var c=e.target.closest('.ecard');if(!c||PZ.done||PZ.busy)return;e.preventDefault();
+    drag={c:c,y:e.clientY,moved:false,id:e.pointerId};try{c.setPointerCapture(e.pointerId);}catch(_){}});
+  list.addEventListener('pointermove',function(e){if(!drag)return;if(!drag.moved&&Math.abs(e.clientY-drag.y)<6)return;
+    if(!drag.moved){drag.moved=true;drag.c.classList.add('drag');if(sel){sel.classList.remove('sel');sel=null;}clearMarks();}
+    var el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest&&el.closest('.ecard');
+    if(o&&o!==drag.c&&o.parentNode===list){var r=o.getBoundingClientRect();if(e.clientY<r.top+r.height/2)list.insertBefore(drag.c,o);else list.insertBefore(drag.c,o.nextSibling);renum();}});
+  function up(){if(!drag)return;var c=drag.c;c.classList.remove('drag');
+    if(!drag.moved){if(sel&&sel!==c){var a=sel,b=c,nb=b.nextSibling===a?b:b.nextSibling;list.insertBefore(b,a);list.insertBefore(a,nb);sel.classList.remove('sel');sel=null;renum();clearMarks();}
+      else if(sel===c){c.classList.remove('sel');sel=null;}else{clearMarks();sel=c;c.classList.add('sel');}}
+    drag=null;}
+  list.addEventListener('pointerup',up);list.addEventListener('pointercancel',up);})();
+
+/* 提示 */
+function hintFor(a,b,W){var A=refName(a),B=refName(b),law,t,ua=a.uid!=null?W.units[a.uid]:null,ub=b.uid!=null?W.units[b.uid]:null;
+  var pair=a.t+'>'+b.t;
+  if(a.t==='dep'&&b.t==='dep'){
+    if(ub.clastsOf.indexOf(a.uid)>=0){law='inc';t=B+' 裡面包著 '+A+' 的碎塊。要先有 '+A+'，碎塊才能被包進 '+B+'。想一想，'+A+' 和 '+B+' 誰先形成？';}
+    else{law='sup';t=B+' 疊在 '+A+' 的上方。依照疊置定律，下面和上面的地層，哪一層先沉積？';}
+    if(ua.fossil&&ub.fossil&&FOS[ua.fossil.type].era!==FOS[ub.fossil.type].era)t+='另外，'+A+' 含'+FOS[ua.fossil.type].name+'（'+FOS[ua.fossil.type].eraName+'），'+B+' 含'+FOS[ub.fossil.type].name+'（'+FOS[ub.fossil.type].eraName+'），也可以用<button class="lawtag" data-law="fos">化石層序 ？</button>來比對。';}
+  else if(pair==='dep>fault'){law='cut';t=A+' 被'+B+'切斷、錯開了。被切過的岩層和切過它的斷層，誰比較老？';}
+  else if(pair==='fault>dep'){law='cut';t=A+' 沒有切到 '+B+'，'+B+' 完整地蓋在斷層上面。所以斷層發生在 '+B+' 沉積之前，還是之後？';}
+  else if(pair==='dep>dike'){law='cut';t=B+' 穿過了 '+A+'，旁邊還有被岩漿烤過的接觸變質帶。岩漿要侵入，'+A+' 是不是得先存在？';}
+  else if(pair==='dike>dep'){law='cut';t=A+' 沒有穿過 '+B+'，岩脈的頂端被 '+B+' 蓋住了。岩脈和 '+B+' 誰先出現？';}
+  else if(pair==='fault>dike'){law='cut';t=B+' 把'+A+'截斷了（斷層線到岩脈就斷掉）。誰切過誰，誰就比較年輕。';}
+  else if(pair==='dike>fault'){law='cut';t=B+' 把'+A+'錯開了。誰切過誰，誰就比較年輕。';}
+  else if(b.t==='tilt'||b.t==='fold'){law='hor';t=A+' 沉積時應該是水平的，現在卻'+(b.t==='tilt'?'傾斜':'彎曲')+'了。所以'+B+'發生在 '+A+' 沉積之前，還是之後？';}
+  else if(b.t==='eros'&&(a.t==='tilt'||a.t==='fold')){law='unc';t=B+' 把已經'+(a.t==='tilt'?'傾斜':'彎曲')+'的地層削平了。地層要先變形，才會被削成這樣嗎？';}
+  else if(pair==='dep>eros'){law='unc';t=B+' 削掉了 '+A+' 的上半部。要先有 '+A+'，才有東西可以被侵蝕。';}
+  else if(pair==='eros>dep'){law='unc';t=B+' 沉積在 '+A+' 的上方，'+A+' 是一個不整合面。侵蝕和 '+B+' 沉積，誰先？';
+    if(ub.clastsOf.length)t+=B+' 裡還包著下方岩層的碎塊（<button class="lawtag" data-law="inc">包含定律 ？</button>）。';}
+  else if(pair==='fault>eros'){law='unc';t=B+' 把'+A+'的上端削平了。斷層和侵蝕，誰先發生？';}
+  else if(pair==='dike>eros'){law='unc';t=B+' 把'+A+'的頂端削平了。岩脈和侵蝕，誰先發生？';}
+  else{law='sup';t='再看看 '+A+' 和 '+B+' 的位置關係。';}
+  var NM={sup:'疊置定律',hor:'原始水平定律',cut:'截切定律',inc:'包含定律',fos:'化石層序',unc:'不整合'};
+  return '<button class="lawtag" data-law="'+law+'">'+NM[law]+' ？</button> '+t;}
+
+$('pzCheck').onclick=function(){if(PZ.done||PZ.busy)return;var cs=cards(),ord=cs.map(function(c){return +c.dataset.k}),pos=[];ord.forEach(function(k,i){pos[k]=i;});clearMarks();
+  var n=ord.length,okc=0;ord.forEach(function(k,i){if(k===i)okc++;});
+  if(okc===n){var base=[0,10,20,30][PZ.level],pts=PZ.tries?Math.round(base/2):base;PZ.score+=pts;PZ.streak=PZ.tries?0:PZ.streak+1;PZ.best=Math.max(PZ.best,PZ.streak);pzScore();
+    PZ.done=true;cs.forEach(function(c){c.classList.add('ok');});
+    pzMsg('<b>答對了！+'+pts+' 分</b>'+(PZ.tries?'（答錯過一次以上，得一半分數）':'')+'　下面播放這個剖面的形成過程……','good');replay(function(){pzMsg('<b>答對了！+'+pts+' 分</b>　形成過程播放完畢，按「下一題」繼續挑戰。','good');});return;}
+  PZ.tries++;var a=null,b=null;for(var k=0;k<n-1;k++)if(pos[k+1]<pos[k]){a=PZ.W.evs[k];b=PZ.W.evs[k+1];
+    cs[pos[k]].classList.add('hl');cs[pos[k+1]].classList.add('hl');pzDraw([k,k+1]);break;}
+  pzMsg('有 <b>'+okc+'</b> / '+n+' 個位置正確。標成紅色的兩張卡片順序需要再想想：<br>'+hintFor(a,b,PZ.W),'bad');};
+$('pzShow').onclick=function(){if(PZ.done||PZ.busy)return;PZ.done=true;PZ.streak=0;pzScore();clearMarks();
+  var list=$('pzList'),cs=cards();cs.sort(function(p,q){return p.dataset.k-q.dataset.k}).forEach(function(c){list.appendChild(c);c.classList.add('rv');});renum();
+  pzMsg('右邊已經排成正確順序（這題不計分，連勝歸零）。下面播放形成過程，對照卡片看看每一步……');
+  replay(function(){pzMsg('形成過程播放完畢。按「下一題」再試一次吧！');});};
+function replay(done){PZ.busy=true;setBtns();PZ.view.S=newState();var W=PZ.W;
+  animate(PZ.view,W.evs.slice(),{cap:function(e){return '第 '+(W.evs.indexOf(e)+1)+' 步　'+capText(e,W);},labels:function(e){return calcLabels(PZ.view.S,W,W.evs.indexOf(e)+1);}},
+    function(){PZ.busy=false;setBtns();PZ.labels=calcLabels(PZ.view.S,W,W.evs.length);pzDraw();if(done)done();});}
+$('pzNext').onclick=newPuzzle;
+$('pzReset').onclick=function(){PZ.score=0;PZ.streak=0;PZ.best=0;pzScore();};
+qa('[data-lv]').forEach(function(b){b.onclick=function(){qa('[data-lv]').forEach(function(x){x.classList.toggle('on',x===b)});PZ.level=+b.dataset.lv;newPuzzle();};});
+pzScore();
+window.__strata={PZ:PZ,SB:SB,genPuzzle:genPuzzle,sbAdd:sbAdd};
+})();
+</script>
+</body>
+</html>
