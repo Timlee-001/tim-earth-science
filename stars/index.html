@@ -60,8 +60,11 @@ svg.sky{display:block;border-radius:10px;background:#0f2128}
 .kv b{color:#4b6670;font-weight:700;font-size:14px}
 .big{font-size:26px;font-weight:700}
 .ladder{display:flex;gap:6px}
-.ladder div{flex:1;border-radius:8px;border:2px solid transparent;background:#fff;text-align:center;padding:6px 0 8px;font-size:12px;color:#4b6670;line-height:16px}
-.ladder div.on{border-color:#264653;background:#e1ece9}
+.ladder>div{flex:1;border-radius:8px;border:2px solid transparent;background:#fff;text-align:center;padding:6px 0 8px;font-size:12px;color:#4b6670;line-height:16px}
+.ladder>div{cursor:pointer;transition:background .15s,border-color .15s}
+.ladder>div:hover{border-color:#aebfbb;background:#eef4f2}
+.ladder>div.on,.ladder>div.on:hover{border-color:#264653;background:#e1ece9}
+.ladder .c,.ladder .L{pointer-events:none}
 .ladder .L{font-size:22px;font-weight:700;color:#264653;line-height:30px}
 .ladder .c{width:26px;height:26px;border-radius:50%;border:1px solid #c9d6d2;box-sizing:border-box;margin:2px auto 4px}
 table.t{border-collapse:collapse;width:100%;font-size:16px;line-height:24px}
@@ -124,7 +127,7 @@ table.t th{background:#e1ece9;width:120px}
       <b>看起來</b><span id="i1C"></span>
       <b>光譜型</b><span id="i1S"></span>
     </div></div>
-    <div class="muted">光譜型：從最熱到最冷排成 O B A F G K M</div>
+    <div class="muted">光譜型：從最熱到最冷排成 O B A F G K M（點一下可以切換到該類型的溫度）</div>
     <div class="ladder" id="ladder"></div>
     <div class="card" style="border-color:#e9c46a;background:#fffaf0">
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px">想一想：紅色的星和藍色的星，哪個比較熱？</b><button class="btn sm" id="q1btn">看答案</button></div>
@@ -440,7 +443,9 @@ function draw1(){
   $('t1note').innerHTML=note;
   $('h1calc').textContent='現在的溫度：2,900,000 ÷ '+fmtN(T)+' ≈ '+fmtN(pk)+' 奈米（'+wlName(pk)+'）';
 }
-(function(){var h='';SP.forEach(function(p){var Tm=p[0]==='O'?35000:(p[0]==='M'?3200:Math.sqrt(p[1]*p[2]));h+='<div data-s="'+p[0]+'"><div class="L">'+p[0]+'</div><div class="c" style="background:'+kCol(Tm)+'"></div>'+p[3]+'</div>';});$('ladder').innerHTML=h;})();
+var SPT={O:35000,B:20000,A:9000,F:6700,G:5800,K:4500,M:3300};
+(function(){var h='';SP.forEach(function(p){var Tm=SPT[p[0]];h+='<div data-s="'+p[0]+'" role="button" tabindex="0" aria-label="'+p[0]+' 型，'+p[3]+'"><div class="L">'+p[0]+'</div><div class="c" style="background:'+kCol(Tm)+'"></div>'+p[3]+'</div>';});$('ladder').innerHTML=h;
+  qa('#ladder div[data-s]').forEach(function(d){var go=function(){t1.value=TtoSlider(SPT[d.dataset.s]);draw1();};d.onclick=go;d.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});})();
 t1.oninput=draw1;
 qa('[data-t1]').forEach(function(b){b.onclick=function(){t1.value=TtoSlider(+b.dataset.t1);draw1();}});
 $('q1btn').onclick=function(){var a=$('q1ans');a.style.display=a.style.display==='none'?'block':'none';this.textContent=a.style.display==='none'?'看答案':'收起';};
