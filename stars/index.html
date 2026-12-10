@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>恆星的顏色與一生｜Tim地科教具</title>
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="恆星的顏色與一生｜Tim地科教具">
+<meta name="description" content="Tim地科教具：恆星的顏色與一生，給教師使用的地球科學互動教具。">
+<meta property="og:type" content="website">
+<meta property="og:description" content="Tim地科教具：恆星的顏色與一生，給教師使用的地球科學互動教具。">
+<meta property="og:url" content="https://timlee-001.github.io/tim-earth-science/stars/">
+<meta property="og:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://timlee-001.github.io/tim-earth-science/og-image.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a2b}
+.dc-top{position:fixed;left:0;right:0;top:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0e1a2b;z-index:5}
+.dc-top a{color:#cfd8e3;font:500 14px/1 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.dc-top a:hover{color:#f5c451}
+#stage{position:fixed;left:0;right:0;top:36px;bottom:0;overflow:hidden}
+#root{position:absolute;left:0;top:0;width:1440px;height:860px;transform-origin:0 0;box-sizing:border-box;padding:16px;background:#e6eeec;color:#264653;font-family:"Noto Sans TC","PingFang TC",system-ui,sans-serif;display:flex;flex-direction:column;gap:12px}
+.dc-rotate{display:none;position:fixed;left:16px;right:16px;bottom:24px;padding:14px 16px;border-radius:12px;background:#18283e;color:#eef1f5;font:500 15px/1.6 "Noto Sans TC","PingFang TC",system-ui,sans-serif;text-align:center;z-index:6}
+@media (orientation:portrait) and (max-width:700px){.dc-rotate{display:block}}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2a9d8f;outline-offset:2px}
+input[type=range]{accent-color:#2a9d8f}
+.hdr{display:flex;align-items:center;gap:8px;height:40px}
+.hdr h1{margin:0 12px 0 0;font-size:30px;line-height:38px;font-weight:700;white-space:nowrap}
+.tabbtn,.btn{height:40px;padding:0 14px;box-sizing:border-box;border-radius:8px;border:1px solid #aebfbb;background:#fff;color:#264653;font-size:14px;font-weight:700;display:flex;align-items:center;white-space:nowrap}
+.tabbtn.on,.btn.on{border-color:#264653;background:#264653;color:#fff}
+.btn.big{height:44px;font-size:15px;padding:0 16px}
+.btn.sm{height:36px}
+.btn.play{background:#2a9d8f;border-color:#2a9d8f;color:#fff}
+.grow{flex-grow:1}
+.muted{font-size:13px;color:#4b6670}
+.tab{display:none;gap:12px;height:776px}
+.tab.on{display:flex}
+.panel{position:relative;box-sizing:border-box;padding:14px 16px 16px;background:#f4f8f6;border-radius:10px;box-shadow:0 1px 3px rgba(20,38,79,.2);display:flex;flex-direction:column;gap:10px;height:776px}
+.pl{width:760px}.pr{width:636px}
+.ph{display:flex;align-items:center;gap:8px;height:36px;flex-shrink:0}
+.ph h2{margin:0;font-size:19px;line-height:26px;font-weight:700;white-space:nowrap}
+svg.sky{display:block;border-radius:10px;background:#0f2128}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.note{margin:0;font-size:15px;line-height:24px}
+.help{display:none;position:absolute;inset:0;border-radius:10px;background:#f4f8f6;padding:22px 28px;box-sizing:border-box;flex-direction:column;gap:10px;overflow:auto;z-index:3}
+.help.on{display:flex}
+.help .hh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.help h3{margin:0;font-size:20px;line-height:28px}
+.help p{margin:0;font-size:16px;line-height:26px}
+.help .f{display:inline-block;padding:2px 10px;border-radius:6px;background:#264653;color:#fff;font-weight:700}
+.card{background:#fff;border:1px solid #d3dedb;border-radius:10px;padding:12px 14px}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:16px;line-height:24px}
+.kv b{color:#4b6670;font-weight:700;font-size:14px}
+.big{font-size:26px;font-weight:700}
+.ladder{display:flex;gap:6px}
+.ladder div{flex:1;border-radius:8px;border:2px solid transparent;background:#fff;text-align:center;padding:6px 0 8px;font-size:12px;color:#4b6670;line-height:16px}
+.ladder div.on{border-color:#264653;background:#e1ece9}
+.ladder .L{font-size:22px;font-weight:700;color:#264653;line-height:30px}
+.ladder .c{width:26px;height:26px;border-radius:50%;border:1px solid #c9d6d2;box-sizing:border-box;margin:2px auto 4px}
+table.t{border-collapse:collapse;width:100%;font-size:16px;line-height:24px}
+table.t td,table.t th{border:1px solid #d3dedb;padding:8px 10px;text-align:left;vertical-align:top}
+table.t th{background:#e1ece9;width:120px}
+.stg{display:flex;gap:6px;flex-wrap:wrap}
+.stg span{padding:4px 10px;border-radius:14px;background:#fff;border:1px solid #d3dedb;font-size:14px;font-weight:700;color:#4b6670}
+.stg span.on{background:#f5c451;border-color:#e0a92a;color:#0e1a2b}
+.stg span.fut{border-style:dashed}
+.warn{background:#fff4d6;border:1px solid #e9c46a;border-radius:8px;padding:8px 12px;font-size:14px;line-height:22px}
+.slider{width:100%;height:28px}
+</style>
+</head>
+<body>
+<div class="dc-top"><a href="../">← Tim地科教具</a></div>
+<div class="dc-rotate">把手機轉成橫向，畫面會更大、更好操作</div>
+<div id="stage"><div id="root">
+
+<div class="hdr">
+  <h1>恆星的顏色與一生</h1>
+  <button class="tabbtn on" data-tab="1">1 溫度與顏色</button>
+  <button class="tabbtn" data-tab="2">2 赫羅圖</button>
+  <button class="tabbtn" data-tab="3">3 恆星的一生</button>
+  <button class="tabbtn" data-tab="4">4 質量與壽命</button>
+  <button class="tabbtn" data-tab="5">5 用星團判斷年齡</button>
+  <span class="grow"></span>
+  <button class="tabbtn" id="fsBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="margin-right:6px"><path d="M1 5 V1 H5 M9 1 H13 V5 M13 9 V13 H9 M5 13 H1 V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="fsLabel">全螢幕</span></button>
+</div>
+
+<!-- ============ 1 溫度與顏色 ============ -->
+<div class="tab on" id="tab1">
+  <section class="panel pl">
+    <div class="ph"><h2>恆星的溫度決定顏色</h2><span class="grow muted">拖動下方溫度，看恆星顏色和光譜曲線一起改變</span><button class="btn sm" data-help="h1a">說明</button></div>
+    <svg class="sky" id="t1svg" width="728" height="540" viewBox="0 -35 728 540"></svg>
+    <div class="row" style="flex-wrap:nowrap"><span class="muted" style="white-space:nowrap">表面溫度</span><input type="range" class="slider" id="t1T" min="0" max="1000" value="460"><span class="big" id="t1Tv" style="min-width:130px;text-align:right">5800 K</span></div>
+    <div class="row"><span class="muted">快速選擇</span>
+      <button class="btn big" data-t1="3500">參宿四</button>
+      <button class="btn big" data-t1="5800">太陽</button>
+      <button class="btn big" data-t1="9900">天狼星</button>
+      <button class="btn big" data-t1="12000">參宿七</button>
+    </div>
+    <p class="note" id="t1note"></p>
+    <div class="help" id="h1a">
+      <div class="hh"><h3>溫度、顏色和維恩定律</h3><button class="btn big" data-close>關閉</button></div>
+      <p><b>1. 溫度單位 K（克耳文）。</b>天文學常用 K 表示溫度，K ＝ ℃ ＋ 273。太陽表面約 5800 K，也就是大約 5500 ℃。</p>
+      <p><b>2. 恆星同時發出各種顏色的光。</b>右邊的曲線像一座小山，表示每種波長的光有多強。山頂就是「最強的光」。</p>
+      <p><b>3. 維恩定律：</b>溫度越高，山頂越往藍色、紫外線那邊移動；溫度越低，山頂越往紅色、紅外線那邊移動。</p>
+      <p><span class="f">最強光的波長（奈米）≈ 2,900,000 ÷ 溫度（K）</span></p>
+      <p id="h1calc"></p>
+      <p><b>4. 越熱也越亮。</b>同樣大小的恆星，溫度越高，整座山越高，發出的光也越多。（圖中山的高度已經壓縮，實際差距大得多。）</p>
+      <p><b>5. 生活中的例子：</b>鐵條加熱時，顏色會從暗紅 → 橘 → 黃白；瓦斯爐的藍色火焰比蠟燭的橘紅色火焰還熱。</p>
+      <p style="color:#4b6670">1 奈米 ＝ 十億分之一公尺。人眼看得到的光大約是 380～750 奈米，比 380 短的是紫外線，比 750 長的是紅外線。</p>
+    </div>
+  </section>
+  <section class="panel pr">
+    <div class="ph"><h2>這顆恆星</h2><span class="grow"></span><button class="btn sm" data-help="h1b">光譜型口訣</button></div>
+    <div class="card"><div class="kv">
+      <b>表面溫度</b><span id="i1T"></span>
+      <b>最強的光</b><span id="i1P"></span>
+      <b>看起來</b><span id="i1C"></span>
+      <b>光譜型</b><span id="i1S"></span>
+    </div></div>
+    <div class="muted">光譜型：從最熱到最冷排成 O B A F G K M</div>
+    <div class="ladder" id="ladder"></div>
+    <div class="card" style="border-color:#e9c46a;background:#fffaf0">
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px">想一想：紅色的星和藍色的星，哪個比較熱？</b><button class="btn sm" id="q1btn">看答案</button></div>
+      <p class="note" id="q1ans" style="display:none;margin-top:8px">藍色的星比較熱！生活中常用紅色代表「熱」、藍色代表「冷」，但恆星剛好相反：<b>紅色的星最冷（約 3000 K），藍色的星最熱（可超過 30000 K）。</b></p>
+    </div>
+    <div class="card" style="border-color:#e9c46a;background:#fffaf0">
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b style="font-size:17px">想一想：為什麼天空中沒有綠色的星？</b><button class="btn sm" id="q2btn">看答案</button></div>
+      <p class="note" id="q2ans" style="display:none;margin-top:8px">恆星不是只發出一種顏色的光，而是紅、橙、黃、綠、藍、紫都有，只是某一種最強。山頂在綠光附近的恆星（例如太陽），紅光和藍光也一樣很強，混在一起看起來就是<b>白色</b>。所以天空中找不到綠色的星。（在地面看太陽偏黃，是因為大氣把一部分藍光散射掉了。）</p>
+    </div>
+    <div class="help" id="h1b">
+      <div class="hh"><h3>光譜型 O B A F G K M</h3><button class="btn big" data-close>關閉</button></div>
+      <p>天文學家依照恆星的溫度（顏色），把恆星分成七大類，<b>從最熱到最冷</b>依序是：</p>
+      <p style="font-size:28px;font-weight:700;letter-spacing:10px">O B A F G K M</p>
+      <p><b>英文口訣：</b>Oh Be A Fine Girl（Guy）, Kiss Me！每個字的第一個字母就是順序。</p>
+      <p><b>太陽是 G 型星</b>，溫度在中間，看起來白偏黃。</p>
+      <table class="t">
+        <tr><th>O 型</th><td>藍色，30000 K 以上（例：參宿一）</td></tr>
+        <tr><th>B 型</th><td>藍白色，10000～30000 K（例：參宿七）</td></tr>
+        <tr><th>A 型</th><td>白色，7500～10000 K（例：天狼星、織女星）</td></tr>
+        <tr><th>F 型</th><td>黃白色，6000～7500 K（例：南河三）</td></tr>
+        <tr><th>G 型</th><td>黃色，5200～6000 K（例：太陽）</td></tr>
+        <tr><th>K 型</th><td>橘色，3700～5200 K（例：大角星）</td></tr>
+        <tr><th>M 型</th><td>紅色，3700 K 以下（例：參宿四、心宿二）</td></tr>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 2 赫羅圖 ============ -->
+<div class="tab" id="tab2">
+  <section class="panel pl">
+    <div class="ph"><h2>赫羅圖：恆星的「身分地圖」</h2><span class="grow muted">點圖上有名字的星看介紹</span><button class="btn sm" data-help="h2a">說明</button></div>
+    <svg class="sky" id="t2svg" width="728" height="660" viewBox="0 0 728 660"></svg>
+    <div class="help" id="h2a">
+      <div class="hh"><h3>怎麼看赫羅圖？</h3><button class="btn big" data-close>關閉</button></div>
+      <p><b>1. 橫軸是溫度（顏色）。</b>注意：<b>左邊熱、右邊冷</b>，和一般數線相反。所以左邊的星偏藍，右邊的星偏紅。</p>
+      <p><b>2. 縱軸是亮度。</b>以太陽為 1，越往上越亮，每往上一格亮 100 倍。</p>
+      <p><b>3. 主序帶：</b>約 90% 的恆星都在這條從左上到右下的斜帶上。它們正在核心把氫融合成氦，太陽也是主序星。</p>
+      <p><b>4. 同樣溫度，越亮代表越大。</b>右上角又冷又亮 → 非常巨大的紅巨星、紅超巨星；左下角又熱又暗 → 很小的白矮星（約地球大小）。</p>
+      <p><span class="f">進階：亮度 ∝ 半徑² × 溫度⁴</span>　溫度一樣時，半徑大 10 倍，亮度就大 100 倍。</p>
+      <p style="color:#4b6670">赫羅圖的名稱來自約 1910 年各自畫出這張圖的兩位天文學家：赫茨史普朗與羅素。</p>
+    </div>
+  </section>
+  <section class="panel pr">
+    <div class="ph"><h2 id="i2name">太陽</h2><span class="grow"></span><button class="btn sm on" id="t2reg">顯示區域名稱</button></div>
+    <div class="card" style="display:flex;gap:14px;align-items:center">
+      <svg id="i2svg" width="150" height="150" viewBox="0 0 150 150" style="flex-shrink:0;border-radius:10px;background:#0f2128"></svg>
+      <div class="kv" style="grid-template-columns:90px 1fr;flex-grow:1">
+        <b>類型</b><span id="i2type"></span>
+        <b>顏色</b><span id="i2col"></span>
+        <b>表面溫度</b><span id="i2T"></span>
+        <b>亮度</b><span id="i2L"></span>
+        <b>半徑</b><span id="i2R"></span>
+      </div>
+    </div>
+    <p class="note" id="i2desc"></p>
+    <div class="muted">選一顆星</div>
+    <div class="row" id="t2list"></div>
+  </section>
+</div>
+
+<!-- ============ 3 恆星的一生 ============ -->
+<div class="tab" id="tab3">
+  <section class="panel pl">
+    <div class="ph"><h2>恆星的一生</h2><span class="grow muted">先選質量，再按播放</span><button class="btn sm" data-help="h3a">說明</button></div>
+    <svg class="sky" id="t3svg" width="728" height="540" viewBox="0 -35 728 540"></svg>
+    <div class="row"><span class="muted">質量（太陽＝1）</span>
+      <button class="btn big" data-m3="0">0.5 倍</button>
+      <button class="btn big on" data-m3="1">1 倍（太陽）</button>
+      <button class="btn big" data-m3="2">5 倍</button>
+      <button class="btn big" data-m3="3">20 倍</button>
+    </div>
+    <div class="row" style="flex-wrap:nowrap"><button class="btn big play" id="t3play" style="min-width:96px;justify-content:center">▶ 播放</button><input type="range" class="slider" id="t3p" min="0" max="1000" value="0"></div>
+    <div class="help" id="h3a">
+      <div class="hh"><h3>恆星怎麼走完一生？</h3><button class="btn big" data-close>關閉</button></div>
+      <p><b>1. 誕生：</b>恆星在星雲（氣體和塵埃）中誕生，重力讓物質聚在一起，越來越熱，最後核心開始核融合而發光。</p>
+      <p><b>2. 主序星：</b>核心把氫融合成氦，這是恆星一生最長的階段，約佔一生的 90%。</p>
+      <p><b>3. 變成巨星：</b>核心的氫用完後，外層膨脹到原來的幾十到幾百倍，表面變冷、變紅，成為紅巨星（很重的星則成為紅超巨星）。</p>
+      <p><b>4. 小質量的結局（約 8 倍太陽質量以下）：</b>外層慢慢飄散，形成美麗的行星狀星雲；中心留下約地球大小的白矮星，再慢慢冷卻。</p>
+      <p><b>5. 大質量的結局：</b>核心崩塌引發超新星爆炸，亮度可達太陽的數十億倍；最後留下中子星（約一座城市大小）或黑洞。</p>
+      <p><b>6. 我們都是星塵：</b>我們身體裡的碳、氧、鐵等元素，很多是古老恆星在核融合和超新星爆炸中製造出來的。</p>
+      <p style="color:#4b6670">圖中恆星大小用「對數」縮放：紅巨星實際上比圖上還要大得多（太陽變成紅巨星時，半徑可能擴大到約 200 倍）。</p>
+    </div>
+  </section>
+  <section class="panel pr">
+    <div class="ph"><h2 id="i3stage">主序星</h2><span class="grow"></span><button class="btn sm" data-help="h3b">小質量 vs 大質量</button></div>
+    <div class="card"><div class="kv">
+      <b>目前年齡</b><span class="big" id="i3age" style="font-size:22px"></span>
+      <b>顏色／溫度</b><span id="i3T"></span>
+      <b>亮度</b><span id="i3L"></span>
+      <b>半徑</b><span id="i3R"></span>
+    </div></div>
+    <div class="stg" id="i3stg"></div>
+    <p class="note" id="i3desc"></p>
+    <div class="warn" id="i3warn" style="display:none"></div>
+    <div class="muted">在赫羅圖上的位置（虛線是一生走的路線）</div>
+    <svg class="sky" id="t3hr" width="604" height="300" viewBox="0 0 604 300"></svg>
+    <div class="help" id="h3b">
+      <div class="hh"><h3>小質量恆星和大質量恆星的一生</h3><button class="btn big" data-close>關閉</button></div>
+      <p class="muted" style="margin:0">點下方按鈕切換兩種恆星</p>
+      <div><button class="btn big on" id="cmpBtn">小質量恆星（點擊切換）</button></div>
+      <table class="t" id="cmpTbl"></table>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 4 質量與壽命 ============ -->
+<div class="tab" id="tab4">
+  <section class="panel pl">
+    <div class="ph"><h2>越重的星，壽命越短</h2><span class="grow muted">拖動質量，比較燃料、燃燒速度和壽命</span><button class="btn sm" data-help="h4a">說明</button></div>
+    <svg class="sky" id="t4svg" width="728" height="540" viewBox="0 -35 728 540"></svg>
+    <div class="row" style="flex-wrap:nowrap"><span class="muted" style="white-space:nowrap">質量（太陽＝1）</span><input type="range" class="slider" id="t4m" min="0" max="1000" value="333"><span class="big" id="t4mv" style="min-width:110px;text-align:right"></span></div>
+    <div class="row"><span class="muted">快速選擇</span>
+      <button class="btn big" data-m4="0.5">0.5 倍</button>
+      <button class="btn big" data-m4="1">太陽</button>
+      <button class="btn big" data-m4="2">2 倍（天狼星）</button>
+      <button class="btn big" data-m4="5">5 倍</button>
+      <button class="btn big" data-m4="20">20 倍</button>
+    </div>
+    <div class="help" id="h4a">
+      <div class="hh"><h3>為什麼越重的星壽命越短？</h3><button class="btn big" data-close>關閉</button></div>
+      <p><b>1. 燃料：</b>恆星的燃料（氫）大約和質量成正比。質量 2 倍，燃料約 2 倍。</p>
+      <p><b>2. 燃燒速度：</b>越重的星，核心壓力和溫度越高，核融合快得多。亮度（燃燒速度）大約是質量的 3.5 次方：質量 2 倍，亮度約 11 倍。</p>
+      <p><b>3. 壽命 ≈ 燃料 ÷ 燃燒速度：</b>燃料只多一點，燒得卻快很多，所以壽命反而短。</p>
+      <p><span class="f">壽命 ≈ 100 億年 × 質量 ÷ 質量³·⁵ ＝ 100 億年 ÷ 質量²·⁵</span></p>
+      <p id="h4calc"></p>
+      <p><b>比喻：</b>大卡車的油箱比機車大很多，但耗油更快，加滿一次油反而跑不遠。</p>
+      <p style="color:#4b6670">這是粗略估計，質量單位以太陽為 1；實際壽命還和恆星的成分等因素有關。</p>
+    </div>
+  </section>
+  <section class="panel pr">
+    <div class="ph"><h2>壽命放在時間軸上比一比</h2></div>
+    <div class="card"><div class="kv">
+      <b>燃料</b><span id="i4f"></span>
+      <b>亮度</b><span id="i4l"></span>
+      <b>壽命</b><span id="i4t" class="big" style="font-size:22px"></span>
+      <b>顏色</b><span id="i4c"></span>
+    </div></div>
+    <svg class="sky" id="t4line" width="604" height="430" viewBox="0 0 604 430"></svg>
+    <p class="note" id="i4note"></p>
+  </section>
+</div>
+
+<!-- ============ 5 星團年齡 ============ -->
+<div class="tab" id="tab5">
+  <section class="panel pl">
+    <div class="ph"><h2>星團看起來的樣子</h2><span class="grow muted">同一個星團的星年齡相同，只是質量不同</span><button class="btn sm" data-help="h5a">說明</button></div>
+    <svg class="sky" id="t5svg" width="728" height="540" viewBox="0 -35 728 540"></svg>
+    <div class="row" style="flex-wrap:nowrap"><span class="muted" style="white-space:nowrap">星團年齡</span><input type="range" class="slider" id="t5a" min="0" max="1000" value="400"><span class="big" id="t5av" style="min-width:150px;text-align:right"></span></div>
+    <div class="row"><span class="muted">真實星團</span>
+      <button class="btn big" data-a5="1e8">昴宿星團</button>
+      <button class="btn big" data-a5="6.25e8">畢宿星團</button>
+      <button class="btn big" data-a5="4e9">M67</button>
+      <button class="btn big" data-a5="1.2e10">球狀星團 M13</button>
+    </div>
+    <div class="help" id="h5a">
+      <div class="hh"><h3>怎麼用赫羅圖判斷星團年齡？</h3><button class="btn big" data-close>關閉</button></div>
+      <p><b>1. 同時誕生：</b>同一個星團的星，幾乎是同時從同一片星雲誕生的，所以年齡相同，只是質量不同。</p>
+      <p><b>2. 重的星先離開：</b>越重的星壽命越短，會最先離開主序帶，變成巨星，最後變成白矮星或爆炸。</p>
+      <p><b>3. 主序帶從左上方「剝落」：</b>隨著時間過去，主序帶上方藍色、明亮的星一顆顆消失，主序帶剛好轉彎的地方叫<b>轉折點</b>。</p>
+      <p><b>4. 轉折點越低，星團越老。</b>轉折點那顆星的壽命，就約等於星團的年齡。</p>
+      <p><b>5. 看顏色也能猜：</b>年輕星團還有藍色亮星，整體偏藍；老星團只剩黃色、紅色的星，整體偏黃紅。</p>
+      <p style="color:#4b6670">真實星團年齡（約略值）：昴宿星團約 1 億年、畢宿星團約 6 億年、M67 約 40 億年、球狀星團 M13 約 120 億年。</p>
+    </div>
+  </section>
+  <section class="panel pr">
+    <div class="ph"><h2>星團的赫羅圖</h2></div>
+    <svg class="sky" id="t5hr" width="604" height="430" viewBox="0 0 604 430"></svg>
+    <div class="card"><div class="kv" style="grid-template-columns:150px 1fr">
+      <b>轉折點</b><span id="i5to"></span>
+      <b>主序帶上最熱的星</b><span id="i5hot"></span>
+      <b>星團整體顏色</b><span id="i5col"></span>
+      <b>恆星數量</b><span id="i5cnt"></span>
+    </div></div>
+  </section>
+</div>
+
+</div></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var qa=function(s){return [].slice.call(document.querySelectorAll(s))};
+var NS='http://www.w3.org/2000/svg';
+
+/* ---------- 版面縮放 ---------- */
+var root=$('root'),stage=$('stage');
+function fit(){var W=stage.clientWidth,H=stage.clientHeight,s=Math.min(W/1440,H/860);
+  root.style.transform='translate('+Math.max(0,(W-1440*s)/2)+'px,'+Math.max(0,(H-860*s)/2)+'px) scale('+s+')';}
+window.addEventListener('resize',fit);fit();
+$('fsBtn').onclick=function(){var d=document;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);}
+  else{var e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e);}};
+function fsch(){var on=!!(document.fullscreenElement||document.webkitFullscreenElement);$('fsLabel').textContent=on?'離開全螢幕':'全螢幕';setTimeout(fit,60);}
+document.addEventListener('fullscreenchange',fsch);document.addEventListener('webkitfullscreenchange',fsch);
+
+/* ---------- 分頁、說明 ---------- */
+qa('.tabbtn[data-tab]').forEach(function(b){b.onclick=function(){
+  qa('.tabbtn[data-tab]').forEach(function(x){x.classList.toggle('on',x===b)});
+  qa('.tab').forEach(function(t){t.classList.toggle('on',t.id==='tab'+b.dataset.tab)});
+  if(b.dataset.tab!=='3')stopPlay();
+};});
+qa('[data-help]').forEach(function(b){b.onclick=function(){$(b.dataset.help).classList.add('on')}});
+qa('[data-close]').forEach(function(b){b.onclick=function(){b.closest('.help').classList.remove('on')}});
+
+/* ---------- 共用：溫度→顏色 ---------- */
+function kRGB(k){var t=k/100,r,g,b;
+  if(t<=66){r=255;g=99.4708025861*Math.log(t)-161.1195681661;b=t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307;}
+  else{r=329.698727446*Math.pow(t-60,-0.1332047592);g=288.1221695283*Math.pow(t-60,-0.0755148492);b=255;}
+  var c=function(v){return Math.max(0,Math.min(255,Math.round(v)))};return [c(r),c(g),c(b)];}
+function kCol(k){var c=kRGB(k);return 'rgb('+c.join(',')+')';}
+function colName(T){if(T<3700)return '紅色';if(T<5200)return '橘色';if(T<6000)return '黃色';if(T<7500)return '黃白色';if(T<10000)return '白色';if(T<30000)return '藍白色';return '藍色';}
+var SP=[['O',30000,60000,'30000 K 以上'],['B',10000,30000,'1萬～3萬'],['A',7500,10000,'7500～1萬'],['F',6000,7500,'6000～7500'],['G',5200,6000,'5200～6000'],['K',3700,5200,'3700～5200'],['M',0,3700,'3700 以下']];
+function spType(T){for(var i=0;i<SP.length;i++)if(T>=SP[i][1])return SP[i][0];return 'M';}
+function fmtN(n){return Math.round(n).toLocaleString('en-US');}
+function fmtX(v){ /* 幾倍 */
+  if(v>=1e8)return (v/1e8).toPrecision(2).replace(/\.0$/,'')+' 億';
+  if(v>=1e4)return (v/1e4).toPrecision(v>=1e5?3:2).replace(/\.0+$/,'')+' 萬';
+  if(v>=100)return fmtN(v);
+  if(v>=1)return (Math.round(v*10)/10).toString();
+  if(v>=0.01)return v.toFixed(2).replace(/0$/,'');
+  return v.toPrecision(1);}
+function fmtYr(y){
+  if(y>=1e12)return (y/1e12).toPrecision(2).replace(/\.0$/,'')+' 兆年';
+  if(y>=1e8){var v=y/1e8;return (v>=100?fmtN(v):(v>=10?Math.round(v):(Math.round(v*10)/10)))+' 億年';}
+  if(y>=1e4){var w=y/1e4;return (w>=100?fmtN(w):(Math.round(w*10)/10))+' 萬年';}
+  return fmtN(y)+' 年';}
+function glowDefs(id,col){return '<radialGradient id="'+id+'"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="'+col+'"/><stop offset="0.62" stop-color="'+col+'" stop-opacity="0.35"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></radialGradient>';}
+function bgStars(seed,n,w,h){var r=rng(seed),s='<g fill="#e4f2f5">';for(var i=0;i<n;i++)s+='<circle cx="'+(r()*w).toFixed(1)+'" cy="'+(r()*(h+70)-35).toFixed(1)+'" r="'+(0.5+r()*1.1).toFixed(2)+'" opacity="'+(0.2+r()*0.4).toFixed(2)+'"/>';return s+'</g>';}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var L10=Math.log10;
+
+/* ---------- 共用：赫羅圖座標 ---------- */
+function HR(x0,y0,w,h,Tmax,Tmin,Lmin,Lmax){
+  Tmax=Tmax||40000;Tmin=Tmin||2500;Lmin=Lmin||1e-4;Lmax=Lmax||1e6;
+  return {x:function(T){return x0+(L10(Tmax)-L10(T))/(L10(Tmax)-L10(Tmin))*w;},
+          y:function(L){return y0+h-(L10(L)-L10(Lmin))/(L10(Lmax)-L10(Lmin))*h;},
+          x0:x0,y0:y0,w:w,h:h,Tmax:Tmax,Tmin:Tmin,Lmin:Lmin,Lmax:Lmax};}
+function hrAxes(m,small){
+  var s='',fs=small?11:13;
+  /* 色帶 */
+  s+='<defs><linearGradient id="cb'+m.x0+m.w+'" x1="0" x2="1">';
+  for(var i=0;i<=10;i++){var T=Math.pow(10,L10(m.Tmax)-(L10(m.Tmax)-L10(m.Tmin))*i/10);s+='<stop offset="'+(i/10)+'" stop-color="'+kCol(T)+'"/>';}
+  s+='</linearGradient></defs>';
+  s+='<rect x="'+m.x0+'" y="'+(m.y0+m.h+2)+'" width="'+m.w+'" height="5" fill="url(#cb'+m.x0+m.w+')" rx="2"/>';
+  s+='<rect x="'+m.x0+'" y="'+m.y0+'" width="'+m.w+'" height="'+m.h+'" fill="none" stroke="#3b5a63"/>';
+  var Ts=small?[30000,10000,6000,3000]:[30000,20000,10000,6000,4000,3000];
+  Ts.forEach(function(T){var x=m.x(T);s+='<line x1="'+x+'" x2="'+x+'" y1="'+m.y0+'" y2="'+(m.y0+m.h)+'" stroke="#2c474f" stroke-dasharray="2 5"/><text x="'+x+'" y="'+(m.y0+m.h+20)+'" fill="#a3adbd" font-size="'+fs+'" text-anchor="middle">'+fmtN(T)+'</text>';});
+  var Ls=[[1e-4,'0.0001'],[1e-2,'0.01'],[1,'1'],[100,'100'],[1e4,'1萬'],[1e6,'100萬']];
+  Ls.forEach(function(a){if(a[0]<m.Lmin||a[0]>m.Lmax)return;var y=m.y(a[0]);s+='<line x1="'+m.x0+'" x2="'+(m.x0+m.w)+'" y1="'+y+'" y2="'+y+'" stroke="#2c474f" stroke-dasharray="2 5"/><text x="'+(m.x0-6)+'" y="'+(y+4)+'" fill="#a3adbd" font-size="'+fs+'" text-anchor="end">'+a[1]+'</text>';});
+  s+='<text x="'+(m.x0+m.w/2)+'" y="'+(m.y0+m.h+(small?34:40))+'" fill="#cfd8e3" font-size="'+(fs+1)+'" text-anchor="middle">← 熱（藍）　表面溫度 K　冷（紅）→</text>';
+  var yc=m.y0+m.h/2;s+='<text x="'+(small?12:16)+'" y="'+yc+'" fill="#cfd8e3" font-size="'+(fs+1)+'" text-anchor="middle" transform="rotate(-90 '+(small?12:16)+' '+yc+')">亮度（太陽＝1）→ 越亮</text>';
+  return s;}
+function msL(T){return Math.pow(T/5800,7);}       /* 主序帶近似 */
+function wdL(T){return 1.2e-4*Math.pow(T/5800,4);} /* 白矮星：約地球大小 */
+function msBand(m,wid,op){var p='';for(var T=m.Tmin;T<=m.Tmax*1.001;T*=1.05){var L=msL(T);if(L<m.Lmin||L>m.Lmax)continue;p+=(p?'L':'M')+m.x(T).toFixed(1)+' '+m.y(L).toFixed(1);}
+  return '<path d="'+p+'" fill="none" stroke="#9fe0d3" stroke-width="'+wid+'" stroke-linecap="round" opacity="'+op+'"/>';}
+
+/* ============ 1 溫度與顏色 ============ */
+var t1=$('t1T');
+function sliderToT(v){return 2500*Math.pow(16,v/1000);}
+function TtoSlider(T){return Math.round(1000*Math.log(T/2500)/Math.log(16));}
+function planck(l,T){return 1/(Math.pow(l,5)*(Math.exp(1.4388e7/(l*T))-1));}
+var LMIN=50,LMAX=1500,GX0=280,GX1=708,GY=372,GTOP=50;
+function lx(l){return GX0+(l-LMIN)/(LMAX-LMIN)*(GX1-GX0);}
+function wlName(l){if(l<380)return '紫外線';if(l>750)return '紅外線';if(l<450)return '紫光';if(l<495)return '藍光';if(l<570)return '綠光';if(l<590)return '黃光';if(l<620)return '橘光';return '紅光';}
+function wlRGB(l){var r=0,g=0,b=0;
+  if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else{r=1}
+  var f=l<420?0.3+0.7*(l-380)/40:(l>700?0.3+0.7*(750-l)/50:1);
+  return 'rgb('+[r,g,b].map(function(v){return Math.round(255*Math.max(0,v*f))}).join(',')+')';}
+var rainbow='';(function(){rainbow='<defs><linearGradient id="rb" x1="0" x2="1">';for(var l=380;l<=750;l+=10)rainbow+='<stop offset="'+((l-380)/370).toFixed(3)+'" stop-color="'+wlRGB(l)+'"/>';rainbow+='</linearGradient></defs>';})();
+var bg1=bgStars(11,60,728,470);
+function draw1(){
+  var T=sliderToT(+t1.value);T=T<9500?Math.round(T/50)*50:Math.round(T/100)*100;
+  var col=kCol(T),pk=2.9e6/T;
+  $('t1Tv').textContent=fmtN(T)+' K';
+  var s=rainbow+'<defs>'+glowDefs('g1',col)+'</defs>'+bg1;
+  /* 恆星 */
+  s+='<circle cx="140" cy="210" r="125" fill="url(#g1)"/><circle cx="140" cy="210" r="62" fill="'+col+'"/>';
+  s+='<text x="140" y="390" fill="#e4f2f5" font-size="20" font-weight="700" text-anchor="middle">'+colName(T)+'的恆星</text>';
+  s+='<text x="140" y="418" fill="#a3adbd" font-size="15" text-anchor="middle">'+spType(T)+' 型・'+fmtN(T)+' K</text>';
+  /* 光譜圖 */
+  s+='<rect x="'+lx(380)+'" y="'+(GY+4)+'" width="'+(lx(750)-lx(380))+'" height="16" fill="url(#rb)"/>';
+  s+='<rect x="'+GX0+'" y="'+(GY+4)+'" width="'+(lx(380)-GX0)+'" height="16" fill="#5b3f8c" opacity="0.45"/>';
+  s+='<rect x="'+lx(750)+'" y="'+(GY+4)+'" width="'+(GX1-lx(750))+'" height="16" fill="#7a2f2f" opacity="0.45"/>';
+  s+='<g font-size="13" fill="#cfd8e3" text-anchor="middle"><text x="'+((GX0+lx(380))/2)+'" y="'+(GY+40)+'">紫外線</text><text x="'+((lx(380)+lx(750))/2)+'" y="'+(GY+40)+'">可見光</text><text x="'+((lx(750)+GX1)/2)+'" y="'+(GY+40)+'">紅外線</text></g>';
+  [100,380,750,1000,1500].forEach(function(l){s+='<text x="'+lx(l)+'" y="'+(GY+60)+'" fill="#a3adbd" font-size="12" text-anchor="middle">'+l+'</text>';});
+  s+='<text x="'+GX1+'" y="'+(GY+80)+'" fill="#a3adbd" font-size="12" text-anchor="end">波長（奈米）</text>';
+  s+='<line x1="'+GX0+'" x2="'+GX1+'" y1="'+GY+'" y2="'+GY+'" stroke="#a3adbd"/>';
+  s+='<text x="'+GX0+'" y="'+(GTOP-18)+'" fill="#cfd8e3" font-size="14">各種顏色的光有多強</text>';
+  var hf=0.3+0.7*Math.log(T/2500)/Math.log(16),H=(GY-GTOP)*hf,pv=planck(pk,T),d='M'+GX0+' '+GY;
+  for(var l=LMIN;l<=LMAX;l+=5){d+=' L'+lx(l).toFixed(1)+' '+(GY-H*planck(l,T)/pv).toFixed(1);}
+  d+=' L'+GX1+' '+GY+' Z';
+  s+='<path d="'+d+'" fill="'+col+'" fill-opacity="0.3" stroke="'+col+'" stroke-width="3" stroke-linejoin="round"/>';
+  var px=pk<LMIN?GX0:lx(pk),py=GY-H*(pk<LMIN?planck(LMIN,T)/pv:1);
+  s+='<line x1="'+px+'" x2="'+px+'" y1="'+(py-6)+'" y2="'+GY+'" stroke="#ffd84d" stroke-width="2" stroke-dasharray="5 4"/>';
+  s+='<circle cx="'+px+'" cy="'+py+'" r="6" fill="#ffd84d"/>';
+  var lbl=pk<LMIN?'山頂在更左邊（紫外線）':'最強的光：'+fmtN(pk)+' 奈米';
+  var anchor=px>560?'end':(px<330?'start':'middle');
+  s+='<text x="'+px+'" y="'+Math.max(26,py-14)+'" fill="#ffd84d" font-size="16" font-weight="700" text-anchor="'+anchor+'">'+lbl+'</text>';
+  s+='<text x="716" y="496" fill="#a3adbd" font-size="12" text-anchor="end">示意圖：曲線高度已壓縮</text>';
+  $('t1svg').innerHTML=s;
+  $('i1T').innerHTML='<b style="color:#264653;font-size:18px">'+fmtN(T)+' K</b>（約 '+fmtN(T-273)+' ℃）';
+  $('i1P').textContent=fmtN(pk)+' 奈米（'+wlName(pk)+'）';
+  $('i1C').innerHTML='<span style="display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-2px;margin-right:6px;background:'+col+';border:1px solid #aebfbb"></span>'+colName(T);
+  $('i1S').textContent=spType(T)+' 型';
+  qa('#ladder div').forEach(function(d){d.classList.toggle('on',d.dataset.s===spType(T))});
+  var note;
+  if(pk>750)note='最強的光在<b>紅外線</b>（看不見），可見光中紅光最強，所以恆星看起來偏紅。';
+  else if(pk<380)note='最強的光在<b>紫外線</b>（看不見），可見光中藍光最強，所以恆星看起來偏藍。';
+  else note='最強的光落在<b>可見光</b>範圍內，但其他顏色的光也很強，混在一起，恆星看起來是'+colName(T)+'。';
+  $('t1note').innerHTML=note;
+  $('h1calc').textContent='現在的溫度：2,900,000 ÷ '+fmtN(T)+' ≈ '+fmtN(pk)+' 奈米（'+wlName(pk)+'）';
+}
+(function(){var h='';SP.forEach(function(p){var Tm=p[0]==='O'?35000:(p[0]==='M'?3200:Math.sqrt(p[1]*p[2]));h+='<div data-s="'+p[0]+'"><div class="L">'+p[0]+'</div><div class="c" style="background:'+kCol(Tm)+'"></div>'+p[3]+'</div>';});$('ladder').innerHTML=h;})();
+t1.oninput=draw1;
+qa('[data-t1]').forEach(function(b){b.onclick=function(){t1.value=TtoSlider(+b.dataset.t1);draw1();}});
+$('q1btn').onclick=function(){var a=$('q1ans');a.style.display=a.style.display==='none'?'block':'none';this.textContent=a.style.display==='none'?'看答案':'收起';};
+$('q2btn').onclick=function(){var a=$('q2ans');a.style.display=a.style.display==='none'?'block':'none';this.textContent=a.style.display==='none'?'看答案':'收起';};
+t1.value=TtoSlider(5800);draw1();
+
+/* ============ 2 赫羅圖 ============ */
+var STARS=[
+ {n:'太陽',T:5800,L:1,R:1,type:'主序星（G 型）',d:'我們的太陽是一顆普通的中年主序星，已經約 46 億歲，大約還能再當 50 億年的主序星。'},
+ {n:'天狼星',T:9900,L:25,R:1.7,type:'主序星（A 型）',d:'夜空中最亮的恆星，在大犬座。比太陽熱、比太陽亮，看起來是白色的。'},
+ {n:'織女星',T:9600,L:40,R:2.4,type:'主序星（A 型）',d:'夏季大三角之一，天琴座最亮的星，白色的主序星。'},
+ {n:'參宿七',T:12100,L:1.2e5,R:79,type:'藍超巨星（B 型）',d:'獵戶座的右下角，又熱又大，亮度約是太陽的十幾萬倍。'},
+ {n:'參宿四',T:3600,L:1.0e5,R:760,type:'紅超巨星（M 型）',d:'獵戶座的左上角，表面溫度低所以是紅色，但非常巨大：放在太陽的位置，可以吞到火星、甚至木星軌道附近。未來會發生超新星爆炸。'},
+ {n:'心宿二',T:3600,L:7.5e4,R:680,type:'紅超巨星（M 型）',d:'天蠍座的心臟，夏季南方天空明顯的紅色亮星，也是一顆紅超巨星。'},
+ {n:'大角星',T:4300,L:170,R:25,type:'紅巨星（K 型）',d:'牧夫座最亮的星，橘色的紅巨星。太陽約 50 億年後也會變成類似的巨星。'},
+ {n:'比鄰星',T:3050,L:0.0017,R:0.15,type:'紅矮星（M 型主序星）',d:'離太陽最近的恆星（約 4.2 光年），又小又暗，肉眼看不到。紅矮星是宇宙中數量最多的恆星。'},
+ {n:'天狼星B',T:25000,L:0.056,R:0.008,type:'白矮星',d:'天狼星的伴星，溫度很高卻很暗，因為它只有地球大小。它是一顆恆星死後留下的核心。'}
+];
+var sel2=0,showReg=true,m2=HR(70,20,640,560),bg2='';
+(function(){var r=rng(7),s='';
+  for(var i=0;i<170;i++){var T=2700*Math.pow(36000/2700,Math.pow(r(),1.4));var L=msL(T)*Math.pow(10,(r()-0.5)*0.7);if(L<1e-4||L>1e6)continue;s+='<circle cx="'+m2.x(T).toFixed(1)+'" cy="'+m2.y(L).toFixed(1)+'" r="'+(1.4+r()*1.4).toFixed(1)+'" fill="'+kCol(T)+'" opacity="0.75"/>';}
+  for(i=0;i<35;i++){T=3600+r()*1900;L=Math.pow(10,1+r()*2.3);s+='<circle cx="'+m2.x(T).toFixed(1)+'" cy="'+m2.y(L).toFixed(1)+'" r="'+(2+r()*1.5).toFixed(1)+'" fill="'+kCol(T)+'" opacity="0.75"/>';}
+  for(i=0;i<16;i++){T=3300*Math.pow(30000/3300,r());L=Math.pow(10,4.2+r()*1.4);s+='<circle cx="'+m2.x(T).toFixed(1)+'" cy="'+m2.y(L).toFixed(1)+'" r="'+(2.6+r()*1.6).toFixed(1)+'" fill="'+kCol(T)+'" opacity="0.8"/>';}
+  for(i=0;i<24;i++){T=7000*Math.pow(30000/7000,r());L=wdL(T)*Math.pow(10,(r()-0.5)*0.6);s+='<circle cx="'+m2.x(T).toFixed(1)+'" cy="'+m2.y(L).toFixed(1)+'" r="1.5" fill="'+kCol(T)+'" opacity="0.8"/>';}
+  bg2=s;})();
+function draw2(){
+  var m=m2,s=hrAxes(m,false);
+  s+='<clipPath id="c2"><rect x="'+m.x0+'" y="'+m.y0+'" width="'+m.w+'" height="'+m.h+'"/></clipPath><g clip-path="url(#c2)">';
+  if(showReg){
+    s+=msBand(m,46,0.13);
+    s+='<ellipse cx="'+m.x(4400)+'" cy="'+m.y(150)+'" rx="85" ry="60" fill="#ff9f5a" opacity="0.13"/>';
+    s+='<rect x="'+m.x0+'" y="'+m.y(1e6)+'" width="'+m.w+'" height="'+(m.y(1.3e4)-m.y(1e6))+'" fill="#f5c451" opacity="0.08"/>';
+    s+='<path d="M'+m.x(6500)+' '+m.y(wdL(6500))+' L'+m.x(36000)+' '+m.y(wdL(36000))+'" stroke="#cfe8ff" stroke-width="40" stroke-linecap="round" opacity="0.12"/>';
+  }
+  s+=bg2;
+  if(showReg){var tl=function(x,y,t,c,a){return '<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="18" font-weight="700" text-anchor="'+(a||'middle')+'" style="paint-order:stroke" stroke="#0f2128" stroke-width="4">'+t+'</text>';};
+    s+=tl(m.x(17000)+40,m.y(400),'主　序　帶','#9fe0d3');
+    s+=tl(m.x(4400),m.y(1500)+8,'紅巨星','#ffb877');
+    s+=tl(m.x0+m.w/2,m.y(4e5),'超巨星','#f5c451');
+    s+=tl(m.x(12000),m.y(wdL(12000))+44,'白矮星','#cfe8ff');}
+  s+='</g>';
+  STARS.forEach(function(st,i){var x=m.x(st.T),y=m.y(st.L),on=i===sel2;
+    var rr=Math.max(5,Math.min(15,5+L10(st.R*100)*2.2));
+    s+='<g data-i="'+i+'" style="cursor:pointer">';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="22" fill="transparent"/>';
+    if(on)s+='<circle cx="'+x+'" cy="'+y+'" r="'+(rr+7)+'" fill="none" stroke="#ffd84d" stroke-width="2.5"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="'+kCol(st.T)+'" stroke="#0f2128" stroke-width="1.5"/>';
+    var lr=x>m.x0+m.w-80,ty=y+5;
+    if(st.n==='心宿二')ty=y+22;
+    if(st.n==='參宿四')ty=y-12;
+    if(st.n==='織女星')ty=y-10;
+    if(st.n==='天狼星')ty=y+14;
+    s+='<text x="'+(lr?x-rr-6:x+rr+6)+'" y="'+ty+'" fill="'+(on?'#ffd84d':'#e4f2f5')+'" font-size="15" font-weight="700" text-anchor="'+(lr?'end':'start')+'" style="paint-order:stroke" stroke="#0f2128" stroke-width="4">'+st.n+'</text></g>';});
+  $('t2svg').innerHTML=s;
+  qa('#t2svg g[data-i]').forEach(function(g){g.onclick=function(){sel2=+g.dataset.i;draw2();}});
+  var st=STARS[sel2],col=kCol(st.T);
+  $('i2name').textContent=st.n;$('i2type').textContent=st.type;
+  $('i2col').textContent=colName(st.T);$('i2T').textContent=fmtN(st.T)+' K';
+  $('i2L').textContent='太陽的 '+fmtX(st.L)+' 倍';$('i2R').textContent=st.R===1?'和太陽一樣':'太陽的 '+fmtX(st.R)+' 倍';
+  $('i2desc').textContent=st.d;
+  var pr=Math.max(3,Math.min(62,22+L10(st.R)*14));
+  $('i2svg').innerHTML='<defs>'+glowDefs('g2',col)+'</defs><circle cx="75" cy="75" r="'+(pr*1.8)+'" fill="url(#g2)"/><circle cx="75" cy="75" r="'+pr+'" fill="'+col+'"/>'+(sel2!==0?'<circle cx="75" cy="75" r="22" fill="none" stroke="#cfd8e3" stroke-dasharray="3 3" opacity="0.7"/><text x="75" y="144" fill="#a3adbd" font-size="11" text-anchor="middle">虛線＝太陽大小（示意）</text>':'');
+  qa('#t2list button').forEach(function(b){b.classList.toggle('on',+b.dataset.i===sel2)});
+}
+(function(){var h='';STARS.forEach(function(st,i){h+='<button class="btn big" data-i="'+i+'"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:'+kCol(st.T)+'"></span>'+st.n+'</button>';});$('t2list').innerHTML=h;
+  qa('#t2list button').forEach(function(b){b.onclick=function(){sel2=+b.dataset.i;draw2();}});})();
+$('t2reg').onclick=function(){showReg=!showReg;this.classList.toggle('on',showReg);draw2();};
+draw2();
+
+/* ============ 3 恆星的一生 ============ */
+/* 每個階段：名稱、開始/結束年齡、開始/結束 T、L、R、滑桿比重、說明、畫法 */
+var LIVES=[
+ {m:0.5,stages:[
+  {n:'原恆星',a0:0,a1:1.5e8,T:[3400,3800],L:[0.6,0.05],R:[2.5,0.5],w:0.08,d:'在星雲中誕生，重力讓氣體收縮變熱，還沒開始穩定的核融合。'},
+  {n:'主序星（紅矮星）',a0:1.5e8,a1:5.7e10,T:[3800,3900],L:[0.05,0.09],R:[0.45,0.5],w:0.5,d:'又小又暗的紅色主序星，燃料用得非常省，可以穩定燃燒數百億年。'},
+  {n:'紅巨星',a0:5.7e10,a1:6.3e10,T:[4600,3500],L:[1,300],R:[2,60],w:0.2,d:'核心的氫用完後，外層膨脹變冷、變紅。'},
+  {n:'白矮星',a0:6.3e10,a1:8e10,T:[22000,6000],L:[0.01,0.0003],R:[0.014,0.014],w:0.22,d:'外層飄散後，只剩下地球大小的白矮星，慢慢冷卻變暗。',k:'wd'}]},
+ {m:1,stages:[
+  {n:'原恆星',a0:0,a1:5e7,T:[4200,5600],L:[3,0.7],R:[3,0.9],w:0.07,d:'在星雲中誕生，重力讓氣體收縮變熱，還沒開始穩定的核融合。'},
+  {n:'主序星',a0:5e7,a1:1e10,T:[5600,5800],L:[0.7,1.6],R:[0.9,1.3],w:0.45,d:'核心把氫融合成氦，穩定發光約 100 億年。太陽現在 46 億歲，正處在這個階段。'},
+  {n:'紅巨星',a0:1e10,a1:1.2e10,T:[5000,3300],L:[2.5,2500],R:[2,180],w:0.2,d:'核心的氫用完，外層膨脹到約 200 倍大，可能吞掉水星、金星，甚至地球。'},
+  {n:'行星狀星雲',a0:1.2e10,a1:1.2001e10,T:[3300,30000],L:[2500,200],R:[180,0.1],w:0.1,d:'外層氣體慢慢飄散到太空，形成一圈發光的氣體殼，叫行星狀星雲（和行星無關）。',k:'pn'},
+  {n:'白矮星',a0:1.2001e10,a1:2.2e10,T:[30000,6000],L:[1,0.0003],R:[0.012,0.012],w:0.18,d:'中心留下約地球大小、非常緻密的白矮星，不再核融合，慢慢冷卻變暗。',k:'wd'}]},
+ {m:5,stages:[
+  {n:'原恆星',a0:0,a1:1e6,T:[7000,16000],L:[200,500],R:[10,3],w:0.07,d:'質量大，收縮得很快，約 100 萬年就開始核融合。'},
+  {n:'主序星',a0:1e6,a1:1.8e8,T:[16000,15000],L:[500,1100],R:[3,4.5],w:0.45,d:'藍白色的 B 型主序星，比太陽亮數百倍，燃料消耗得很快。'},
+  {n:'紅巨星',a0:1.8e8,a1:2e8,T:[5500,3800],L:[1500,5000],R:[40,160],w:0.2,d:'核心的氫用完，膨脹成明亮的紅巨星。'},
+  {n:'行星狀星雲',a0:2e8,a1:2.00001e8,T:[3800,35000],L:[5000,500],R:[160,0.1],w:0.1,d:'外層氣體飄散成行星狀星雲。',k:'pn'},
+  {n:'白矮星',a0:2.00001e8,a1:1.2e9,T:[35000,8000],L:[2,0.001],R:[0.009,0.009],w:0.18,d:'留下比較重、比較小的白矮星，慢慢冷卻。',k:'wd'}]},
+ {m:20,stages:[
+  {n:'原恆星',a0:0,a1:1e5,T:[20000,33000],L:[3e4,4e4],R:[10,6],w:0.07,d:'質量非常大，只要約 10 萬年就開始核融合。'},
+  {n:'主序星',a0:1e5,a1:5.6e6,T:[33000,29000],L:[4e4,8e4],R:[6,9],w:0.4,d:'藍色的 O 型主序星，亮度是太陽的好幾萬倍，燃料燒得飛快。'},
+  {n:'紅超巨星',a0:5.6e6,a1:6.2e6,T:[25000,3600],L:[1e5,1.6e5],R:[15,900],w:0.25,d:'膨脹成巨大的紅超巨星，就像現在的參宿四。'},
+  {n:'超新星爆炸',a0:6.2e6,a1:6.2e6+1,T:[10000,10000],L:[1e9,1e8],R:[900,900],w:0.12,d:'核心崩塌，引發超新星爆炸，幾週內的亮度可達太陽的數十億倍，把元素拋到太空中。',k:'sn'},
+  {n:'中子星或黑洞',a0:6.2e6+1,a1:1e7,T:[0,0],L:[0,0],R:[0,0],w:0.16,d:'核心被壓縮成中子星（約一座城市大小）；如果剩下的核心夠重，就會成為連光都逃不出來的黑洞。',k:'ns'}]}
+];
+var mi3=1,p3=0,playing=false,raf=0,lastTs=0;
+var hr3=HR(56,14,530,230,40000,2500,1e-4,1e6);
+var bg3=bgStars(21,70,728,470);
+function lerpLog(a,b,f){return Math.exp(Math.log(a)+(Math.log(b)-Math.log(a))*f);}
+function stateAt(life,p){var acc=0,st=life.stages;
+  for(var i=0;i<st.length;i++){var w=st[i].w;if(p<=acc+w||i===st.length-1){var f=Math.max(0,Math.min(1,(p-acc)/w));var s=st[i];
+      var o={i:i,s:s,f:f,age:s.a0+(s.a1-s.a0)*f};
+      if(s.k!=='ns'){o.T=lerpLog(s.T[0],s.T[1],f);o.L=lerpLog(s.L[0],s.L[1],f);o.R=lerpLog(s.R[0],s.R[1],f);}
+      return o;}acc+=w;}}
+function rPx(R){return Math.max(3,4+(L10(R)+2)/5*186);}
+function draw3(){
+  var life=LIVES[mi3],o=stateAt(life,p3),s=o.s,k=s.k;
+  var g='<defs>'+(o.T?glowDefs('g3',kCol(o.T)):'')+'<radialGradient id="pn"><stop offset="0.45" stop-color="#2a9d8f" stop-opacity="0"/><stop offset="0.75" stop-color="#7fd6c8" stop-opacity="0.55"/><stop offset="0.9" stop-color="#ff7a9c" stop-opacity="0.45"/><stop offset="1" stop-color="#ff7a9c" stop-opacity="0"/></radialGradient><radialGradient id="sn"><stop offset="0" stop-color="#fff"/><stop offset="0.3" stop-color="#fff4c2"/><stop offset="0.6" stop-color="#ffb877" stop-opacity="0.6"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient></defs>'+bg3;
+  var cx=364,cy=222;
+  if(s.n==='原恆星'){g+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="300" ry="170" fill="#7a5a8c" opacity="'+(0.35*(1-o.f)+0.05)+'"/><ellipse cx="'+(cx-60)+'" cy="'+(cy+30)+'" rx="200" ry="90" fill="#a8728c" opacity="'+(0.25*(1-o.f))+'"/>';}
+  if(k==='pn'){var rr=60+o.f*160;g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="url(#pn)"/>';}
+  if(k==='wd'){var ring=1-Math.min(1,o.f*3);if(ring>0)g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(220+40*(1-ring))+'" fill="url(#pn)" opacity="'+ring+'"/>';}
+  if(k==='sn'){var sr=90+o.f*200;g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+sr+'" fill="url(#sn)"/>';
+    for(var j=0;j<16;j++){var an=j/16*Math.PI*2;g+='<line x1="'+(cx+Math.cos(an)*sr*0.3)+'" y1="'+(cy+Math.sin(an)*sr*0.3)+'" x2="'+(cx+Math.cos(an)*sr*0.95)+'" y2="'+(cy+Math.sin(an)*sr*0.95)+'" stroke="#fff4c2" stroke-width="2" opacity="0.6"/>';}}
+  if(k==='ns'){var ring2=Math.max(0,1-o.f*2.5);if(ring2>0)g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(240)+'" fill="url(#sn)" opacity="'+(ring2*0.5)+'"/>';
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="#cfe8ff"/><circle cx="'+cx+'" cy="'+cy+'" r="20" fill="none" stroke="#cfe8ff" stroke-width="1.5" opacity="0.6"/>';
+    g+='<text x="'+cx+'" y="'+(cy+60)+'" fill="#cfe8ff" font-size="16" font-weight="700" text-anchor="middle">中子星或黑洞（示意）</text>';}
+  if(o.T&&k!=='sn'){var px=rPx(o.R);g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(px*1.6)+'" fill="url(#g3)"/><circle cx="'+cx+'" cy="'+cy+'" r="'+px+'" fill="'+kCol(o.T)+'"/>';}
+  /* 太陽大小參考 */
+  g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rPx(1)+'" fill="none" stroke="#cfd8e3" stroke-dasharray="4 5" opacity="0.6"/>';
+  g+='<text x="14" y="-8" fill="#cfd8e3" font-size="15" font-weight="700">'+life.m+' 倍太陽質量</text>';
+  g+='<text x="14" y="496" fill="#a3adbd" font-size="12">虛線圓＝現在的太陽大小。大小用對數縮放，巨星實際比圖上大得多</text>';
+  g+='<text x="714" y="-6" fill="#ffd84d" font-size="20" font-weight="700" text-anchor="end">'+s.n+'</text>';
+  $('t3svg').innerHTML=g;
+  /* 右側資訊 */
+  $('i3stage').textContent=s.n;
+  $('i3age').textContent=(s.n==='原恆星'&&o.age<1?'剛誕生':'約 '+fmtYr(Math.max(o.age,1)));
+  if(o.T){$('i3T').innerHTML='<span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:1px solid #aebfbb;background:'+kCol(o.T)+'"></span>'+colName(o.T)+'，約 '+fmtN(Math.round(o.T/100)*100)+' K';
+    $('i3L').textContent='太陽的 '+fmtX(o.L)+' 倍';$('i3R').textContent='太陽的 '+fmtX(o.R)+' 倍';}
+  else{$('i3T').textContent='—';$('i3L').textContent='—';$('i3R').textContent='—';}
+  var h='';life.stages.forEach(function(x,i){h+='<span class="'+(i===o.i?'on':'')+(x.a0>1.38e10?' fut':'')+'">'+x.n+'</span>';});$('i3stg').innerHTML=h;
+  $('i3desc').textContent=s.d;
+  var w=$('i3warn');
+  if(o.age>1.38e10){w.style.display='block';w.innerHTML='⚠ 這個年齡已經超過<b>宇宙目前的年齡（約 138 億年）</b>，宇宙中還沒有任何恆星走到這一步，這是科學家的推算。';}
+  else if(life.m===0.5&&o.i<=1){w.style.display='block';w.innerHTML='這種紅矮星的壽命約 570 億年，比宇宙年齡還長，所以宇宙中所有的紅矮星都還「活著」。';}
+  else w.style.display='none';
+  /* 小赫羅圖 */
+  var m=hr3,t=hrAxes(m,true)+msBand(m,14,0.12),d='';
+  for(var q=0;q<=1;q+=0.004){var oo=stateAt(life,q);if(!oo.T)continue;var L=Math.min(oo.L,m.Lmax),T=Math.min(Math.max(oo.T,m.Tmin),m.Tmax);d+=(d?'L':'M')+m.x(T).toFixed(1)+' '+m.y(L).toFixed(1);}
+  t+='<path d="'+d+'" fill="none" stroke="#cfd8e3" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.8"/>';
+  t+='<circle cx="'+m.x(5800)+'" cy="'+m.y(1)+'" r="3" fill="none" stroke="#ffd84d"/><text x="'+(m.x(5800)+6)+'" y="'+(m.y(1)+14)+'" fill="#ffd84d" font-size="11">現在的太陽</text>';
+  if(o.T){var LL=Math.min(o.L,m.Lmax),TT=Math.min(Math.max(o.T,m.Tmin),m.Tmax);
+    t+='<circle cx="'+m.x(TT)+'" cy="'+m.y(LL)+'" r="9" fill="'+kCol(o.T)+'" stroke="#ffd84d" stroke-width="2.5"/>';
+    if(o.L>m.Lmax)t+='<text x="'+m.x(TT)+'" y="'+(m.y(LL)+26)+'" fill="#ffd84d" font-size="12" text-anchor="middle">亮到超出圖表！</text>';}
+  else t+='<text x="'+(m.x0+m.w/2)+'" y="'+(m.y0+30)+'" fill="#cfe8ff" font-size="13" text-anchor="middle">中子星、黑洞幾乎不發可見光，不在赫羅圖上</text>';
+  $('t3hr').innerHTML=t;
+  $('t3p').value=Math.round(p3*1000);
+}
+function stopPlay(){playing=false;cancelAnimationFrame(raf);$('t3play').textContent='▶ 播放';}
+function tick(ts){if(!playing)return;var dt=lastTs?Math.min(0.05,(ts-lastTs)/1000):0;lastTs=ts;p3+=dt/16;if(p3>=1){p3=1;draw3();stopPlay();return;}draw3();raf=requestAnimationFrame(tick);}
+$('t3play').onclick=function(){if(playing){stopPlay();return;}if(p3>=1)p3=0;playing=true;lastTs=0;this.textContent='❚❚ 暫停';raf=requestAnimationFrame(tick);};
+$('t3p').oninput=function(){p3=this.value/1000;draw3();};
+qa('[data-m3]').forEach(function(b){b.onclick=function(){mi3=+b.dataset.m3;p3=0;stopPlay();qa('[data-m3]').forEach(function(x){x.classList.toggle('on',x===b)});draw3();}});
+/* 小質量／大質量對照（一個按鈕切換） */
+var CMP=[
+ ['小質量恆星（點擊切換）',[['質量','約 8 倍太陽質量以下（例：太陽、紅矮星）'],['主序星的顏色','黃、橘、紅（較冷）'],['亮度','比較暗'],['壽命','長：數十億年到數兆年'],['晚年','膨脹成紅巨星'],['結局','外層飄散成行星狀星雲，留下白矮星'],['最後留下的天體','白矮星（約地球大小）']]],
+ ['大質量恆星（點擊切換）',[['質量','約 8 倍太陽質量以上（例：參宿七、參宿四）'],['主序星的顏色','藍、藍白（很熱）'],['亮度','非常亮，可達太陽的數萬倍以上'],['壽命','短：數百萬年到數千萬年'],['晚年','膨脹成紅超巨星'],['結局','超新星爆炸'],['最後留下的天體','中子星（約一座城市大小）或黑洞']]]];
+var cmpI=0;function drawCmp(){$('cmpBtn').textContent=CMP[cmpI][0];var h='';CMP[cmpI][1].forEach(function(r){h+='<tr><th style="width:150px">'+r[0]+'</th><td>'+r[1]+'</td></tr>';});$('cmpTbl').innerHTML=h;}
+$('cmpBtn').onclick=function(){cmpI=1-cmpI;drawCmp();};drawCmp();
+draw3();
+
+/* ============ 4 質量與壽命 ============ */
+var t4=$('t4m'),bg4=bgStars(31,50,728,470);
+function s4M(v){return 0.1*Math.pow(600,v/1000);}
+function M4s(M){return Math.round(1000*Math.log(M/0.1)/Math.log(600));}
+function msT(M){return Math.min(45000,5800*Math.pow(M,0.505));}
+function life(M){return 1e10*Math.pow(M,-2.5);}
+function draw4(){
+  var M=s4M(+t4.value);M=M<1?Math.round(M*100)/100:(M<10?Math.round(M*10)/10:Math.round(M));
+  var T=msT(M),L=Math.pow(M,3.5),tau=life(M),col=kCol(T);
+  $('t4mv').textContent=M+' 倍';
+  var g='<defs>'+glowDefs('g4',col)+'</defs>'+bg4;
+  var pr=Math.max(10,Math.min(80,34+L10(M)*30));
+  g+='<circle cx="120" cy="190" r="'+(pr*1.8)+'" fill="url(#g4)"/><circle cx="120" cy="190" r="'+pr+'" fill="'+col+'"/>';
+  g+='<circle cx="120" cy="190" r="34" fill="none" stroke="#cfd8e3" stroke-dasharray="4 5" opacity="0.6"/>';
+  g+='<text x="120" y="330" fill="#e4f2f5" font-size="18" font-weight="700" text-anchor="middle">'+M+' 倍太陽質量</text>';
+  g+='<text x="120" y="356" fill="#a3adbd" font-size="14" text-anchor="middle">'+colName(T)+'主序星</text>';
+  g+='<text x="120" y="470" fill="#a3adbd" font-size="12" text-anchor="middle">虛線＝太陽（示意）</text>';
+  /* 三條長條（對數，太陽＝中線） */
+  var bars=[['燃料（質量）',M,'#9fe0d3'],['燃燒速度（亮度）',L,'#ff9f5a'],['壽命',tau/1e10,'#f5c451']];
+  var X0=290,X1=700,mid=(X0+X1)/2,span=6; /* ±6 個 10 倍 */
+  g+='<text x="'+X0+'" y="40" fill="#cfd8e3" font-size="15" font-weight="700">和太陽比（太陽＝1）</text>';
+  g+='<line x1="'+mid+'" x2="'+mid+'" y1="60" y2="400" stroke="#cfd8e3" stroke-dasharray="4 4" opacity="0.6"/><text x="'+mid+'" y="418" fill="#cfd8e3" font-size="12" text-anchor="middle">太陽</text>';
+  g+='<text x="'+X0+'" y="418" fill="#a3adbd" font-size="12">← 比太陽少</text><text x="'+X1+'" y="418" fill="#a3adbd" font-size="12" text-anchor="end">比太陽多 →</text>';
+  bars.forEach(function(b,i){var y=90+i*110,v=b[1],lg=Math.max(-span,Math.min(span,L10(v))),x=mid+lg/span*(X1-mid);
+    g+='<text x="'+X0+'" y="'+(y-12)+'" fill="#e4f2f5" font-size="16" font-weight="700">'+b[0]+'</text>';
+    g+='<rect x="'+X0+'" y="'+y+'" width="'+(X1-X0)+'" height="34" rx="6" fill="#1b3540"/>';
+    g+='<rect x="'+Math.min(mid,x)+'" y="'+y+'" width="'+Math.max(2,Math.abs(x-mid))+'" height="34" rx="4" fill="'+b[2]+'"/>';
+    var txt='太陽的 '+fmtX(v)+' 倍';var ax=x>mid?Math.min(x,X1)-8:Math.max(x,X0)+8;var an=x>mid?'end':'start';
+    if(Math.abs(x-mid)<110){ax=x>=mid?x+8:x-8;an=x>=mid?'start':'end';}
+    g+='<text x="'+ax+'" y="'+(y+23)+'" fill="'+(Math.abs(x-mid)<110?'#e4f2f5':'#0e1a2b')+'" font-size="15" font-weight="700" text-anchor="'+an+'">'+txt+'</text>';});
+  g+='<text x="714" y="496" fill="#a3adbd" font-size="12" text-anchor="end">長條用對數刻度：每一格差 10 倍</text>';
+  $('t4svg').innerHTML=g;
+  $('i4f').textContent='太陽的 '+fmtX(M)+' 倍';$('i4l').textContent='太陽的 '+fmtX(L)+' 倍';
+  $('i4t').textContent='約 '+fmtYr(tau);
+  $('i4c').innerHTML='<span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:1px solid #aebfbb;background:'+col+'"></span>'+colName(T)+'（約 '+fmtN(Math.round(T/100)*100)+' K）';
+  /* 時間軸 */
+  var ev=[[3e5,'人類出現（距今）'],[6.6e7,'恐龍滅絕（距今）'],[4.6e9,'地球年齡'],[1.38e10,'宇宙年齡']];
+  var Y0=380,Y1=40,lmin=5,lmax=13.5;function ty(y){return Y0-(L10(y)-lmin)/(lmax-lmin)*(Y0-Y1);}
+  var t='<line x1="150" x2="150" y1="'+Y1+'" y2="'+Y0+'" stroke="#cfd8e3" stroke-width="2"/>';
+  [1e6,1e8,1e10,1e12,1e13].forEach(function(y){t+='<line x1="144" x2="156" y1="'+ty(y)+'" y2="'+ty(y)+'" stroke="#cfd8e3"/><text x="138" y="'+(ty(y)+4)+'" fill="#a3adbd" font-size="12" text-anchor="end">'+fmtYr(y)+'</text>';});
+  ev.forEach(function(e){var y=ty(e[0]);t+='<circle cx="150" cy="'+y+'" r="5" fill="#9fe0d3"/><text x="164" y="'+(y+5)+'" fill="#9fe0d3" font-size="14">'+e[1]+'：'+fmtYr(e[0])+'</text>';});
+  var ly=ty(Math.min(Math.max(tau,1.2e5),3e13));
+  t+='<line x1="150" x2="430" y1="'+ly+'" y2="'+ly+'" stroke="'+col+'" stroke-width="2.5"/><circle cx="150" cy="'+ly+'" r="8" fill="'+col+'" stroke="#ffd84d" stroke-width="2"/>';
+  t+='<text x="590" y="'+(ly+6)+'" fill="#ffd84d" font-size="16" font-weight="700" text-anchor="end">'+M+' 倍質量的壽命</text>';
+  t+='<text x="590" y="'+(ly+26)+'" fill="#ffd84d" font-size="14" text-anchor="end">約 '+fmtYr(tau)+'</text>';
+  t+='<text x="12" y="'+(Y0+34)+'" fill="#a3adbd" font-size="12">時間軸用對數刻度：往上一格，時間長 100 倍</text>';
+  $('t4line').innerHTML=t;
+  var n;
+  if(tau>1.38e10)n='壽命比宇宙年齡還長！這種星從宇宙誕生到現在都還沒「死」過。';
+  else if(tau>4.6e9)n='壽命比地球年齡還長，夠讓行星上的生命慢慢演化。';
+  else if(tau>6.6e7)n='壽命比地球年齡短：如果它在恐龍時代以前誕生，現在可能已經走到生命盡頭。';
+  else n='壽命極短：在宇宙的時間尺度上，只是一眨眼就燒完了。';
+  $('i4note').textContent=n;
+  $('h4calc').textContent='現在的質量 '+M+' 倍：燃料約 '+fmtX(M)+' 倍，亮度約 '+fmtX(L)+' 倍，壽命 ≈ 100 億年 ÷ '+M+'²·⁵ ≈ '+fmtYr(tau)+'。';
+}
+t4.oninput=draw4;
+qa('[data-m4]').forEach(function(b){b.onclick=function(){t4.value=M4s(+b.dataset.m4);draw4();}});
+t4.value=M4s(1);draw4();
+
+/* ============ 5 星團年齡 ============ */
+var t5=$('t5a'),CL=[],hr5=HR(60,14,528,340,40000,2500,1e-4,1e6);
+(function(){var r=rng(5);for(var i=0;i<340;i++){
+  var M=0.4*Math.pow(100,Math.pow(r(),2.3)); /* 0.4～40，低質量較多 */
+  var a=r()*Math.PI*2,rad=Math.pow(r(),0.7)*190;
+  CL.push({M:M,x:364+Math.cos(a)*rad*1.45,y:225+Math.sin(a)*rad*0.95,j:r(),j2:r(),j3:r()});}})();
+function s5A(v){return 1e6*Math.pow(1.3e4,v/1000);}
+function A5s(A){return Math.round(1000*Math.log(A/1e6)/Math.log(1.3e4));}
+function starAt(st,age){var M=st.M,tau=life(M),Tms=msT(M),Lms=Math.pow(M,3.5)*Math.pow(10,(st.j-0.5)*0.15);
+  var fr=age/tau;
+  if(fr<1){var ev=1+fr*0.25;return {k:'ms',T:Tms*(1-0.06*fr),L:Lms*ev};}
+  if(fr<1.15){var f=(fr-1)/0.15;
+    if(M<8){var Lg=500*Math.pow(M,1.3)*(0.6+st.j2*0.6);return {k:'g',T:lerpLog(Tms*0.85,3900+st.j3*600,Math.pow(f,0.5)),L:lerpLog(Lms*1.3,Lg,f)};}
+    return {k:'g',T:lerpLog(Tms,3500+st.j3*400,Math.pow(f,0.4)),L:Lms*(1.3+st.j2*0.6)};}
+  if(M<8){var c=Math.min(1,(fr-1.15)*0.4);return {k:'wd',T:lerpLog(28000,7000,c)*(0.9+st.j2*0.2),L:lerpLog(0.05,0.0003,c)*(0.7+st.j3*0.6)};}
+  return {k:'gone'};}
+var bg5=bgStars(41,90,728,470);
+function draw5(){
+  var A=s5A(+t5.value);$('t5av').textContent='約 '+fmtYr(A);
+  var g=bg5,h=hrAxes(hr5,true)+msBand(hr5,16,0.1),cnt={ms:0,g:0,wd:0,gone:0},gl=0,hot=0,R=0,G=0,B=0,W=0;
+  var list=CL.map(function(st){var o=starAt(st,A);o.st=st;cnt[o.k]++;return o;});
+  list.sort(function(a,b){return (a.L||0)-(b.L||0);});
+  list.forEach(function(o){if(o.k==='gone')return;var col=kCol(o.T);
+    var sz=Math.max(0.9,Math.min(7,1.6+L10(o.L)*0.9));
+    if(o.k==='wd')sz=0.9;
+    g+='<circle cx="'+o.st.x.toFixed(1)+'" cy="'+o.st.y.toFixed(1)+'" r="'+sz.toFixed(2)+'" fill="'+col+'"'+(o.k==='wd'?' opacity="0.6"':'')+'/>';
+    if(sz>4)g+='<circle cx="'+o.st.x.toFixed(1)+'" cy="'+o.st.y.toFixed(1)+'" r="'+(sz*2.2).toFixed(1)+'" fill="'+col+'" opacity="0.18"/>';
+    var Tc=Math.min(Math.max(o.T,2600),39000),Lc=Math.min(Math.max(o.L,1.1e-4),9e5);
+    h+='<circle cx="'+hr5.x(Tc).toFixed(1)+'" cy="'+hr5.y(Lc).toFixed(1)+'" r="'+(o.k==='wd'?2:(o.k==='g'?4:2.6))+'" fill="'+col+'" opacity="0.9"/>';
+    if(o.k==='g'&&!gl){gl=1;h+='<text x="'+(hr5.x(Tc)+8).toFixed(1)+'" y="'+(hr5.y(Lc)-8).toFixed(1)+'" fill="#ffb877" font-size="13" font-weight="700">巨星</text>';}
+    if(o.k==='ms'&&o.T>hot)hot=o.T;
+    var c=kRGB(o.T),w=Math.min(o.L,1e5);R+=c[0]*w;G+=c[1]*w;B+=c[2]*w;W+=w;});
+  /* 轉折點 */
+  var Mto=Math.pow(A/1e10,-1/2.5),Tto=msT(Mto),Lto=Math.pow(Mto,3.5);
+  if(Tto>=2600&&Tto<=40000){var x=hr5.x(Tto),y=hr5.y(Lto);
+    h+='<circle cx="'+x+'" cy="'+y+'" r="14" fill="none" stroke="#ffd84d" stroke-width="2.5"/>';
+    h+='<text x="'+(x-18)+'" y="'+(y-14)+'" fill="#ffd84d" font-size="14" font-weight="700" text-anchor="end" style="paint-order:stroke" stroke="#0f2128" stroke-width="4">轉折點</text>';}
+
+  if(cnt.wd)h+='<text x="'+(hr5.x(16000))+'" y="'+(hr5.y(0.05))+'" fill="#cfe8ff" font-size="13" font-weight="700" text-anchor="middle">白矮星</text>';
+  $('t5svg').innerHTML=g+'<text x="714" y="496" fill="#a3adbd" font-size="12" text-anchor="end">示意圖：點越大代表越亮</text>';
+  $('t5hr').innerHTML=h;
+  $('i5to').textContent=Mto>40?'還沒出現（所有星都還在主序帶上）':'約 '+fmtX(Mto)+' 倍太陽質量的星正要離開主序帶';
+  $('i5hot').innerHTML=hot?'<span style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:1px solid #aebfbb;background:'+kCol(hot)+'"></span>'+colName(hot)+'（約 '+fmtN(Math.round(hot/100)*100)+' K，'+spType(hot)+' 型）':'—';
+  var avg=W?'rgb('+Math.round(R/W)+','+Math.round(G/W)+','+Math.round(B/W)+')':'#888';
+  var lum=W?(0.3*R+0.59*G+0.11*B)/W:0,bl=W?(B/W)-(R/W):0;
+  $('i5col').innerHTML='<span style="display:inline-block;width:40px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:8px;background:'+avg+';border:1px solid #aebfbb"></span>'+(bl>-20?'偏藍白（年輕）':(bl>-70?'偏黃白':'偏黃紅（年老）'));
+  $('i5cnt').textContent='主序星 '+cnt.ms+'、巨星 '+cnt.g+'、白矮星 '+cnt.wd+(cnt.gone?'、已爆炸 '+cnt.gone:'');
+}
+t5.oninput=draw5;
+qa('[data-a5]').forEach(function(b){b.onclick=function(){t5.value=A5s(+b.dataset.a5);draw5();}});
+t5.value=A5s(1e7);draw5();
+})();
+</script>
+</body>
+</html>
