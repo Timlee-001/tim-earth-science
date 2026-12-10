@@ -402,6 +402,12 @@ function msBand(m,wid,op){var p='';for(var T=m.Tmin;T<=m.Tmax*1.001;T*=1.05){var
   return '<path d="'+p+'" fill="none" stroke="#9fe0d3" stroke-width="'+wid+'" stroke-linecap="round" opacity="'+op+'"/>';}
 
 /* ============ 1 溫度與顏色 ============ */
+/* 光譜圖的縱軸 */
+function yAxis(x,y0,y1){var cy=(y0+y1)/2;
+  return '<line x1="'+x+'" x2="'+x+'" y1="'+y0+'" y2="'+y1+'" stroke="#a3adbd" stroke-width="1.5"/>'+
+    '<path d="M'+(x-5)+' '+(y1+8)+' L'+x+' '+y1+' L'+(x+5)+' '+(y1+8)+'" fill="none" stroke="#a3adbd" stroke-width="1.5"/>'+
+    '<text x="'+(x-10)+'" y="'+cy+'" fill="#cfd8e3" font-size="14" text-anchor="middle" transform="rotate(-90 '+(x-10)+' '+cy+')">光的強度 → 越強</text>';}
+
 var t1=$('t1T');
 function sliderToT(v){return 2500*Math.pow(16,v/1000);}
 function TtoSlider(T){return Math.round(1000*Math.log(T/2500)/Math.log(16));}
@@ -432,7 +438,7 @@ function draw1(){
   [100,380,750,1000,1500].forEach(function(l){s+='<text x="'+lx(l)+'" y="'+(GY+60)+'" fill="#a3adbd" font-size="12" text-anchor="middle">'+l+'</text>';});
   s+='<text x="'+GX1+'" y="'+(GY+80)+'" fill="#a3adbd" font-size="12" text-anchor="end">波長（奈米）</text>';
   s+='<line x1="'+GX0+'" x2="'+GX1+'" y1="'+GY+'" y2="'+GY+'" stroke="#a3adbd"/>';
-  s+='<text x="'+GX0+'" y="'+(GTOP-18)+'" fill="#cfd8e3" font-size="14">各種顏色的光有多強</text>';
+  s+=yAxis(GX0,GY,GTOP-30);
   var hf=0.3+0.7*Math.log(T/2500)/Math.log(16),H=(GY-GTOP)*hf,pv=planck(pk,T),d='M'+GX0+' '+GY;
   for(var l=LMIN;l<=LMAX;l+=5){d+=' L'+lx(l).toFixed(1)+' '+(GY-H*planck(l,T)/pv).toFixed(1);}
   d+=' L'+GX1+' '+GY+' Z';
@@ -469,7 +475,7 @@ function drawOv(){var X0=60,X1=676,Y=380,TOP=40,LA=50,LB=1500,ox=function(l){ret
   s+='<g font-size="13" fill="#cfd8e3" text-anchor="middle"><text x="'+((X0+ox(380))/2)+'" y="'+(Y+36)+'">紫外線</text><text x="'+((ox(380)+ox(750))/2)+'" y="'+(Y+36)+'">可見光</text><text x="'+((ox(750)+X1)/2)+'" y="'+(Y+36)+'">紅外線</text></g>';
   [100,380,750,1000,1500].forEach(function(l){s+='<text x="'+ox(l)+'" y="'+(Y+56)+'" fill="#a3adbd" font-size="12" text-anchor="middle">'+l+'</text>';});
   s+='<text x="'+X1+'" y="'+(Y+74)+'" fill="#a3adbd" font-size="12" text-anchor="end">波長（奈米）</text><line x1="'+X0+'" x2="'+X1+'" y1="'+Y+'" y2="'+Y+'" stroke="#a3adbd"/>';
-  s+='<text x="'+X1+'" y="24" fill="#cfd8e3" font-size="14" text-anchor="end">各種顏色的光有多強（曲線高度已壓縮）</text>';
+  s+=yAxis(X0,Y,TOP-25)+'<text x="'+X1+'" y="24" fill="#a3adbd" font-size="12" text-anchor="end">曲線高度已壓縮</text>';
   'MKGFABO'.split('').forEach(function(k){var T=SPT[k],col=kCol(T),pk=2.9e6/T,pv=planck(pk,T),H=(Y-TOP)*(0.3+0.7*Math.log(T/2500)/Math.log(16)),d='M'+X0+' '+Y;
     for(var l=LA;l<=LB;l+=5)d+=' L'+ox(l).toFixed(1)+' '+(Y-H*planck(l,T)/pv).toFixed(1);
     var on=ovSel===null||ovSel===k,op=on?1:0.12;
