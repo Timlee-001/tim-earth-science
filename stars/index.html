@@ -97,7 +97,7 @@ table.t th{background:#e1ece9;width:120px}
 <!-- ============ 1 溫度與顏色 ============ -->
 <div class="tab on" id="tab1">
   <section class="panel pl">
-    <div class="ph"><h2>恆星的溫度決定顏色</h2><span class="grow muted">拖動下方溫度，看恆星顏色和光譜曲線一起改變</span><button class="btn sm" data-help="h1a">說明</button></div>
+    <div class="ph"><h2>恆星的溫度決定顏色</h2><span class="grow muted">拖動下方溫度，看恆星顏色和光譜曲線一起改變</span><button class="btn sm" data-help="h1c">疊合圖</button><button class="btn sm" data-help="h1a">說明</button></div>
     <svg class="sky" id="t1svg" width="728" height="540" viewBox="0 -35 728 540"></svg>
     <div class="row" style="flex-wrap:nowrap"><span class="muted" style="white-space:nowrap">表面溫度</span><input type="range" class="slider" id="t1T" min="0" max="1000" value="460"><span class="big" id="t1Tv" style="min-width:130px;text-align:right">5800 K</span></div>
     <div class="row"><span class="muted">快速選擇</span>
@@ -107,6 +107,12 @@ table.t th{background:#e1ece9;width:120px}
       <button class="btn big" data-t1="12000">參宿七</button>
     </div>
     <p class="note" id="t1note"></p>
+    <div class="help" id="h1c">
+      <div class="hh"><h3>O B A F G K M 光譜曲線疊合圖</h3><button class="btn big" data-close>關閉</button></div>
+      <svg class="sky" id="ovSvg" width="696" height="470" viewBox="0 0 696 470"></svg>
+      <div class="row" id="ovLeg"></div>
+      <p style="font-size:15px;line-height:24px">把七種光譜型的曲線畫在一起：<b>越熱的星，山頂越往左（藍色、紫外線）、整座山也越高</b>；越冷的星，山頂越往右（紅色、紅外線）、山也越低。點上方按鈕可以只看某一型。</p>
+    </div>
     <div class="help" id="h1a">
       <div class="hh"><h3>溫度、顏色和維恩定律</h3><button class="btn big" data-close>關閉</button></div>
       <p><b>1. 溫度單位 K（克耳文）。</b>天文學常用 K 表示溫度，K ＝ ℃ ＋ 273。太陽表面約 5800 K，也就是大約 5500 ℃。</p>
@@ -446,6 +452,26 @@ function draw1(){
 var SPT={O:35000,B:20000,A:9000,F:6700,G:5800,K:4500,M:3300};
 (function(){var h='';SP.forEach(function(p){var Tm=SPT[p[0]];h+='<div data-s="'+p[0]+'" role="button" tabindex="0" aria-label="'+p[0]+' 型，'+p[3]+'"><div class="L">'+p[0]+'</div><div class="c" style="background:'+kCol(Tm)+'"></div>'+p[3]+'</div>';});$('ladder').innerHTML=h;
   qa('#ladder div[data-s]').forEach(function(d){var go=function(){t1.value=TtoSlider(SPT[d.dataset.s]);draw1();};d.onclick=go;d.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});})();
+/* 疊合圖 */
+var ovSel=null;
+function drawOv(){var X0=60,X1=676,Y=380,TOP=40,LA=50,LB=1500,ox=function(l){return X0+(l-LA)/(LB-LA)*(X1-X0);};
+  var s=rainbow+bgStars(51,40,696,400);
+  s+='<rect x="'+ox(380)+'" y="'+(Y+4)+'" width="'+(ox(750)-ox(380))+'" height="14" fill="url(#rb)"/>';
+  s+='<rect x="'+X0+'" y="'+(Y+4)+'" width="'+(ox(380)-X0)+'" height="14" fill="#5b3f8c" opacity="0.45"/><rect x="'+ox(750)+'" y="'+(Y+4)+'" width="'+(X1-ox(750))+'" height="14" fill="#7a2f2f" opacity="0.45"/>';
+  s+='<g font-size="13" fill="#cfd8e3" text-anchor="middle"><text x="'+((X0+ox(380))/2)+'" y="'+(Y+36)+'">紫外線</text><text x="'+((ox(380)+ox(750))/2)+'" y="'+(Y+36)+'">可見光</text><text x="'+((ox(750)+X1)/2)+'" y="'+(Y+36)+'">紅外線</text></g>';
+  [100,380,750,1000,1500].forEach(function(l){s+='<text x="'+ox(l)+'" y="'+(Y+56)+'" fill="#a3adbd" font-size="12" text-anchor="middle">'+l+'</text>';});
+  s+='<text x="'+X1+'" y="'+(Y+74)+'" fill="#a3adbd" font-size="12" text-anchor="end">波長（奈米）</text><line x1="'+X0+'" x2="'+X1+'" y1="'+Y+'" y2="'+Y+'" stroke="#a3adbd"/>';
+  s+='<text x="'+X1+'" y="24" fill="#cfd8e3" font-size="14" text-anchor="end">各種顏色的光有多強（曲線高度已壓縮）</text>';
+  'MKGFABO'.split('').forEach(function(k){var T=SPT[k],col=kCol(T),pk=2.9e6/T,pv=planck(pk,T),H=(Y-TOP)*(0.3+0.7*Math.log(T/2500)/Math.log(16)),d='M'+X0+' '+Y;
+    for(var l=LA;l<=LB;l+=5)d+=' L'+ox(l).toFixed(1)+' '+(Y-H*planck(l,T)/pv).toFixed(1);
+    var on=ovSel===null||ovSel===k,op=on?1:0.12;
+    s+='<path d="'+d+'" fill="'+col+'" fill-opacity="'+(ovSel===k?0.3:0.06*op)+'" stroke="'+col+'" stroke-width="'+(ovSel===k?3.5:2.5)+'" opacity="'+op+'"/>';
+    var px=ox(pk),py=Y-H;
+    s+='<g opacity="'+op+'"><circle cx="'+px+'" cy="'+py+'" r="5" fill="'+col+'" stroke="#0f2128" stroke-width="1.5"/><text x="'+px+'" y="'+(py-10)+'" fill="'+col+'" font-size="17" font-weight="700" text-anchor="middle" style="paint-order:stroke" stroke="#0f2128" stroke-width="4">'+k+'</text>'+(ovSel===k?'<text x="'+(px+12)+'" y="'+(py+20)+'" fill="#ffd84d" font-size="14" font-weight="700" style="paint-order:stroke" stroke="#0f2128" stroke-width="4">'+fmtN(T)+' K・最強光 '+fmtN(pk)+' 奈米</text>':'')+'</g>';});
+  $('ovSvg').innerHTML=s;
+  qa('#ovLeg button').forEach(function(b){b.classList.toggle('on',(b.dataset.k||null)===ovSel)});}
+(function(){var h='<button class="btn sm on" data-k="">全部</button>';'OBAFGKM'.split('').forEach(function(k){h+='<button class="btn sm" data-k="'+k+'"><span style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid #aebfbb;background:'+kCol(SPT[k])+'"></span>'+k+' 型</button>';});
+  $('ovLeg').innerHTML=h;qa('#ovLeg button').forEach(function(b){b.onclick=function(){ovSel=b.dataset.k||null;drawOv();};});drawOv();})();
 t1.oninput=draw1;
 qa('[data-t1]').forEach(function(b){b.onclick=function(){t1.value=TtoSlider(+b.dataset.t1);draw1();}});
 $('q1btn').onclick=function(){var a=$('q1ans');a.style.display=a.style.display==='none'?'block':'none';this.textContent=a.style.display==='none'?'看答案':'收起';};
