@@ -129,6 +129,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
     </div>
     <div class="grp sk hatch"><h3>遊戲時間</h3><div class="row"><div class="chips" id="cMin"></div><label class="cust sk" id="minCust" hidden><input type="number" id="minInput" min="1" max="180" step="1" inputmode="numeric" aria-label="自訂遊戲時間（分鐘）">分鐘</label></div><p class="warn" id="minWarn" hidden>請輸入 1～180 分鐘</p></div>
     <div class="grp sk hatch"><h3>答題時間</h3><div class="row"><div class="chips" id="cSec"></div><label class="cust sk" id="secCust" hidden><input type="number" id="secInput" min="5" max="300" step="1" inputmode="numeric" aria-label="自訂答題時間（秒）">秒</label></div><p class="warn" id="secWarn" hidden>請輸入 5～300 秒</p></div>
+    <div class="grp sk hatch"><h3>結算方式</h3><div class="chips" id="cEnd"></div><p class="tnote" id="endNote"></p></div>
     <div class="grp sk hatch"><h3>難度（題庫）</h3><div class="chips" id="cDiff"></div></div>
     <div class="grp sk hatch"><h3>隊伍數量</h3><div class="chips" id="cTeams"></div><p class="tnote">隊名：可以自己輸入，沒填就用「第一隊、第二隊……」</p><div class="teams" id="teamNames"></div></div>
     <div class="grp sk hatch">
@@ -158,7 +159,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
     <li><b>天文事件</b>：抽一張事件卡，可能加減星幣、暫停、再擲一次或傳送。</li>
     <li><b>黑洞</b>：掉進去後，下一回合要答對一題才能逃出（答錯 −100）。連續答錯兩次，第三回合自動逃出。</li>
     <li><b>小行星帶</b>：太空船受損，付 100 修理費。</li>
-    <li>星幣可以變成負數，但不會出局。時間到時完成當下這一回合，可選擇<b>延長賽</b>（10、20、30 分鐘或自訂），或直接結算：<b>星幣＋探測站價值</b>最高的隊伍獲勝。</li>
+    <li>星幣可以變成負數，但不會出局。時間到時完成當下這一回合，可選擇<b>延長賽</b>（10、20、30 分鐘或自訂），或直接結算。結算方式在設定頁二選一：<b>星幣＋探測站資產</b>，或<b>只看場上剩下的星幣</b>，最高的隊伍獲勝；計分板上的小皇冠代表依這個方式目前的第一名。</li>
     <li>操作：<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」可以開關聲音。</li>
   </ul>
 </template>
@@ -419,7 +420,7 @@ const sfx = k => { try{ SFX[k](); }catch(e){} };
 function renderMute(){ const b=$('muteBtn'); if(b){ b.classList.toggle('off', muted); b.setAttribute('aria-pressed', String(!muted)); b.title = muted ? '音效已關閉，點一下開啟' : '音效開啟中，點一下關閉'; } }
 
 /* ---------- 設定 ---------- */
-let cfg = Object.assign({minutes:20,qsec:60,diff:'easy',teams:4,names:[],cats:QB.categories.map(c=>c.id)}, store.get(CFG_KEY)||{});
+let cfg = Object.assign({endMode:'total',minutes:20,qsec:60,diff:'easy',teams:4,names:[],cats:QB.categories.map(c=>c.id)}, store.get(CFG_KEY)||{});
 const defName = i => `第${'一二三四五六'[i]}隊`;
 const DIFF = {easy:'簡單',hard:'困難',mix:'綜合'};
 cfg.names = (cfg.names||[]).map(n => /^第\d隊$/.test((n||'').trim()) ? '' : n);
@@ -431,6 +432,8 @@ function chips(el, vals, cur, label, pick){
 function renderSetup(){
   chips('cMin',[15,20,30,45,60,'custom'],cfg.custom?'custom':cfg.minutes,v=>v==='custom'?'自訂':v+' 分鐘',v=>{ if(v==='custom'){ cfg.custom=true; } else { cfg.custom=false; cfg.minutes=v; } renderSetup(); if(cfg.custom) $('minInput').focus(); });
   chips('cSec',[30,60,90,'custom'],cfg.qcustom?'custom':cfg.qsec,v=>v==='custom'?'自訂':v+' 秒',v=>{ if(v==='custom'){ cfg.qcustom=true; } else { cfg.qcustom=false; cfg.qsec=v; } renderSetup(); if(cfg.qcustom) $('secInput').focus(); });
+  chips('cEnd',['total','money'],cfg.endMode,v=>v==='total'?'星幣＋探測站資產':'只看場上剩下的星幣',v=>{cfg.endMode=v;renderSetup();});
+  $('endNote').textContent = cfg.endMode==='total' ? '結束時把星幣和買下的探測站價值加起來比較，買星球比較划算。' : '結束時只比較手上剩下的星幣，買星球要考慮能不能靠過路費賺回來。';
   $('secCust').hidden = !cfg.qcustom; if(cfg.qcustom && document.activeElement!==$('secInput')) $('secInput').value = cfg.qsec;
   $('minCust').hidden = !cfg.custom; if(cfg.custom && document.activeElement!==$('minInput')) $('minInput').value = cfg.minutes;
   chips('cDiff',['easy','hard','mix'],cfg.diff,v=>DIFF[v],v=>{cfg.diff=v;renderSetup();});
@@ -471,7 +474,7 @@ function newGame(){
   const B = bankOf(cfg.diff), pool = B.map((q,i)=>i).filter(i=>cfg.cats.includes(B[i].cat));
   S = { diff:cfg.diff, cats:[...cfg.cats], minutes:cfg.minutes, remaining:cfg.minutes*60000, timeUp:false, over:false, cur:0, phase:'roll',
     owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'按「擲骰子」或空白鍵開始',
-    qsec:cfg.qsec,
+    qsec:cfg.qsec, endMode:cfg.endMode,
     teams:Array.from({length:cfg.teams},(_,i)=>({name:(cfg.names[i]||'').trim()||defName(i),color:COLORS[i],money:START_MONEY,pos:0,skip:false,hole:false,holeTries:0})) };
   enterGame(false);
 }
@@ -511,11 +514,12 @@ function renderBoard(){
 const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function setDice(n){ $('dice').innerHTML = Array.from({length:9},(_,i)=>`<span class="${PIPS[n].includes(i)?'v':''}" style="left:${[24,50,76][i%3]}%;top:${[24,50,76][Math.floor(i/3)]}%"></span>`).join(''); }
 function renderScores(flash){
-  const top = Math.max(...S.teams.map(x=>x.money)), anyDiff = S.teams.some(x=>x.money!==top);
+  const score = (x,k) => x.money + ((S.endMode||'total')==='total' ? S.owner.reduce((s,o,j)=>o===k?s+SQ[j].p:s,0) : 0);
+  const sc = S.teams.map(score), top = Math.max(...sc), anyDiff = sc.some(v=>v!==top);
   $('scores').innerHTML = S.teams.map((t,i)=>{
     const props = S.owner.map((o,k)=>o===i?SQ[k].n:null).filter(Boolean);
     const st = [t.hole?'黑洞':'', t.skip?'暫停':''].filter(Boolean).join('・');
-    return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(props.join('、'))}"><span class="dot" style="background:${t.color}"></span><span class="n">${esc(t.name)}${anyDiff&&t.money===top?CROWN:''}${st?`<em>${st}</em>`:''}</span><span class="m${t.money<0?' neg':''}">${t.money}</span></div>`;
+    return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(props.join('、'))}"><span class="dot" style="background:${t.color}"></span><span class="n">${esc(t.name)}${anyDiff&&sc[i]===top?CROWN:''}${st?`<em>${st}</em>`:''}</span><span class="m${t.money<0?' neg':''}">${t.money}</span></div>`;
   }).join('');
 }
 function renderCenter(){
@@ -778,7 +782,7 @@ function roulette(){
 let endMode = 'total';
 function gameOver(){
   sfx('fanfare');
-  S.over = true; S.phase='over'; store.del(SAVE_KEY); closeCard(); endMode = 'total';
+  S.over = true; S.phase='over'; store.del(SAVE_KEY); closeCard(); endMode = S.endMode || 'total';
   renderAll(); renderRanking();
 }
 function renderRanking(){
@@ -791,8 +795,7 @@ function renderRanking(){
   const winners = rows.filter(r=>r[key]===rows[0][key]).map(r=>r.t.name).join('、');
   const modeTxt = endMode==='total' ? '星幣＋探測站資產' : '只看場上剩下的星幣';
   card(`<div class="kick">遊戲結束</div><h2>${CROWN}${esc(winners)} 獲勝！</h2><div class="modeline">結算方式：<b>${modeTxt}</b></div>${body}`,
-    [{t: endMode==='total' ? '改成只看星幣排名' : '改成星幣＋資產排名', fn:()=>{ endMode = endMode==='total' ? 'money' : 'total'; renderRanking(); }},
-     {t:'回到設定',pri:1,fn:()=>{closeCard(); showSetup();}}]);
+    [{t:'回到設定',pri:1,fn:()=>{closeCard(); showSetup();}}]);
 }
 
 /* ---------- 畫面切換 ---------- */
