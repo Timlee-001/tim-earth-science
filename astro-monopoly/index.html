@@ -70,6 +70,8 @@ button:focus-visible,input:focus-visible{outline:4px dashed var(--orange);outlin
 .chip.on{background:var(--orange);color:var(--paper2)}
 .cust{display:flex;align-items:center;gap:8px;background:var(--paper2);border-radius:999px;padding:4px 16px 4px 6px;font-weight:900;min-height:46px}
 .cust input{width:84px;border:0;background:#fff6e0;border-radius:999px;padding:8px 12px;font:inherit;font-size:16px;font-weight:900;color:var(--ink);text-align:center}
+.tnote{margin:16px 0 0;font-weight:700;color:var(--ink2);font-size:15px}
+.teams input::placeholder{color:#a08a68;font-weight:700}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px}
 .teams label{display:flex;align-items:center;gap:8px;background:var(--paper2);border-radius:12px;padding:6px 12px}
 .teams .dot{width:22px;height:22px;border-radius:50%;flex:none;border:3px solid var(--ink)}
@@ -128,7 +130,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
     <div class="grp sk hatch"><h3>遊戲時間</h3><div class="row"><div class="chips" id="cMin"></div><label class="cust sk" id="minCust" hidden><input type="number" id="minInput" min="1" max="180" step="1" inputmode="numeric" aria-label="自訂遊戲時間（分鐘）">分鐘</label></div><p class="warn" id="minWarn" hidden>請輸入 1～180 分鐘</p></div>
     <div class="grp sk hatch"><h3>答題時間</h3><div class="row"><div class="chips" id="cSec"></div><label class="cust sk" id="secCust" hidden><input type="number" id="secInput" min="5" max="300" step="1" inputmode="numeric" aria-label="自訂答題時間（秒）">秒</label></div><p class="warn" id="secWarn" hidden>請輸入 5～300 秒</p></div>
     <div class="grp sk hatch"><h3>難度（題庫）</h3><div class="chips" id="cDiff"></div></div>
-    <div class="grp sk hatch"><h3>隊伍數量</h3><div class="chips" id="cTeams"></div><div class="teams" id="teamNames"></div></div>
+    <div class="grp sk hatch"><h3>隊伍數量</h3><div class="chips" id="cTeams"></div><p class="tnote">隊名：可以自己輸入，沒填就用「第一隊、第二隊……」</p><div class="teams" id="teamNames"></div></div>
     <div class="grp sk hatch">
       <div class="row" style="justify-content:space-between"><h3 style="margin:0">出題分類</h3>
         <div><button class="lnk" id="catAll">全選</button><button class="lnk" id="catNone">全不選</button></div></div>
@@ -413,7 +415,9 @@ function renderMute(){ const b=$('muteBtn'); if(b){ b.classList.toggle('off', mu
 
 /* ---------- 設定 ---------- */
 let cfg = Object.assign({minutes:20,qsec:60,diff:'easy',teams:4,names:[],cats:QB.categories.map(c=>c.id)}, store.get(CFG_KEY)||{});
+const defName = i => `第${'一二三四五六'[i]}隊`;
 const DIFF = {easy:'簡單',hard:'困難',mix:'綜合'};
+cfg.names = (cfg.names||[]).map(n => /^第\d隊$/.test((n||'').trim()) ? '' : n);
 const bankOf = d => d==='mix' ? QB.easy.concat(QB.hard) : (QB[d] || QB.easy);
 function chips(el, vals, cur, label, pick){
   $(el).innerHTML = vals.map(v=>`<button class="chip sk${v===cur?' on':''}" data-v="${v}">${esc(label(v))}</button>`).join('');
@@ -426,7 +430,7 @@ function renderSetup(){
   $('minCust').hidden = !cfg.custom; if(cfg.custom && document.activeElement!==$('minInput')) $('minInput').value = cfg.minutes;
   chips('cDiff',['easy','hard','mix'],cfg.diff,v=>DIFF[v],v=>{cfg.diff=v;renderSetup();});
   chips('cTeams',[2,3,4,5,6],cfg.teams,v=>v+' 隊',v=>{cfg.teams=v;renderSetup();});
-  $('teamNames').innerHTML = Array.from({length:cfg.teams},(_,i)=>`<label class="sk"><span class="dot" style="background:${COLORS[i]}"></span><input data-i="${i}" maxlength="10" value="${esc(cfg.names[i]||('第'+(i+1)+'隊'))}" aria-label="第${i+1}隊名稱"></label>`).join('');
+  $('teamNames').innerHTML = Array.from({length:cfg.teams},(_,i)=>`<label class="sk"><span class="dot" style="background:${COLORS[i]}"></span><input data-i="${i}" maxlength="10" value="${esc(cfg.names[i]||'')}" placeholder="${defName(i)}" aria-label="${defName(i)}的隊名"></label>`).join('');
   $('cCats').innerHTML = QB.categories.map(c=>{const n=bankOf(cfg.diff).filter(q=>q.cat===c.id).length;return `<label class="sk"><input type="checkbox" data-c="${c.id}"${cfg.cats.includes(c.id)?' checked':''}>${esc(c.name)}<small>${n} 題</small></label>`;}).join('');
   $('catWarn').hidden = cfg.cats.length>0; $('startBtn').disabled = cfg.cats.length===0;
   store.set(CFG_KEY,cfg);
@@ -463,7 +467,7 @@ function newGame(){
   S = { diff:cfg.diff, cats:[...cfg.cats], minutes:cfg.minutes, remaining:cfg.minutes*60000, timeUp:false, over:false, cur:0, phase:'roll',
     owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'按「擲骰子」或空白鍵開始',
     qsec:cfg.qsec,
-    teams:Array.from({length:cfg.teams},(_,i)=>({name:(cfg.names[i]||'').trim()||('第'+(i+1)+'隊'),color:COLORS[i],money:START_MONEY,pos:0,skip:false,hole:false,holeTries:0})) };
+    teams:Array.from({length:cfg.teams},(_,i)=>({name:(cfg.names[i]||'').trim()||defName(i),color:COLORS[i],money:START_MONEY,pos:0,skip:false,hole:false,holeTries:0})) };
   enterGame(false);
 }
 function drawQ(){
