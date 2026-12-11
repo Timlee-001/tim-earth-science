@@ -152,7 +152,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
     <li><b>黑洞</b>：掉進去後，下一回合要答對一題才能逃出（答錯 −100）。連續答錯兩次，第三回合自動逃出。</li>
     <li><b>小行星帶</b>：太空船受損，付 100 修理費。</li>
     <li>星幣可以變成負數，但不會出局。時間到時完成當下這一回合後結算，<b>星幣＋探測站價值</b>最高的隊伍獲勝。</li>
-    <li>操作：<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕。</li>
+    <li>操作：<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」可以開關聲音。</li>
   </ul>
 </template>
 
@@ -196,7 +196,8 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 #timer{font-size:calc(var(--c)*.36);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
 #timer.low{color:var(--bad)}
 .mbtns{display:flex;gap:6px;justify-content:center;margin-top:calc(var(--c)*.06)}
-.mbtns .btn{padding:4px 10px;min-height:36px;font-size:calc(var(--c)*.09);border-radius:9px}
+.mbtns .btn.off{opacity:.5;text-decoration:line-through}
+.mbtns .btn{padding:4px 8px;min-height:36px;font-size:calc(var(--c)*.09);border-radius:9px}
 #scores{width:calc(var(--c)*1.75)}
 .sc{display:flex;align-items:center;gap:8px;padding:calc(var(--c)*.025) 6px;border-radius:9px;border:2.5px dashed transparent;position:relative;z-index:3}
 .sc.cur{border-color:var(--orange);background:var(--paper2)}
@@ -212,7 +213,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
   <div id="board"><div id="center">
     <div class="lcol">
     <div class="mini sk" id="tbox"><div class="tlabel">剩餘時間</div><div id="timer">20:00</div>
-      <div class="mbtns"><button class="btn sk" id="pauseBtn">暫停</button><button class="btn sk" id="rulesBtn">規則</button><button class="btn sk" id="endBtn">結束</button></div></div>
+      <div class="mbtns"><button class="btn sk" id="pauseBtn">暫停</button><button class="btn sk" id="rulesBtn">規則</button><button class="btn sk" id="muteBtn">音效</button><button class="btn sk" id="endBtn">結束</button></div></div>
     <div class="mini sk" id="scores"></div>
     </div>
     <div id="stage">
@@ -330,6 +331,50 @@ const catName = id => (QB.categories.find(c=>c.id===id)||{}).name || id;
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 
+
+/* ---------- 音效（用 Web Audio 即時合成，不需要音檔） ---------- */
+const MUTE_KEY = 'astroMonopoly.mute';
+let actx = null, muted = store.get(MUTE_KEY) === true;
+function ac(){
+  if(muted) return null;
+  try{ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){ return null; }
+  return actx;
+}
+function tone(f, dur, o={}){
+  const a = ac(); if(!a) return;
+  const t = a.currentTime + (o.at||0), osc = a.createOscillator(), g = a.createGain();
+  osc.type = o.type||'sine'; osc.frequency.setValueAtTime(f, t);
+  if(o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide, t+dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.vol||0.2, t+0.012); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  osc.connect(g); g.connect(a.destination); osc.start(t); osc.stop(t+dur+0.03);
+}
+function noise(dur, o={}){
+  const a = ac(); if(!a) return;
+  const t = a.currentTime + (o.at||0), n = Math.floor(a.sampleRate*dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<n;i++) d[i] = (Math.random()*2-1) * (1 - i/n);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = o.filter||'highpass'; f.frequency.value = o.freq||1000; g.gain.value = o.vol||0.2;
+  src.connect(f); f.connect(g); g.connect(a.destination); src.start(t);
+}
+const SFX = {
+  dice:  ()=>{ noise(.05,{vol:.35,freq:2200,filter:'bandpass'}); tone(260+Math.random()*180,.04,{type:'square',vol:.04}); },
+  step:  ()=> tone(700,.07,{type:'triangle',vol:.14}),
+  coin:  ()=>{ tone(988,.09,{type:'square',vol:.07}); tone(1319,.3,{type:'square',vol:.07,at:.09}); },
+  buy:   ()=>{ [784,1047,1568].forEach((f,i)=>tone(f,i<2?.12:.35,{type:'triangle',vol:.2,at:i*.1})); },
+  pay:   ()=>{ tone(523,.13,{type:'triangle',vol:.18}); tone(392,.3,{type:'triangle',vol:.18,at:.13}); },
+  right: ()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,i<3?.16:.4,{type:'triangle',vol:.2,at:i*.09})); },
+  wrong: ()=>{ tone(160,.3,{type:'sawtooth',vol:.1}); tone(110,.45,{type:'sawtooth',vol:.1,at:.2}); },
+  tick:  ()=> tone(1250,.035,{type:'square',vol:.05}),
+  pickd: ()=>{ tone(880,.15,{vol:.2}); tone(1760,.4,{vol:.12,at:.1}); },
+  event: ()=>{ tone(380,.45,{vol:.12,slide:1500}); [1319,1568,2093].forEach((f,i)=>tone(f,.18,{vol:.08,at:.3+i*.08})); },
+  hole:  ()=>{ tone(700,1.1,{type:'sawtooth',vol:.09,slide:45}); noise(1.0,{vol:.12,freq:300,filter:'lowpass'}); },
+  crash: ()=>{ noise(.45,{vol:.45,freq:250,filter:'lowpass'}); tone(140,.35,{type:'square',vol:.08,slide:50}); },
+  warn:  ()=>{ tone(880,.15,{type:'square',vol:.07}); tone(880,.15,{type:'square',vol:.07,at:.25}); tone(880,.3,{type:'square',vol:.07,at:.5}); },
+  fanfare:()=>{ [[523,0,.12],[523,.15,.12],[523,.3,.12],[659,.45,.3],[784,.8,.2],[659,1.02,.15],[784,1.2,.15],[1047,1.38,.7]].forEach(([f,at,d])=>tone(f,d,{type:'triangle',vol:.2,at})); }
+};
+const sfx = k => { try{ SFX[k](); }catch(e){} };
+function renderMute(){ const b=$('muteBtn'); if(b){ b.classList.toggle('off', muted); b.setAttribute('aria-pressed', String(!muted)); b.title = muted ? '音效已關閉，點一下開啟' : '音效開啟中，點一下關閉'; } }
+
 /* ---------- 設定 ---------- */
 let cfg = Object.assign({minutes:20,diff:'easy',teams:4,names:[],cats:QB.categories.map(c=>c.id)}, store.get(CFG_KEY)||{});
 const DIFF = {easy:'簡單',hard:'困難',mix:'綜合'};
@@ -442,7 +487,8 @@ setInterval(()=>{
   const now = performance.now(), dt = now-lastTs; lastTs = now;
   if(!S || S.over || paused || $('game').hidden) return;
   S.remaining = Math.max(0, S.remaining-dt);
-  if(S.remaining===0 && !S.timeUp){ S.timeUp = true; renderCenter(); if(S.phase==='roll' && !busy && $('card').hidden) return gameOver(); }
+  if(S.remaining<=60000 && !S.warned && S.minutes>1){ S.warned = true; sfx('warn'); }
+  if(S.remaining===0 && !S.timeUp){ S.timeUp = true; sfx('warn'); renderCenter(); if(S.phase==='roll' && !busy && $('card').hidden) return gameOver(); }
   renderTimer();
 }, 250);
 setInterval(()=>{ if(S && !S.over){ const sv = store.get(SAVE_KEY); if(sv){ sv.remaining = S.remaining; store.set(SAVE_KEY,sv); } } }, 3000);
@@ -467,7 +513,7 @@ function onRoll(){
   const t = team();
   if(t.skip){ t.skip=false; S.msg = `${t.name} 暫停一回合`; return endTurn(); }
   if(t.hole){
-    if(t.holeTries>=2){ t.hole=false; t.holeTries=0; S.phase='busy';
+    if(t.holeTries>=2){ t.hole=false; t.holeTries=0; S.phase='busy'; sfx('right');
       return info({kick:'黑洞',icon:iconSVG('hole','ev-ic'),title:'霍金輻射！逃出黑洞',body:`${chipT(t)} 被困太久，黑洞慢慢「蒸發」，終於逃出來了！`,sci:'霍金預測黑洞會放出極微弱的輻射而慢慢蒸發（目前仍是理論預測，尚未直接觀測到）。',btn:'擲骰子',then:doRoll}); }
     return startQuiz('hole');
   }
@@ -476,21 +522,21 @@ function onRoll(){
 function doRoll(){
   S.phase='busy'; busy=true; renderCenter();
   const d=$('dice'); d.classList.add('roll'); let k=0;
-  const iv = setInterval(()=>{ setDice(1+Math.floor(Math.random()*6)); if(++k>=7){ clearInterval(iv); d.classList.remove('roll');
+  const iv = setInterval(()=>{ setDice(1+Math.floor(Math.random()*6)); sfx('dice'); if(++k>=7){ clearInterval(iv); d.classList.remove('roll');
     const n = 1+Math.floor(Math.random()*6); setDice(n); S.msg = `${team().name} 擲出 ${n} 點`; renderCenter(); step(n); } }, 90);
 }
 function step(n){
   const t = team(); let left = n;
   const iv = setInterval(()=>{
     t.pos = (t.pos+1)%N;
-    if(t.pos===0){ money(S.cur,START_BONUS); S.msg = `${t.name} 經過地球太空站 +${START_BONUS}`; renderScores([S.cur]); renderCenter(); }
+    if(t.pos===0){ money(S.cur,START_BONUS); sfx('coin'); S.msg = `${t.name} 經過地球太空站 +${START_BONUS}`; renderScores([S.cur]); renderCenter(); } else sfx('step');
     renderBoard();
     if(--left<=0){ clearInterval(iv); setTimeout(land, 300); }
   }, 260);
 }
 function moveTo(to){
   const t = team();
-  if(to!==HOLE && (to<=t.pos || to===0)){ money(S.cur,START_BONUS); S.msg = `${t.name} 經過地球太空站 +${START_BONUS}`; }
+  if(to!==HOLE && (to<=t.pos || to===0)){ money(S.cur,START_BONUS); sfx('coin'); S.msg = `${t.name} 經過地球太空站 +${START_BONUS}`; }
   t.pos = to; renderAll([S.cur]); setTimeout(land, 400);
 }
 function land(){
@@ -503,20 +549,21 @@ function land(){
       return card(`<div class="kick">星球</div><div class="buyrow">${planetSVG(s.n,'planet-big')}<div><h2>${esc(s.n)}</h2><div class="body">${esc(P.f)}</div></div></div>
         <div class="sci">購買探測站 <b>${s.p}</b> 星幣，別隊踩到要付燃料費 <b>${s.p/2}</b>。<br>${chipT(t)} 目前有 <b>${t.money}</b> 星幣${can?'':'，星幣不足無法購買'}</div>`,
         [{t:'不購買',fn:()=>{closeCard(); S.msg=`${t.name} 沒有購買${s.n}`; endTurn();}},
-         {t:`購買（−${s.p}）`,pri:1,dis:!can,fn:()=>{closeCard(); money(i,-s.p); S.owner[t.pos]=i; S.msg=`${t.name} 在${s.n}建立探測站`; renderAll([i]); endTurn();}}]);
+         {t:`購買（−${s.p}）`,pri:1,dis:!can,fn:()=>{closeCard(); sfx('buy'); money(i,-s.p); S.owner[t.pos]=i; S.msg=`${t.name} 在${s.n}建立探測站`; renderAll([i]); endTurn();}}]);
     }
     if(o===i){ S.msg = `${t.name} 回到自己的${s.n}探測站`; return endTurn(); }
-    const r = s.p/2; money(i,-r); money(o,r); renderScores([i,o]);
+    const r = s.p/2; money(i,-r); money(o,r); sfx('pay'); renderScores([i,o]);
     return info({kick:'燃料費',icon:planetSVG(s.n,'ev-ic'),title:`${s.n}是 ${S.teams[o].name} 的地盤`,body:`${chipT(t)} 付給 ${chipT(S.teams[o])} <b>${r}</b> 星幣燃料費。`,sci:P.f,then:endTurn});
   }
   if(s.t==='quiz') return startQuiz('normal');
   if(s.t==='event') return doEvent();
-  if(s.t==='ast'){ money(i,-ASTEROID); renderScores([i]);
+  if(s.t==='ast'){ money(i,-ASTEROID); sfx('crash'); renderScores([i]);
     return info({kick:'小行星帶',icon:iconSVG('ast','ev-ic'),title:'撞上小行星！',body:`太空船受損，${chipT(t)} 付 <b>${ASTEROID}</b> 星幣修理費。`,sci:'太陽系的主小行星帶在火星與木星之間（就像棋盤上的位置），但小行星彼此平均相距數十萬公里以上，真實的太空船很少會撞到。',then:endTurn}); }
-  if(s.t==='hole'){ t.hole=true; t.holeTries=0; renderScores();
+  if(s.t==='hole'){ t.hole=true; t.holeTries=0; sfx('hole'); renderScores();
     return info({kick:'黑洞',icon:iconSVG('hole','ev-ic'),title:'掉進黑洞！',body:`${chipT(t)} 下一回合要<b>答對一題</b>才能逃出（答錯 −${HOLE_PENALTY}）。連續答錯兩次，第三回合會自動逃出。`,sci:'黑洞的重力極強，在事件視界之內，連光都無法逃脫。',then:endTurn}); }
 }
 function doEvent(){
+  sfx('event');
   const e = drawEv(), t = team(), i = S.cur, f = e.effect; let line = '', then = endTurn;
   if(f.type==='money'){ money(i,f.v); line = `${chipT(t)} ${f.v>0?'獲得':'損失'} <b>${Math.abs(f.v)}</b> 星幣`; }
   if(f.type==='all'){ S.teams.forEach((x,k)=>money(k,f.v)); line = `所有隊伍各 ${f.v>0?'+':'−'}<b>${Math.abs(f.v)}</b> 星幣`; }
@@ -574,10 +621,12 @@ function pick(j){
   if(Q.done || Q.result) return;
   const i = Q.answerer, a = Q.attempt, ok = Q.perm[j]===Q.q.ans, hole = Q.mode==='hole';
   if(ok){
+    sfx('right');
     const v = hole ? 0 : REWARD[a]; if(v) money(i,v);
     if(hole){ team(i).hole=false; team(i).holeTries=0; }
     Q.result = {ok:true,v}; Q.done = true;
   } else {
+    sfx('wrong');
     const v = hole ? HOLE_PENALTY : PENALTY[a]; money(i,-v); Q.wrong.push(j);
     const rest = S.teams.map((x,k)=>k).filter(k=>!Q.tried.includes(k));
     const next = !hole && a+1<Q.max && rest.length>0;
@@ -594,9 +643,10 @@ function roulette(){
   const spans = [...box.children]; let n = 0, idx = 0;
   const total = rest.length*3 + rest.indexOf(choice);
   const tickR = () => {
+    sfx('tick');
     spans.forEach(s=>{s.classList.remove('hi'); s.style.background='';});
     const s = spans[idx%spans.length]; s.classList.add('hi'); s.style.background = S.teams[+s.dataset.k].color;
-    if(n++ >= total){ setTimeout(()=>{ Q.answerer=choice; Q.tried.push(choice); Q.attempt++; Q.result=null; renderQuiz(); }, 700); return; }
+    if(n++ >= total){ sfx('pickd'); setTimeout(()=>{ Q.answerer=choice; Q.tried.push(choice); Q.attempt++; Q.result=null; renderQuiz(); }, 700); return; }
     idx++; setTimeout(tickR, 70 + n*9);
   };
   tickR();
@@ -604,6 +654,7 @@ function roulette(){
 
 /* ---------- 結束 ---------- */
 function gameOver(){
+  sfx('fanfare');
   S.over = true; S.phase='over'; store.del(SAVE_KEY); closeCard();
   const rows = S.teams.map((t,i)=>{ const pv = S.owner.reduce((s,o,k)=>o===i?s+SQ[k].p:s,0), pc = S.owner.filter(o=>o===i).length; return {t,pv,pc,total:t.money+pv}; })
     .sort((a,b)=>b.total-a.total);
@@ -633,6 +684,8 @@ $('startBtn').onclick = () => { if(cfg.cats.length) newGame(); };
 $('resumeGo').onclick = () => { const sv = store.get(SAVE_KEY); if(!sv) return showSetup(); S = sv; S.phase='roll'; enterGame(true); };
 $('resumeDel').onclick = () => { store.del(SAVE_KEY); showSetup(); };
 $('rollBtn').onclick = onRoll;
+$('muteBtn').onclick = () => { muted = !muted; store.set(MUTE_KEY, muted); renderMute(); if(!muted) sfx('coin'); };
+renderMute();
 $('pauseBtn').onclick = () => { paused = true; $('pz').hidden = false; $('resumePz').focus(); };
 $('resumePz').onclick = () => { paused = false; $('pz').hidden = true; lastTs = performance.now();
   if(S.timeUp && S.phase==='roll' && $('card').hidden) gameOver(); };
