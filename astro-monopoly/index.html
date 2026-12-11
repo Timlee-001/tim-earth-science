@@ -175,7 +175,9 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 .sq.start{background-color:#8fc9bd}
 .sq.hole{background-color:#1d1a2b}.sq.hole .nm{color:var(--paper)}.sq.hole .pr{color:#cdbfa3}
 .sq.ast{background-color:#c9b48f}
-#center{grid-area:2/2/5/9;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:calc(var(--c)*.2);padding:calc(var(--c)*.1)}
+#center{grid-area:2/2/5/9;display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--c)*.18);padding:calc(var(--c)*.08) calc(var(--c)*.06)}
+.lcol{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--c)*.12)}
+#stage{position:relative;display:grid;place-items:center;min-height:0}
 .mid{display:flex;flex-direction:column;align-items:center;gap:calc(var(--c)*.09);text-align:center}
 .mid h2{margin:0;font-size:calc(var(--c)*.34);line-height:1.1;font-weight:900;letter-spacing:.08em;color:var(--paper);text-shadow:calc(var(--c)*.025) calc(var(--c)*.025) 0 var(--orange);white-space:nowrap}
 #turnChip{font-size:calc(var(--c)*.19);font-weight:900;padding:3px 24px;border-radius:999px;color:var(--paper2);white-space:nowrap}
@@ -188,14 +190,14 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 #rollBtn:disabled{opacity:.5;cursor:default}
 #msg{color:var(--paper);font-weight:700;font-size:calc(var(--c)*.11);min-height:1.4em}
 #timeUp{background:var(--bad);color:var(--paper2);font-weight:900;padding:3px 14px;border-radius:10px;font-size:calc(var(--c)*.11)}
-.mini{background-color:var(--paper);border-radius:14px;padding:calc(var(--c)*.08) calc(var(--c)*.12);justify-self:center}
-#tbox{text-align:center;width:calc(var(--c)*1.55)}
+.mini{background-color:var(--paper);border-radius:14px;padding:calc(var(--c)*.08) calc(var(--c)*.12)}
+#tbox{text-align:center;width:calc(var(--c)*1.75)}
 .tlabel{color:var(--ink2);font-size:calc(var(--c)*.09);font-weight:700}
 #timer{font-size:calc(var(--c)*.36);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
 #timer.low{color:var(--bad)}
 .mbtns{display:flex;gap:6px;justify-content:center;margin-top:calc(var(--c)*.06)}
 .mbtns .btn{padding:4px 10px;min-height:36px;font-size:calc(var(--c)*.09);border-radius:9px}
-#scores{width:calc(var(--c)*1.85)}
+#scores{width:calc(var(--c)*1.75)}
 .sc{display:flex;align-items:center;gap:8px;padding:calc(var(--c)*.025) 6px;border-radius:9px;border:2.5px dashed transparent;position:relative;z-index:3}
 .sc.cur{border-color:var(--orange);background:var(--paper2)}
 .sc .dot{width:calc(var(--c)*.13);height:calc(var(--c)*.13);border-radius:50%;flex:none;border:2px solid var(--ink)}
@@ -208,9 +210,13 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 </style>
 <div id="game" hidden>
   <div id="board"><div id="center">
+    <div class="lcol">
     <div class="mini sk" id="tbox"><div class="tlabel">剩餘時間</div><div id="timer">20:00</div>
       <div class="mbtns"><button class="btn sk" id="pauseBtn">暫停</button><button class="btn sk" id="rulesBtn">規則</button><button class="btn sk" id="endBtn">結束</button></div></div>
-    <div class="mid">
+    <div class="mini sk" id="scores"></div>
+    </div>
+    <div id="stage">
+    <div class="mid" id="home">
       <h2>天文大富翁</h2>
       <div id="turnChip" class="sk"></div>
       <div id="dice" class="sk" aria-label="骰子"></div>
@@ -218,52 +224,54 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
       <div id="timeUp" class="sk" hidden>時間到！完成這一回合後結算</div>
       <div id="msg"></div>
     </div>
-    <div class="mini sk" id="scores"></div>
+    <div class="card sk" id="card" hidden></div>
+    </div>
   </div></div>
 </div>
 
 <!-- ================= 視窗 ================= -->
 <style>
 .ov{position:fixed;inset:0;background:#0d3b45cc;display:grid;place-items:center;padding:3vh 3vw;z-index:10;overflow:auto}
-.card{width:min(960px,100%);background-color:var(--paper);--h:#d9c49c99;border-radius:20px;padding:clamp(18px,3vw,34px)}
+.card{--f:1px;width:min(960px,100%);background-color:var(--paper);border-radius:20px;padding:calc(30*var(--f))}
+#card{--f:calc(var(--c)/150);position:absolute;inset:0;width:auto;overflow:auto;padding:calc(16*var(--f)) calc(24*var(--f));z-index:5}
 .card>*{position:relative;z-index:3}
-.kick{display:inline-block;background:var(--orange);color:var(--paper2);font-weight:900;font-size:17px;padding:3px 14px;border-radius:8px}
-.card h2{font-size:clamp(28px,3.6vw,42px);line-height:1.15;margin:10px 0 12px;font-weight:900}
-.card .body{font-size:clamp(19px,2.2vw,24px)}
-.card .sci{margin-top:16px;padding:12px 18px;background:var(--paper2);border:3px dashed #b89a6e;border-radius:12px;color:var(--ink2);font-size:clamp(16px,1.8vw,19px)}
-.card .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:22px}
-.card .acts .btn{font-size:20px;padding:12px 28px}
-.chipT{display:inline-block;padding:3px 16px;border-radius:999px;font-weight:900;color:var(--paper2);line-height:1.3;border:3px solid var(--ink)}
-.who{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:10px 0 6px}
-.who .chipT{font-size:22px;padding:5px 18px}
-.stake{font-weight:900;font-size:20px}
+.kick{display:inline-block;background:var(--orange);color:var(--paper2);font-weight:900;font-size:calc(15*var(--f));padding:2px 12px;border-radius:8px}
+.card h2{font-size:calc(32*var(--f));line-height:1.15;margin:calc(8*var(--f)) 0 calc(8*var(--f));font-weight:900}
+.card .body{font-size:calc(20*var(--f))}
+.card .sci{margin-top:calc(10*var(--f));padding:calc(8*var(--f)) calc(14*var(--f));background:var(--paper2);border:3px dashed #b89a6e;border-radius:12px;color:var(--ink2);font-size:calc(16*var(--f))}
+.card .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:calc(12*var(--f))}
+.card .acts .btn{font-size:calc(18*var(--f));padding:calc(8*var(--f)) calc(24*var(--f));min-height:44px}
+.chipT{display:inline-block;padding:2px 14px;border-radius:999px;font-weight:900;color:var(--paper2);line-height:1.3;border:3px solid var(--ink)}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10*var(--f));margin:calc(8*var(--f)) 0 calc(4*var(--f))}
+.who .chipT{font-size:calc(20*var(--f));padding:3px 16px}
+.stake{font-weight:900;font-size:calc(18*var(--f))}
 .stake .p{color:var(--ok)}.stake .n{color:var(--bad)}
-.steps{display:flex;gap:6px}.steps i{width:16px;height:16px;border-radius:50%;border:3px solid var(--ink);background:var(--paper2)}.steps i.on{background:var(--orange)}
-.qtext{font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.35;margin:14px 0 18px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper2);border:0;border-radius:14px;padding:14px 16px;font-size:clamp(18px,2.1vw,24px);font-weight:700;min-height:66px}
-.opt b{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--mustard);border:3px solid var(--ink)}
+.steps{display:flex;gap:6px}.steps i{width:calc(14*var(--f));height:calc(14*var(--f));border-radius:50%;border:2.5px solid var(--ink);background:var(--paper2)}.steps i.on{background:var(--orange)}
+.qtext{font-size:calc(27*var(--f));font-weight:900;line-height:1.3;margin:calc(8*var(--f)) 0 calc(12*var(--f))}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:calc(10*var(--f))}
+.opt{display:flex;gap:calc(10*var(--f));align-items:center;text-align:left;background:var(--paper2);border:0;border-radius:14px;padding:calc(8*var(--f)) calc(12*var(--f));font-size:calc(20*var(--f));font-weight:700;min-height:calc(52*var(--f))}
+.opt b{flex:none;width:calc(34*var(--f));height:calc(34*var(--f));border-radius:50%;display:grid;place-items:center;background:var(--mustard);border:2.5px solid var(--ink)}
 .opt:hover:not(:disabled){background:#fff6e0;transform:rotate(-.4deg)}
 .opt:disabled{cursor:default}
 .opt.wrong{background:#e7c3b5;opacity:.65;text-decoration:line-through}
 .opt.right{background:#b9d9a4}
 .opt.right b{background:var(--ok);color:var(--paper2)}
-.res{margin-top:16px;font-size:clamp(20px,2.4vw,26px);font-weight:900}
+.res{margin-top:calc(10*var(--f));font-size:calc(22*var(--f));font-weight:900}
 .res.ok{color:var(--ok)}.res.no{color:var(--bad)}
-.hint{color:var(--ink2);margin-top:14px;font-size:16px;font-weight:700}
-.roul{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.roul span{padding:8px 20px;border-radius:999px;font-weight:900;font-size:22px;background:var(--paper2);border:3px solid var(--ink);transition:transform .1s}
+.hint{color:var(--ink2);margin-top:calc(10*var(--f));font-size:calc(15*var(--f));font-weight:700}
+.roul{display:flex;flex-wrap:wrap;gap:10px;margin-top:calc(10*var(--f))}
+.roul:empty{display:none}
+.roul span{padding:4px 18px;border-radius:999px;font-weight:900;font-size:calc(20*var(--f));background:var(--paper2);border:3px solid var(--ink);transition:transform .1s}
 .roul span.hi{color:var(--paper2);transform:scale(1.15) rotate(-2deg)}
-.planet-big{width:130px;height:130px;flex:none}
-.buyrow{display:flex;gap:22px;align-items:center}
-.rank{width:100%;border-collapse:collapse;font-size:clamp(17px,2vw,22px)}
-.rank th,.rank td{padding:10px 8px;border-bottom:2px dashed #b89a6e;text-align:right;white-space:nowrap}
+.planet-big{width:calc(110*var(--f));height:calc(110*var(--f));flex:none}
+.buyrow{display:flex;gap:calc(20*var(--f));align-items:center}
+.rank{width:100%;border-collapse:collapse;font-size:calc(18*var(--f))}
+.rank th,.rank td{padding:calc(6*var(--f)) 8px;border-bottom:2px dashed #b89a6e;text-align:right;white-space:nowrap}
 .rank th:nth-child(2),.rank td:nth-child(2){text-align:left}
 .rank tr.first td{font-weight:900;color:var(--orange)}
-.ev-ic{width:96px;height:96px;float:right;margin:0 0 8px 16px}
+.ev-ic{width:calc(84*var(--f));height:calc(84*var(--f));float:right;margin:0 0 8px 16px}
 @media(max-width:640px){.opts{grid-template-columns:1fr}.buyrow{flex-direction:column;align-items:flex-start}}
 </style>
-<div class="ov" id="ov" hidden><div class="card sk hatch" id="card"></div></div>
 <div class="ov" id="pz" hidden style="z-index:20"><div class="card sk hatch" style="text-align:center">
   <h2>暫停中</h2><p class="body" style="color:var(--ink2)">計時已停止</p>
   <div class="acts" style="justify-content:center"><button class="btn pri primary sk" id="resumePz">繼續遊戲</button></div>
@@ -434,7 +442,7 @@ setInterval(()=>{
   const now = performance.now(), dt = now-lastTs; lastTs = now;
   if(!S || S.over || paused || $('game').hidden) return;
   S.remaining = Math.max(0, S.remaining-dt);
-  if(S.remaining===0 && !S.timeUp){ S.timeUp = true; renderCenter(); if(S.phase==='roll' && !busy && $('ov').hidden) return gameOver(); }
+  if(S.remaining===0 && !S.timeUp){ S.timeUp = true; renderCenter(); if(S.phase==='roll' && !busy && $('card').hidden) return gameOver(); }
   renderTimer();
 }, 250);
 setInterval(()=>{ if(S && !S.over){ const sv = store.get(SAVE_KEY); if(sv){ sv.remaining = S.remaining; store.set(SAVE_KEY,sv); } } }, 3000);
@@ -443,10 +451,10 @@ setInterval(()=>{ if(S && !S.over){ const sv = store.get(SAVE_KEY); if(sv){ sv.r
 function card(html, acts){
   $('card').innerHTML = html + (acts&&acts.length ? `<div class="acts">${acts.map((a,i)=>`<button class="btn sk ${a.pri?'pri primary':''}" data-a="${i}"${a.dis?' disabled':''}>${esc(a.t)}</button>`).join('')}</div>` : '');
   $('card').onclick = e => { const b=e.target.closest('[data-a]'); if(b && !b.disabled) acts[+b.dataset.a].fn(); };
-  $('ov').hidden = false;
-  const p = $('card').querySelector('.primary'); if(p) p.focus();
+  $('home').hidden = true; $('card').hidden = false; $('card').scrollTop = 0;
+  const p = $('card').querySelector('.primary'); if(p) p.focus({preventScroll:true});
 }
-const closeCard = () => { $('ov').hidden = true; $('card').innerHTML=''; };
+const closeCard = () => { $('card').hidden = true; $('card').innerHTML=''; $('home').hidden = false; };
 function info({kick,title,body,sci,btn='繼續',then,icon}){
   card(`${icon||''}<div class="kick">${esc(kick||'')}</div><h2>${esc(title)}</h2><div class="body">${body}</div>${sci?`<div class="sci">${esc(sci)}</div>`:''}`,
     [{t:btn,pri:1,fn:()=>{closeCard(); then&&then();}}]);
@@ -455,7 +463,7 @@ function money(i,v){ S.teams[i].money += v; }
 
 /* ---------- 回合 ---------- */
 function onRoll(){
-  if(!S || S.phase!=='roll' || busy || S.over || paused || !$('ov').hidden) return;
+  if(!S || S.phase!=='roll' || busy || S.over || paused || !$('card').hidden) return;
   const t = team();
   if(t.skip){ t.skip=false; S.msg = `${t.name} 暫停一回合`; return endTurn(); }
   if(t.hole){
@@ -627,18 +635,18 @@ $('resumeDel').onclick = () => { store.del(SAVE_KEY); showSetup(); };
 $('rollBtn').onclick = onRoll;
 $('pauseBtn').onclick = () => { paused = true; $('pz').hidden = false; $('resumePz').focus(); };
 $('resumePz').onclick = () => { paused = false; $('pz').hidden = true; lastTs = performance.now();
-  if(S.timeUp && S.phase==='roll' && $('ov').hidden) gameOver(); };
-$('rulesBtn').onclick = () => { if(!$('ov').hidden) return;
+  if(S.timeUp && S.phase==='roll' && $('card').hidden) gameOver(); };
+$('rulesBtn').onclick = () => { if(!$('card').hidden) return;
   card(`<div class="kick">規則說明</div><div class="rulebox body" style="font-size:19px">${$('rulesTpl').innerHTML}</div>`, [{t:'關閉',pri:1,fn:closeCard}]); };
-$('endBtn').onclick = () => { if(!$('ov').hidden || busy) return;
+$('endBtn').onclick = () => { if(!$('card').hidden || busy) return;
   card(`<div class="kick">結束遊戲</div><h2>確定要現在結算嗎？</h2><div class="body">結算後無法繼續這一場遊戲。</div>`,
     [{t:'取消',fn:closeCard},{t:'結束並結算',pri:1,fn:gameOver}]); };
 document.addEventListener('keydown', e => {
   if($('game').hidden || e.target.tagName==='INPUT') return;
-  if(e.code==='Space'){ e.preventDefault(); if(!$('pz').hidden) return $('resumePz').click(); if($('ov').hidden) onRoll(); }
+  if(e.code==='Space'){ e.preventDefault(); if(!$('pz').hidden) return $('resumePz').click(); if($('card').hidden) onRoll(); }
   if(e.key==='Enter' && e.target.tagName!=='BUTTON'){
-    if($('ov').hidden && $('pz').hidden) return;
-    const p = (!$('pz').hidden ? $('pz') : $('ov')).querySelector('.primary:not(:disabled)');
+    if($('card').hidden && $('pz').hidden) return;
+    const p = (!$('pz').hidden ? $('pz') : $('card')).querySelector('.primary:not(:disabled)');
     if(p){ e.preventDefault(); p.click(); } }
 });
 showSetup();
