@@ -522,8 +522,14 @@ function onRoll(){
 function doRoll(){
   S.phase='busy'; busy=true; renderCenter();
   const d=$('dice'); d.classList.add('roll'); let k=0;
-  const iv = setInterval(()=>{ setDice(1+Math.floor(Math.random()*6)); sfx('dice'); if(++k>=7){ clearInterval(iv); d.classList.remove('roll');
-    const n = 1+Math.floor(Math.random()*6); setDice(n); S.msg = `${team().name} 擲出 ${n} 點`; renderCenter(); step(n); } }, 90);
+  const spin = () => {
+    setDice(1+Math.floor(Math.random()*6)); sfx('dice');
+    if(++k < 16) return setTimeout(spin, 55 + k*k*0.9);
+    d.classList.remove('roll');
+    const n = 1+Math.floor(Math.random()*6); setDice(n); sfx('pickd'); S.msg = `${team().name} 擲出 ${n} 點`; renderCenter();
+    setTimeout(()=>step(n), 700);
+  };
+  spin();
 }
 function step(n){
   const t = team(); let left = n;
@@ -531,8 +537,8 @@ function step(n){
     t.pos = (t.pos+1)%N;
     if(t.pos===0){ money(S.cur,START_BONUS); sfx('coin'); S.msg = `${t.name} 經過地球太空站 +${START_BONUS}`; renderScores([S.cur]); renderCenter(); } else sfx('step');
     renderBoard();
-    if(--left<=0){ clearInterval(iv); setTimeout(land, 300); }
-  }, 260);
+    if(--left<=0){ clearInterval(iv); setTimeout(land, 650); }
+  }, 480);
 }
 function moveTo(to){
   const t = team();
