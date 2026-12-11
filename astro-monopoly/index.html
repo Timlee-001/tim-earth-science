@@ -210,6 +210,10 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 .sc.cur{border-color:var(--orange);background:var(--paper2)}
 .sc .dot{width:calc(var(--c)*.13);height:calc(var(--c)*.13);border-radius:50%;flex:none;border:2px solid var(--ink)}
 .sc .n{font-weight:900;flex:1;font-size:calc(var(--c)*.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crown{width:1.25em;height:.95em;vertical-align:-.08em;margin:0 .2em;flex:none}
+.card h2 .crown{width:1.1em;height:.85em;margin:0 .25em 0 0}
+.modeline{font-weight:700;color:var(--ink2);font-size:calc(16*var(--f));margin-bottom:calc(6*var(--f))}
+.rank th.key,.rank td.key{background:#fbf1da;font-weight:900}
 .sc .n em{font-style:normal;font-weight:700;color:var(--bad);font-size:.8em;margin-left:4px}
 .sc .m{font-weight:900;font-size:calc(var(--c)*.12);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sc .m.neg{color:var(--bad)}
@@ -352,6 +356,7 @@ const ICO = {
   coin: `<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="13" fill="#f0b54a" stroke="${INK}" stroke-width="2.6"/><circle r="8" fill="none" stroke="#c9862a" stroke-width="2"/><path d="M0 -5 L1.6 -1.6 5 0 1.6 1.6 0 5 -1.6 1.6 -5 0 -1.6 -1.6z" fill="#fff6e0"/></svg>`,
   fuel: `<svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0 -13 C6 -4 10 1 10 5 A10 10 0 0 1 -10 5 C-10 1 -6 -4 0 -13z" fill="#e8673a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-4 4 A4 4 0 0 0 0 8" fill="none" stroke="#fff6e0" stroke-width="2.4" stroke-linecap="round"/></svg>`
 };
+const CROWN = `<svg class="crown" viewBox="0 0 32 24" aria-label="第一名"><path d="M3 20 L2 6 L10 12 L16 2 L22 12 L30 6 L29 20 Z" fill="#f2b632" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="2.5" r="2.2" fill="#e8673a" stroke="${INK}" stroke-width="1.6"/><path d="M5 17 H27" stroke="#c9862a" stroke-width="2"/></svg>`;
 const tdot = t => `<i class="tdot" style="background:${t.color}"></i>`;
 const iconSVG = (k, cls='ic') => `<svg class="${cls}" viewBox="-60 -60 120 120" aria-hidden="true"><g filter="url(#pen)">${ICON[k]}</g></svg>`;
 const SQ = [
@@ -506,10 +511,11 @@ function renderBoard(){
 const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function setDice(n){ $('dice').innerHTML = Array.from({length:9},(_,i)=>`<span class="${PIPS[n].includes(i)?'v':''}" style="left:${[24,50,76][i%3]}%;top:${[24,50,76][Math.floor(i/3)]}%"></span>`).join(''); }
 function renderScores(flash){
+  const top = Math.max(...S.teams.map(x=>x.money)), anyDiff = S.teams.some(x=>x.money!==top);
   $('scores').innerHTML = S.teams.map((t,i)=>{
     const props = S.owner.map((o,k)=>o===i?SQ[k].n:null).filter(Boolean);
     const st = [t.hole?'黑洞':'', t.skip?'暫停':''].filter(Boolean).join('・');
-    return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(props.join('、'))}"><span class="dot" style="background:${t.color}"></span><span class="n">${esc(t.name)}${st?`<em>${st}</em>`:''}</span><span class="m${t.money<0?' neg':''}">${t.money}</span></div>`;
+    return `<div class="sc${i===S.cur&&!S.over?' cur':''}${flash&&flash.includes(i)?' flash':''}" title="${esc(props.join('、'))}"><span class="dot" style="background:${t.color}"></span><span class="n">${esc(t.name)}${anyDiff&&t.money===top?CROWN:''}${st?`<em>${st}</em>`:''}</span><span class="m${t.money<0?' neg':''}">${t.money}</span></div>`;
   }).join('');
 }
 function renderCenter(){
@@ -769,16 +775,24 @@ function roulette(){
 }
 
 /* ---------- 結束 ---------- */
+let endMode = 'total';
 function gameOver(){
   sfx('fanfare');
-  S.over = true; S.phase='over'; store.del(SAVE_KEY); closeCard();
-  const rows = S.teams.map((t,i)=>{ const pv = S.owner.reduce((s,o,k)=>o===i?s+SQ[k].p:s,0), pc = S.owner.filter(o=>o===i).length; return {t,pv,pc,total:t.money+pv}; })
-    .sort((a,b)=>b.total-a.total);
+  S.over = true; S.phase='over'; store.del(SAVE_KEY); closeCard(); endMode = 'total';
+  renderAll(); renderRanking();
+}
+function renderRanking(){
+  const key = endMode==='total' ? 'total' : 'money';
+  const rows = S.teams.map((t,i)=>{ const pv = S.owner.reduce((s,o,k)=>o===i?s+SQ[k].p:s,0), pc = S.owner.filter(o=>o===i).length; return {t,pv,pc,money:t.money,total:t.money+pv}; })
+    .sort((a,b)=>b[key]-a[key]);
   let rank = 0, prev = null;
-  const body = `<table class="rank"><thead><tr><th>名次</th><th>隊伍</th><th>星幣</th><th>探測站</th><th>總資產</th></tr></thead><tbody>${rows.map((r,k)=>{ if(r.total!==prev){rank=k+1;prev=r.total;} return `<tr class="${rank===1?'first':''}"><td>${rank}</td><td>${chipT(r.t)}</td><td>${r.t.money}</td><td>${r.pc} 座（${r.pv}）</td><td>${r.total}</td></tr>`; }).join('')}</tbody></table>`;
-  renderAll();
-  card(`<div class="kick">遊戲結束</div><h2>${esc(rows.filter(r=>r.total===rows[0].total).map(r=>r.t.name).join('、'))} 獲勝！</h2>${body}`,
-    [{t:'回到設定',pri:1,fn:()=>{closeCard(); showSetup();}}]);
+  const cls = c => c===key ? ' class="key"' : '';
+  const body = `<table class="rank"><thead><tr><th>名次</th><th>隊伍</th><th${cls('money')}>星幣</th><th>探測站</th><th${cls('total')}>總資產</th></tr></thead><tbody>${rows.map((r,k)=>{ if(r[key]!==prev){rank=k+1;prev=r[key];} return `<tr class="${rank===1?'first':''}"><td>${rank===1?CROWN:''}${rank}</td><td>${chipT(r.t)}</td><td${cls('money')}>${r.money}</td><td>${r.pc} 座（${r.pv}）</td><td${cls('total')}>${r.total}</td></tr>`; }).join('')}</tbody></table>`;
+  const winners = rows.filter(r=>r[key]===rows[0][key]).map(r=>r.t.name).join('、');
+  const modeTxt = endMode==='total' ? '星幣＋探測站資產' : '只看場上剩下的星幣';
+  card(`<div class="kick">遊戲結束</div><h2>${CROWN}${esc(winners)} 獲勝！</h2><div class="modeline">結算方式：<b>${modeTxt}</b></div>${body}`,
+    [{t: endMode==='total' ? '改成只看星幣排名' : '改成星幣＋資產排名', fn:()=>{ endMode = endMode==='total' ? 'money' : 'total'; renderRanking(); }},
+     {t:'回到設定',pri:1,fn:()=>{closeCard(); showSetup();}}]);
 }
 
 /* ---------- 畫面切換 ---------- */
