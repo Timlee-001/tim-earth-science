@@ -126,6 +126,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
       <div class="row"><button class="btn pri sk" id="resumeGo">繼續上一場</button><button class="btn sk" id="resumeDel">捨棄</button></div>
     </div>
     <div class="grp sk hatch"><h3>遊戲時間</h3><div class="row"><div class="chips" id="cMin"></div><label class="cust sk" id="minCust" hidden><input type="number" id="minInput" min="1" max="180" step="1" inputmode="numeric" aria-label="自訂遊戲時間（分鐘）">分鐘</label></div><p class="warn" id="minWarn" hidden>請輸入 1～180 分鐘</p></div>
+    <div class="grp sk hatch"><h3>答題時間</h3><div class="row"><div class="chips" id="cSec"></div><label class="cust sk" id="secCust" hidden><input type="number" id="secInput" min="5" max="300" step="1" inputmode="numeric" aria-label="自訂答題時間（秒）">秒</label></div><p class="warn" id="secWarn" hidden>請輸入 5～300 秒</p></div>
     <div class="grp sk hatch"><h3>難度（題庫）</h3><div class="chips" id="cDiff"></div></div>
     <div class="grp sk hatch"><h3>隊伍數量</h3><div class="chips" id="cTeams"></div><div class="teams" id="teamNames"></div></div>
     <div class="grp sk hatch">
@@ -149,6 +150,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
   <ul>
     <li>每隊開局 <b>1500 星幣</b>，每經過「地球太空站」<b>+200</b>。</li>
     <li><b>星球</b>：沒人買過可購買探測站；別隊踩到要付<b>燃料費（購買價的一半）</b>給擁有者。</li>
+    <li><b>答題時間</b>：每題有作答時間限制（設定頁可選 30、60、90 秒或自訂），倒數結束還沒作答就<b>視為答錯</b>。</li>
     <li><b>答題拚折扣</b>：買星球時可選擇答一題，答對打 <b>8 折</b>、答錯<b>加價 20%</b>，答錯也一定要買；星幣要夠付加價後的價格才能選。</li>
     <li><b>天文題</b>：踩到的隊伍先答，答對 <b>+200</b>、答錯 <b>−100</b>。答錯時隨機抽一隊遞補：答對 <b>+300</b>／答錯 <b>−150</b>；再錯再抽：答對 <b>+400</b>／答錯 <b>−200</b>。最多 3 隊作答，答過的隊伍不會再被抽到。</li>
     <li><b>天文事件</b>：抽一張事件卡，可能加減星幣、暫停、再擲一次或傳送。</li>
@@ -248,6 +250,11 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 .chipT{display:inline-block;padding:2px 14px;border-radius:999px;font-weight:900;color:var(--paper2);line-height:1.3;border:3px solid var(--ink)}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10*var(--f));margin:calc(8*var(--f)) 0 calc(4*var(--f))}
 .who .chipT{font-size:calc(20*var(--f));padding:3px 16px}
+.qclock{display:inline-flex;align-items:center;gap:4px;margin-left:auto;background:var(--ink);color:var(--paper2);border-radius:999px;padding:2px 14px 2px 12px;font-weight:900;font-size:calc(15*var(--f));position:relative;overflow:hidden}
+.qclock b{font-size:calc(26*var(--f));font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.qclock em{position:absolute;left:0;right:0;bottom:0;height:4px;background:#ffffff33}.qclock em i{display:block;height:100%;width:100%;background:var(--mustard);transition:width .25s linear}
+.qclock.low{background:var(--bad);animation:pulse .5s ease-in-out infinite alternate}.qclock.low em i{background:var(--paper2)}
+@keyframes pulse{to{transform:scale(1.06)}}
 .stake{font-weight:900;font-size:calc(18*var(--f))}
 .stake .p{color:var(--ok)}.stake .n{color:var(--bad)}
 .steps{display:flex;gap:6px}.steps i{width:calc(14*var(--f));height:calc(14*var(--f));border-radius:50%;border:2.5px solid var(--ink);background:var(--paper2)}.steps i.on{background:var(--orange)}
@@ -405,7 +412,7 @@ const sfx = k => { try{ SFX[k](); }catch(e){} };
 function renderMute(){ const b=$('muteBtn'); if(b){ b.classList.toggle('off', muted); b.setAttribute('aria-pressed', String(!muted)); b.title = muted ? '音效已關閉，點一下開啟' : '音效開啟中，點一下關閉'; } }
 
 /* ---------- 設定 ---------- */
-let cfg = Object.assign({minutes:20,diff:'easy',teams:4,names:[],cats:QB.categories.map(c=>c.id)}, store.get(CFG_KEY)||{});
+let cfg = Object.assign({minutes:20,qsec:60,diff:'easy',teams:4,names:[],cats:QB.categories.map(c=>c.id)}, store.get(CFG_KEY)||{});
 const DIFF = {easy:'簡單',hard:'困難',mix:'綜合'};
 const bankOf = d => d==='mix' ? QB.easy.concat(QB.hard) : (QB[d] || QB.easy);
 function chips(el, vals, cur, label, pick){
@@ -414,6 +421,8 @@ function chips(el, vals, cur, label, pick){
 }
 function renderSetup(){
   chips('cMin',[15,20,30,45,60,'custom'],cfg.custom?'custom':cfg.minutes,v=>v==='custom'?'自訂':v+' 分鐘',v=>{ if(v==='custom'){ cfg.custom=true; } else { cfg.custom=false; cfg.minutes=v; } renderSetup(); if(cfg.custom) $('minInput').focus(); });
+  chips('cSec',[30,60,90,'custom'],cfg.qcustom?'custom':cfg.qsec,v=>v==='custom'?'自訂':v+' 秒',v=>{ if(v==='custom'){ cfg.qcustom=true; } else { cfg.qcustom=false; cfg.qsec=v; } renderSetup(); if(cfg.qcustom) $('secInput').focus(); });
+  $('secCust').hidden = !cfg.qcustom; if(cfg.qcustom && document.activeElement!==$('secInput')) $('secInput').value = cfg.qsec;
   $('minCust').hidden = !cfg.custom; if(cfg.custom && document.activeElement!==$('minInput')) $('minInput').value = cfg.minutes;
   chips('cDiff',['easy','hard','mix'],cfg.diff,v=>DIFF[v],v=>{cfg.diff=v;renderSetup();});
   chips('cTeams',[2,3,4,5,6],cfg.teams,v=>v+' 隊',v=>{cfg.teams=v;renderSetup();});
@@ -422,6 +431,7 @@ function renderSetup(){
   $('catWarn').hidden = cfg.cats.length>0; $('startBtn').disabled = cfg.cats.length===0;
   store.set(CFG_KEY,cfg);
 }
+$('secInput').addEventListener('input',e=>{ const v=Math.round(+e.target.value); const ok = v>=5 && v<=300; $('secWarn').hidden = ok; if(ok){ cfg.qsec=v; store.set(CFG_KEY,cfg); } $('startBtn').disabled = !ok || cfg.cats.length===0; });
 $('minInput').addEventListener('input',e=>{ const v=Math.round(+e.target.value); const ok = v>=1 && v<=180; $('minWarn').hidden = ok; if(ok){ cfg.minutes=v; store.set(CFG_KEY,cfg); } $('startBtn').disabled = !ok || cfg.cats.length===0; });
 $('teamNames').addEventListener('input',e=>{const i=+e.target.dataset.i; cfg.names[i]=e.target.value; store.set(CFG_KEY,cfg);});
 $('cCats').addEventListener('change',e=>{const c=e.target.dataset.c; cfg.cats = e.target.checked ? [...new Set([...cfg.cats,c])] : cfg.cats.filter(x=>x!==c); renderSetup();});
@@ -452,6 +462,7 @@ function newGame(){
   const B = bankOf(cfg.diff), pool = B.map((q,i)=>i).filter(i=>cfg.cats.includes(B[i].cat));
   S = { diff:cfg.diff, cats:[...cfg.cats], minutes:cfg.minutes, remaining:cfg.minutes*60000, timeUp:false, over:false, cur:0, phase:'roll',
     owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'按「擲骰子」或空白鍵開始',
+    qsec:cfg.qsec,
     teams:Array.from({length:cfg.teams},(_,i)=>({name:(cfg.names[i]||'').trim()||('第'+(i+1)+'隊'),color:COLORS[i],money:START_MONEY,pos:0,skip:false,hole:false,holeTries:0})) };
   enterGame(false);
 }
@@ -538,7 +549,7 @@ function fitCard(){
   while(el.scrollHeight > el.clientHeight + 2 && s > 0.7){ s -= 0.05; el.style.setProperty('--fs', s.toFixed(2)); }
 }
 window.addEventListener('resize', () => { if(!$('card').hidden) fitCard(); });
-const closeCard = () => { $('card').hidden = true; $('card').innerHTML=''; $('home').hidden = false; };
+const closeCard = () => { qTimerStop(); $('card').hidden = true; $('card').innerHTML=''; $('home').hidden = false; };
 function info({kick,title,body,sci,btn='繼續',then,icon}){
   card(`${icon||''}<div class="kick">${esc(kick||'')}</div><h2>${esc(title)}</h2><div class="body">${body}</div>${sci?`<div class="sci">${esc(sci)}</div>`:''}`,
     [{t:btn,pri:1,fn:()=>{closeCard(); then&&then();}}]);
@@ -656,12 +667,32 @@ function overtime(m){
 }
 
 /* ---------- 天文題 ---------- */
+function qTimerStop(){ if(Q && Q.tmr){ clearInterval(Q.tmr); Q.tmr = null; } }
+function qTimerStart(){
+  qTimerStop(); Q.left = (S.qsec||60)*1000; qClock();
+  Q.tmr = setInterval(()=>{
+    if(paused || !Q || Q.result) return;
+    const before = Math.ceil(Q.left/1000);
+    Q.left = Math.max(0, Q.left-250);
+    const now = Math.ceil(Q.left/1000);
+    if(now!==before && now<=5 && now>0) sfx('tick');
+    qClock();
+    if(Q.left<=0){ qTimerStop(); pick(-1); }
+  }, 250);
+}
+function qClock(){
+  const el = document.getElementById('qclock'); if(!el || !Q) return;
+  const s = Math.ceil(Q.left/1000), tot = S.qsec||60;
+  el.querySelector('b').textContent = s;
+  el.classList.toggle('low', s<=10);
+  el.querySelector('i').style.width = (100*Q.left/(tot*1000)).toFixed(1)+'%';
+}
 function startQuiz(mode, buy){
   S.phase='busy';
   const q = drawQ();
   Q = { q, mode, buy, perm:shuffle([0,1,2,3]), answerer:S.cur, tried:[S.cur], attempt:0, wrong:[], done:false, result:null,
         max: mode==='normal' ? Math.min(3, S.teams.length) : 1 };
-  renderQuiz();
+  renderQuiz(); qTimerStart();
 }
 function renderQuiz(){
   const t = team(Q.answerer), a = Q.attempt, hole = Q.mode==='hole', buy = Q.mode==='buy', solo = hole || buy;
@@ -680,7 +711,7 @@ function renderQuiz(){
   else if(Q.result.ok){
     res = `<div class="res ok">✓ 答對！${esc(t.name)} ${hole?'逃出黑洞':buy?`以 ${Q.buy.lo} 星幣買下${esc(place)}`:'+'+Q.result.v}</div>`;
   } else {
-    res = `<div class="res no">✗ 答錯！${esc(t.name)} ${buy?`要以 ${Q.buy.hi} 星幣買下${esc(place)}`:'−'+Q.result.v}</div>`;
+    res = `<div class="res no">${Q.result.to?'⏰ 時間到，視為答錯！':'✗ 答錯！'}${esc(t.name)} ${buy?`要以 ${Q.buy.hi} 星幣買下${esc(place)}`:'−'+Q.result.v}</div>`;
     if(Q.result.next) acts = [{t:'隨機抽選下一隊',pri:1,fn:roulette}];
   }
   if(Q.done){
@@ -691,14 +722,16 @@ function renderQuiz(){
       else endTurn(); }}];
   }
   card(`<div class="kick">${hole?'黑洞挑戰':buy?'折扣挑戰':'天文題'}｜${esc(catName(Q.q.cat))}</div>
-    <div class="who">${chipT(t)}<span style="color:var(--ink2);font-weight:700">${solo?(buy?esc(place):''):`第 ${a+1} 位作答`}</span>${steps}<span class="stake">${stake}</span></div>
+    <div class="who">${chipT(t)}<span style="color:var(--ink2);font-weight:700">${solo?(buy?esc(place):''):`第 ${a+1} 位作答`}</span>${steps}<span class="stake">${stake}</span>${Q.result?'':`<span class="qclock" id="qclock"><span>剩</span><b>${Math.ceil((Q.left||(S.qsec||60)*1000)/1000)}</b><span>秒</span><em><i></i></em></span>`}</div>
     <div class="qtext">${esc(Q.q.q)}</div><div class="opts">${opts}</div><div id="roul"></div>${res}`, acts);
   $('card').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pick(+b.dataset.o));
 }
 function pick(j){
   if(Q.done || Q.result) return;
-  const i = Q.answerer, a = Q.attempt, ok = Q.perm[j]===Q.q.ans, hole = Q.mode==='hole', buy = Q.mode==='buy';
-  if(buy){ sfx(ok?'right':'wrong'); if(!ok) Q.wrong.push(j); Q.result = {ok, v:0}; Q.done = true; return renderQuiz(); }
+  qTimerStop();
+  const to = j<0, i = Q.answerer, a = Q.attempt, ok = !to && Q.perm[j]===Q.q.ans, hole = Q.mode==='hole', buy = Q.mode==='buy';
+  if(!ok && !to) Q.wrong.push(j);
+  if(buy){ sfx(ok?'right':'wrong'); Q.result = {ok, v:0, to}; Q.done = true; return renderQuiz(); }
   if(ok){
     sfx('right');
     const v = hole ? 0 : REWARD[a]; if(v) money(i,v);
@@ -706,10 +739,10 @@ function pick(j){
     Q.result = {ok:true,v}; Q.done = true;
   } else {
     sfx('wrong');
-    const v = hole ? HOLE_PENALTY : PENALTY[a]; money(i,-v); Q.wrong.push(j);
+    const v = hole ? HOLE_PENALTY : PENALTY[a]; money(i,-v);
     const rest = S.teams.map((x,k)=>k).filter(k=>!Q.tried.includes(k));
     const next = !hole && a+1<Q.max && rest.length>0;
-    Q.result = {ok:false,v,next}; if(!next) Q.done = true;
+    Q.result = {ok:false,v,next,to}; if(!next) Q.done = true;
   }
   renderScores([i]); renderQuiz();
 }
@@ -725,7 +758,7 @@ function roulette(){
     sfx('tick');
     spans.forEach(s=>{s.classList.remove('hi'); s.style.background='';});
     const s = spans[idx%spans.length]; s.classList.add('hi'); s.style.background = S.teams[+s.dataset.k].color;
-    if(n++ >= total){ sfx('pickd'); setTimeout(()=>{ Q.answerer=choice; Q.tried.push(choice); Q.attempt++; Q.result=null; renderQuiz(); }, 700); return; }
+    if(n++ >= total){ sfx('pickd'); setTimeout(()=>{ Q.answerer=choice; Q.tried.push(choice); Q.attempt++; Q.result=null; renderQuiz(); qTimerStart(); }, 700); return; }
     idx++; setTimeout(tickR, 70 + n*9);
   };
   tickR();
