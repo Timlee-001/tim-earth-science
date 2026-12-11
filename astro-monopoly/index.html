@@ -147,6 +147,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
   <ul>
     <li>每隊開局 <b>1500 星幣</b>，每經過「地球太空站」<b>+200</b>。</li>
     <li><b>星球</b>：沒人買過可購買探測站；別隊踩到要付<b>燃料費（購買價的一半）</b>給擁有者。</li>
+    <li><b>答題拚折扣</b>：買星球時可選擇答一題，答對打 <b>8 折</b>、答錯<b>加價 20%</b>，答錯也一定要買；星幣要夠付加價後的價格才能選。</li>
     <li><b>天文題</b>：踩到的隊伍先答，答對 <b>+200</b>、答錯 <b>−100</b>。答錯時隨機抽一隊遞補：答對 <b>+300</b>／答錯 <b>−150</b>；再錯再抽：答對 <b>+400</b>／答錯 <b>−200</b>。最多 3 隊作答，答過的隊伍不會再被抽到。</li>
     <li><b>天文事件</b>：抽一張事件卡，可能加減星幣、暫停、再擲一次或傳送。</li>
     <li><b>黑洞</b>：掉進去後，下一回合要答對一題才能逃出（答錯 −100）。連續答錯兩次，第三回合自動逃出。</li>
@@ -234,7 +235,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 <style>
 .ov{position:fixed;inset:0;background:#0d3b45cc;display:grid;place-items:center;padding:3vh 3vw;z-index:10;overflow:auto}
 .card{--f:1px;width:min(960px,100%);background-color:var(--paper);border-radius:20px;padding:calc(30*var(--f))}
-#card{--f:calc(var(--c)/150);position:absolute;inset:0;width:auto;overflow:auto;padding:calc(16*var(--f)) calc(24*var(--f));z-index:5}
+#card{--f:calc(var(--c)/150*var(--fs,1));position:absolute;inset:0;width:auto;overflow:auto;padding:calc(16*var(--f)) calc(24*var(--f));z-index:5}
 .card>*{position:relative;z-index:3}
 .kick{display:inline-block;background:var(--orange);color:var(--paper2);font-weight:900;font-size:calc(15*var(--f));padding:2px 12px;border-radius:8px}
 .card h2{font-size:calc(32*var(--f));line-height:1.15;margin:calc(8*var(--f)) 0 calc(8*var(--f));font-weight:900}
@@ -286,6 +287,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS = ['#d9472b','#2f6fb3','#3f8a46','#d99a14','#7d4fa8','#d4588a'];
 const REWARD = [200,300,400], PENALTY = [100,150,200];
+const DISC_OK = 0.8, DISC_BAD = 1.2;
 const START_MONEY = 1500, START_BONUS = 200, ASTEROID = 100, HOLE_PENALTY = 100;
 const SAVE_KEY = 'astroMonopoly.save', CFG_KEY = 'astroMonopoly.cfg';
 const INK = '#3a2416';
@@ -498,8 +500,14 @@ function card(html, acts){
   $('card').innerHTML = html + (acts&&acts.length ? `<div class="acts">${acts.map((a,i)=>`<button class="btn sk ${a.pri?'pri primary':''}" data-a="${i}"${a.dis?' disabled':''}>${esc(a.t)}</button>`).join('')}</div>` : '');
   $('card').onclick = e => { const b=e.target.closest('[data-a]'); if(b && !b.disabled) acts[+b.dataset.a].fn(); };
   $('home').hidden = true; $('card').hidden = false; $('card').scrollTop = 0;
+  fitCard();
   const p = $('card').querySelector('.primary'); if(p) p.focus({preventScroll:true});
 }
+function fitCard(){
+  const el = $('card'); let s = 1; el.style.setProperty('--fs', 1);
+  while(el.scrollHeight > el.clientHeight + 2 && s > 0.7){ s -= 0.05; el.style.setProperty('--fs', s.toFixed(2)); }
+}
+window.addEventListener('resize', () => { if(!$('card').hidden) fitCard(); });
 const closeCard = () => { $('card').hidden = true; $('card').innerHTML=''; $('home').hidden = false; };
 function info({kick,title,body,sci,btn='繼續',then,icon}){
   card(`${icon||''}<div class="kick">${esc(kick||'')}</div><h2>${esc(title)}</h2><div class="body">${body}</div>${sci?`<div class="sci">${esc(sci)}</div>`:''}`,
@@ -551,11 +559,13 @@ function land(){
   if(s.t==='planet'){
     const o = S.owner[t.pos], P = PLANET[s.n];
     if(o===-1){
-      const can = t.money>=s.p;
+      const can = t.money>=s.p, lo = Math.round(s.p*DISC_OK), hi = Math.round(s.p*DISC_BAD), canQ = t.money>=hi;
       return card(`<div class="kick">星球</div><div class="buyrow">${planetSVG(s.n,'planet-big')}<div><h2>${esc(s.n)}</h2><div class="body">${esc(P.f)}</div></div></div>
-        <div class="sci">購買探測站 <b>${s.p}</b> 星幣，別隊踩到要付燃料費 <b>${s.p/2}</b>。<br>${chipT(t)} 目前有 <b>${t.money}</b> 星幣${can?'':'，星幣不足無法購買'}</div>`,
+        <div class="sci">購買探測站 <b>${s.p}</b> 星幣，別隊踩到要付燃料費 <b>${s.p/2}</b>。${chipT(t)} 目前有 <b>${t.money}</b> 星幣。<br>
+        答題拚折扣：答對只要 <b>${lo}</b>（8 折），答錯要付 <b>${hi}</b>（加價 20%），答錯也一定要買。${canQ?'':'<br>星幣不足以付加價後的價格，不能答題拚折扣。'}${can?'':'<br>星幣不足，無法購買。'}</div>`,
         [{t:'不購買',fn:()=>{closeCard(); S.msg=`${t.name} 沒有購買${s.n}`; endTurn();}},
-         {t:`購買（−${s.p}）`,pri:1,dis:!can,fn:()=>{closeCard(); sfx('buy'); money(i,-s.p); S.owner[t.pos]=i; S.msg=`${t.name} 在${s.n}建立探測站`; renderAll([i]); endTurn();}}]);
+         {t:`答題拚折扣（${lo}／${hi}）`,dis:!canQ,fn:()=>{closeCard(); startQuiz('buy',{pos:t.pos,lo,hi});}},
+         {t:`直接購買（−${s.p}）`,pri:1,dis:!can,fn:()=>{closeCard(); buyPlanet(i,t.pos,s.p);}}]);
     }
     if(o===i){ S.msg = `${t.name} 回到自己的${s.n}探測站`; return endTurn(); }
     const r = s.p/2; money(i,-r); money(o,r); sfx('pay'); renderScores([i,o]);
@@ -567,6 +577,10 @@ function land(){
     return info({kick:'小行星帶',icon:iconSVG('ast','ev-ic'),title:'撞上小行星！',body:`太空船受損，${chipT(t)} 付 <b>${ASTEROID}</b> 星幣修理費。`,sci:'太陽系的主小行星帶在火星與木星之間（就像棋盤上的位置），但小行星彼此平均相距數十萬公里以上，真實的太空船很少會撞到。',then:endTurn}); }
   if(s.t==='hole'){ t.hole=true; t.holeTries=0; sfx('hole'); renderScores();
     return info({kick:'黑洞',icon:iconSVG('hole','ev-ic'),title:'掉進黑洞！',body:`${chipT(t)} 下一回合要<b>答對一題</b>才能逃出（答錯 −${HOLE_PENALTY}）。連續答錯兩次，第三回合會自動逃出。`,sci:'黑洞的重力極強，在事件視界之內，連光都無法逃脫。',then:endTurn}); }
+}
+function buyPlanet(i, pos, price){
+  sfx('buy'); money(i,-price); S.owner[pos]=i;
+  S.msg = `${S.teams[i].name} 以 ${price} 星幣在${SQ[pos].n}建立探測站`; renderAll([i]); endTurn();
 }
 function doEvent(){
   sfx('event');
@@ -587,45 +601,49 @@ function endTurn(again){
 }
 
 /* ---------- 天文題 ---------- */
-function startQuiz(mode){
+function startQuiz(mode, buy){
   S.phase='busy';
   const q = drawQ();
-  Q = { q, mode, perm:shuffle([0,1,2,3]), answerer:S.cur, tried:[S.cur], attempt:0, wrong:[], done:false, result:null,
-        max: mode==='hole' ? 1 : Math.min(3, S.teams.length) };
+  Q = { q, mode, buy, perm:shuffle([0,1,2,3]), answerer:S.cur, tried:[S.cur], attempt:0, wrong:[], done:false, result:null,
+        max: mode==='normal' ? Math.min(3, S.teams.length) : 1 };
   renderQuiz();
 }
 function renderQuiz(){
-  const t = team(Q.answerer), a = Q.attempt, hole = Q.mode==='hole';
+  const t = team(Q.answerer), a = Q.attempt, hole = Q.mode==='hole', buy = Q.mode==='buy', solo = hole || buy;
   const stake = hole ? `<span class="p">答對即可逃出黑洞</span>　<span class="n">答錯 −${HOLE_PENALTY}</span>`
+              : buy ? `<span class="p">答對 ${Q.buy.lo} 買下</span>　<span class="n">答錯 ${Q.buy.hi} 買下</span>`
                      : `<span class="p">答對 +${REWARD[a]}</span>　<span class="n">答錯 −${PENALTY[a]}</span>`;
-  const steps = hole ? '' : `<span class="steps">${Array.from({length:Q.max},(_,k)=>`<i class="${k<=a?'on':''}"></i>`).join('')}</span>`;
+  const steps = solo ? '' : `<span class="steps">${Array.from({length:Q.max},(_,k)=>`<i class="${k<=a?'on':''}"></i>`).join('')}</span>`;
   const opts = Q.perm.map((o,j)=>{
     let cls = 'opt sk'; if(Q.wrong.includes(j)) cls+=' wrong'; if(Q.done && o===Q.q.ans) cls+=' right';
     const dis = Q.done || Q.wrong.includes(j) || (Q.result && !Q.result.ok);
     return `<button class="${cls}" data-o="${j}"${dis?' disabled':''}><b>${'ABCD'[j]}</b><span>${esc(Q.q.opts[o])}</span></button>`;
   }).join('');
   let res = '', acts = [];
-  if(!Q.result) res = `<div class="hint">請 ${esc(t.name)} 舉牌作答，老師點選該隊的答案（其他隊伍也想一想，可能會被抽中！）</div>`;
+  const place = buy ? SQ[Q.buy.pos].n : '';
+  if(!Q.result) res = `<div class="hint">請 ${esc(t.name)} 舉牌作答，老師點選該隊的答案${solo?'':'（其他隊伍也想一想，可能會被抽中！）'}</div>`;
   else if(Q.result.ok){
-    res = `<div class="res ok">✓ 答對！${esc(t.name)} ${hole?'逃出黑洞':'+'+Q.result.v}</div>`;
+    res = `<div class="res ok">✓ 答對！${esc(t.name)} ${hole?'逃出黑洞':buy?`以 ${Q.buy.lo} 星幣買下${esc(place)}`:'+'+Q.result.v}</div>`;
   } else {
-    res = `<div class="res no">✗ 答錯！${esc(t.name)} −${Q.result.v}</div>`;
+    res = `<div class="res no">✗ 答錯！${esc(t.name)} ${buy?`要以 ${Q.buy.hi} 星幣買下${esc(place)}`:'−'+Q.result.v}</div>`;
     if(Q.result.next) acts = [{t:'隨機抽選下一隊',pri:1,fn:roulette}];
   }
   if(Q.done){
     res += `<div class="sci">解說：${esc(Q.q.exp)}</div>`;
-    acts = [{t: hole && Q.result.ok ? '擲骰子' : '繼續', pri:1, fn:()=>{ closeCard();
+    acts = [{t: hole && Q.result.ok ? '擲骰子' : buy ? `付款買下${place}` : '繼續', pri:1, fn:()=>{ closeCard();
       if(hole){ if(Q.result.ok){ renderAll(); doRoll(); } else { t.holeTries++; endTurn(); } }
+      else if(buy){ buyPlanet(Q.answerer, Q.buy.pos, Q.result.ok ? Q.buy.lo : Q.buy.hi); }
       else endTurn(); }}];
   }
-  card(`<div class="kick">${hole?'黑洞挑戰':'天文題'}｜${esc(catName(Q.q.cat))}</div>
-    <div class="who">${chipT(t)}<span style="color:var(--ink2);font-weight:700">${hole?'':`第 ${a+1} 位作答`}</span>${steps}<span class="stake">${stake}</span></div>
+  card(`<div class="kick">${hole?'黑洞挑戰':buy?'折扣挑戰':'天文題'}｜${esc(catName(Q.q.cat))}</div>
+    <div class="who">${chipT(t)}<span style="color:var(--ink2);font-weight:700">${solo?(buy?esc(place):''):`第 ${a+1} 位作答`}</span>${steps}<span class="stake">${stake}</span></div>
     <div class="qtext">${esc(Q.q.q)}</div><div class="opts">${opts}</div><div id="roul"></div>${res}`, acts);
   $('card').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>pick(+b.dataset.o));
 }
 function pick(j){
   if(Q.done || Q.result) return;
-  const i = Q.answerer, a = Q.attempt, ok = Q.perm[j]===Q.q.ans, hole = Q.mode==='hole';
+  const i = Q.answerer, a = Q.attempt, ok = Q.perm[j]===Q.q.ans, hole = Q.mode==='hole', buy = Q.mode==='buy';
+  if(buy){ sfx(ok?'right':'wrong'); if(!ok) Q.wrong.push(j); Q.result = {ok, v:0}; Q.done = true; return renderQuiz(); }
   if(ok){
     sfx('right');
     const v = hole ? 0 : REWARD[a]; if(v) money(i,v);
