@@ -68,6 +68,8 @@ button:focus-visible,input:focus-visible{outline:4px dashed var(--orange);outlin
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{border:0;background:var(--paper2);border-radius:999px;padding:9px 20px;min-height:46px;font-weight:900}
 .chip.on{background:var(--orange);color:var(--paper2)}
+.cust{display:flex;align-items:center;gap:8px;background:var(--paper2);border-radius:999px;padding:4px 16px 4px 6px;font-weight:900;min-height:46px}
+.cust input{width:84px;border:0;background:#fff6e0;border-radius:999px;padding:8px 12px;font:inherit;font-size:16px;font-weight:900;color:var(--ink);text-align:center}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:16px}
 .teams label{display:flex;align-items:center;gap:8px;background:var(--paper2);border-radius:12px;padding:6px 12px}
 .teams .dot{width:22px;height:22px;border-radius:50%;flex:none;border:3px solid var(--ink)}
@@ -123,7 +125,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
       <div><b>有一場未完成的遊戲</b><div id="resumeInfo"></div></div>
       <div class="row"><button class="btn pri sk" id="resumeGo">繼續上一場</button><button class="btn sk" id="resumeDel">捨棄</button></div>
     </div>
-    <div class="grp sk hatch"><h3>遊戲時間</h3><div class="chips" id="cMin"></div></div>
+    <div class="grp sk hatch"><h3>遊戲時間</h3><div class="row"><div class="chips" id="cMin"></div><label class="cust sk" id="minCust" hidden><input type="number" id="minInput" min="1" max="180" step="1" inputmode="numeric" aria-label="自訂遊戲時間（分鐘）">分鐘</label></div><p class="warn" id="minWarn" hidden>請輸入 1～180 分鐘</p></div>
     <div class="grp sk hatch"><h3>難度（題庫）</h3><div class="chips" id="cDiff"></div></div>
     <div class="grp sk hatch"><h3>隊伍數量</h3><div class="chips" id="cTeams"></div><div class="teams" id="teamNames"></div></div>
     <div class="grp sk hatch">
@@ -152,7 +154,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
     <li><b>天文事件</b>：抽一張事件卡，可能加減星幣、暫停、再擲一次或傳送。</li>
     <li><b>黑洞</b>：掉進去後，下一回合要答對一題才能逃出（答錯 −100）。連續答錯兩次，第三回合自動逃出。</li>
     <li><b>小行星帶</b>：太空船受損，付 100 修理費。</li>
-    <li>星幣可以變成負數，但不會出局。時間到時完成當下這一回合後結算，<b>星幣＋探測站價值</b>最高的隊伍獲勝。</li>
+    <li>星幣可以變成負數，但不會出局。時間到時完成當下這一回合，可選擇<b>延長賽</b>（10、20、30 分鐘或自訂），或直接結算：<b>星幣＋探測站價值</b>最高的隊伍獲勝。</li>
     <li>操作：<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」可以開關聲音。</li>
   </ul>
 </template>
@@ -213,7 +215,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 <div id="game" hidden>
   <div id="board"><div id="center">
     <div class="lcol">
-    <div class="mini sk" id="tbox"><div class="tlabel">剩餘時間</div><div id="timer">20:00</div>
+    <div class="mini sk" id="tbox"><div class="tlabel" id="tlabel">剩餘時間</div><div id="timer">20:00</div>
       <div class="mbtns"><button class="btn sk" id="pauseBtn">暫停</button><button class="btn sk" id="rulesBtn">規則</button><button class="btn sk" id="muteBtn">音效</button><button class="btn sk" id="endBtn">結束</button></div></div>
     <div class="mini sk" id="scores"></div>
     </div>
@@ -271,6 +273,26 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 .rank th,.rank td{padding:calc(6*var(--f)) 8px;border-bottom:2px dashed #b89a6e;text-align:right;white-space:nowrap}
 .rank th:nth-child(2),.rank td:nth-child(2){text-align:left}
 .rank tr.first td{font-weight:900;color:var(--orange)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:calc(10*var(--f));margin-top:calc(12*var(--f))}
+.fact{display:flex;align-items:center;gap:calc(8*var(--f));background:var(--paper2);border:2.5px solid #d9c49c;border-radius:12px;padding:calc(8*var(--f)) calc(12*var(--f))}
+.fact .fl{flex:1;font-weight:900;color:var(--ink2);font-size:calc(15*var(--f));line-height:1.25}
+.fact .fl small{display:block;font-size:calc(12*var(--f));font-weight:700}
+.fact b{font-size:calc(28*var(--f));font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fact.minus b{color:var(--bad)}.fact.plus b{color:var(--ok)}
+.fi{flex:none;display:grid;place-items:center}.fi svg{width:calc(30*var(--f));height:calc(30*var(--f))}
+.fi .tdot{width:calc(24*var(--f));height:calc(24*var(--f));border-radius:50%;border:2.5px solid var(--ink);display:block}
+.disc{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10*var(--f));margin-top:calc(10*var(--f));background:var(--paper2);border:2.5px dashed #b89a6e;border-radius:12px;padding:calc(8*var(--f)) calc(14*var(--f))}
+.disc .dl{font-weight:900;font-size:calc(17*var(--f));margin-right:auto;line-height:1.25}
+.disc .dl small{display:block;color:var(--ink2);font-weight:700;font-size:calc(13*var(--f))}
+.disc .ok,.disc .no{font-weight:900;font-size:calc(17*var(--f));padding:calc(3*var(--f)) calc(14*var(--f));border-radius:10px;white-space:nowrap}
+.disc .ok{background:#cfe6bf;color:#2f6b32}.disc .no{background:#f0cfc4;color:#a8301f}
+.disc b{font-size:calc(26*var(--f));margin:0 3px;font-variant-numeric:tabular-nums}
+.disc small{font-size:calc(12*var(--f));font-weight:700;margin-left:2px}
+.warnline{color:var(--bad);font-weight:900;font-size:calc(15*var(--f));margin-top:calc(6*var(--f))}
+.otrow{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10*var(--f));margin-top:calc(14*var(--f))}
+.otrow .btn{font-size:calc(20*var(--f));padding:calc(8*var(--f)) calc(20*var(--f));min-height:44px}
+.otrow span{font-weight:900;font-size:calc(17*var(--f))}
+.otrow input{width:calc(90*var(--f));min-width:64px;border:2.5px solid var(--ink);background:#fff6e0;border-radius:10px;padding:6px 10px;font:inherit;font-size:max(16px,calc(20*var(--f)));font-weight:900;text-align:center;color:var(--ink)}
 .ev-ic{width:calc(84*var(--f));height:calc(84*var(--f));float:right;margin:0 0 8px 16px}
 @media(max-width:640px){.opts{grid-template-columns:1fr}.buyrow{flex-direction:column;align-items:flex-start}}
 </style>
@@ -317,6 +339,11 @@ const ICON = {
   hole: `<ellipse rx="52" ry="15" fill="none" stroke="#7d4fa8" stroke-width="6" transform="rotate(-12)"/><circle r="30" fill="#e8673a"/><circle r="22" fill="#08060f"/><circle r="30" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="M-50 4 A52 15 0 0 0 50 -16" fill="none" stroke="#f0a73a" stroke-width="6"/>`,
   ast: `<g fill="#9a8668" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"><path d="M-36 -6 l14 -14 16 4 4 16 -14 12 -18 -4z"/><path d="M8 -30 l14 -4 10 10 -4 14 -16 2 -8 -10z"/><path d="M6 14 l18 -4 12 12 -6 16 -20 0 -8 -12z"/></g><g fill="url(#hk)"><path d="M-36 -6 l14 -14 16 4 4 16 -14 12 -18 -4z"/><path d="M8 -30 l14 -4 10 10 -4 14 -16 2 -8 -10z"/><path d="M6 14 l18 -4 12 12 -6 16 -20 0 -8 -12z"/></g>`
 };
+const ICO = {
+  coin: `<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="13" fill="#f0b54a" stroke="${INK}" stroke-width="2.6"/><circle r="8" fill="none" stroke="#c9862a" stroke-width="2"/><path d="M0 -5 L1.6 -1.6 5 0 1.6 1.6 0 5 -1.6 1.6 -5 0 -1.6 -1.6z" fill="#fff6e0"/></svg>`,
+  fuel: `<svg viewBox="-16 -16 32 32" aria-hidden="true"><path d="M0 -13 C6 -4 10 1 10 5 A10 10 0 0 1 -10 5 C-10 1 -6 -4 0 -13z" fill="#e8673a" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-4 4 A4 4 0 0 0 0 8" fill="none" stroke="#fff6e0" stroke-width="2.4" stroke-linecap="round"/></svg>`
+};
+const tdot = t => `<i class="tdot" style="background:${t.color}"></i>`;
 const iconSVG = (k, cls='ic') => `<svg class="${cls}" viewBox="-60 -60 120 120" aria-hidden="true"><g filter="url(#pen)">${ICON[k]}</g></svg>`;
 const SQ = [
   {t:'start',n:'地球太空站'},{t:'planet',n:'月球',p:100},{t:'quiz'},{t:'planet',n:'水星',p:150},{t:'event'},
@@ -386,7 +413,8 @@ function chips(el, vals, cur, label, pick){
   $(el).onclick = e => { const b=e.target.closest('.chip'); if(!b) return; const v=b.dataset.v; pick(isNaN(v)?v:Number(v)); };
 }
 function renderSetup(){
-  chips('cMin',[15,20,30,45,60],cfg.minutes,v=>v+' 分鐘',v=>{cfg.minutes=v;renderSetup();});
+  chips('cMin',[15,20,30,45,60,'custom'],cfg.custom?'custom':cfg.minutes,v=>v==='custom'?'自訂':v+' 分鐘',v=>{ if(v==='custom'){ cfg.custom=true; } else { cfg.custom=false; cfg.minutes=v; } renderSetup(); if(cfg.custom) $('minInput').focus(); });
+  $('minCust').hidden = !cfg.custom; if(cfg.custom && document.activeElement!==$('minInput')) $('minInput').value = cfg.minutes;
   chips('cDiff',['easy','hard','mix'],cfg.diff,v=>DIFF[v],v=>{cfg.diff=v;renderSetup();});
   chips('cTeams',[2,3,4,5,6],cfg.teams,v=>v+' 隊',v=>{cfg.teams=v;renderSetup();});
   $('teamNames').innerHTML = Array.from({length:cfg.teams},(_,i)=>`<label class="sk"><span class="dot" style="background:${COLORS[i]}"></span><input data-i="${i}" maxlength="10" value="${esc(cfg.names[i]||('第'+(i+1)+'隊'))}" aria-label="第${i+1}隊名稱"></label>`).join('');
@@ -394,6 +422,7 @@ function renderSetup(){
   $('catWarn').hidden = cfg.cats.length>0; $('startBtn').disabled = cfg.cats.length===0;
   store.set(CFG_KEY,cfg);
 }
+$('minInput').addEventListener('input',e=>{ const v=Math.round(+e.target.value); const ok = v>=1 && v<=180; $('minWarn').hidden = ok; if(ok){ cfg.minutes=v; store.set(CFG_KEY,cfg); } $('startBtn').disabled = !ok || cfg.cats.length===0; });
 $('teamNames').addEventListener('input',e=>{const i=+e.target.dataset.i; cfg.names[i]=e.target.value; store.set(CFG_KEY,cfg);});
 $('cCats').addEventListener('change',e=>{const c=e.target.dataset.c; cfg.cats = e.target.checked ? [...new Set([...cfg.cats,c])] : cfg.cats.filter(x=>x!==c); renderSetup();});
 $('catAll').onclick=()=>{cfg.cats=QB.categories.map(c=>c.id);renderSetup();};
@@ -481,6 +510,7 @@ function renderTimer(){
   const s = Math.ceil(S.remaining/1000), m = Math.floor(s/60);
   $('timer').textContent = `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
   $('timer').classList.toggle('low', s<=60);
+  $('tlabel').textContent = S.ot ? `延長賽${S.ot>1?'（第 '+S.ot+' 次）':''}` : '剩餘時間';
 }
 
 /* ---------- 計時 ---------- */
@@ -490,7 +520,7 @@ setInterval(()=>{
   if(!S || S.over || paused || $('game').hidden) return;
   S.remaining = Math.max(0, S.remaining-dt);
   if(S.remaining<=60000 && !S.warned && S.minutes>1){ S.warned = true; sfx('warn'); }
-  if(S.remaining===0 && !S.timeUp){ S.timeUp = true; sfx('warn'); renderCenter(); if(S.phase==='roll' && !busy && $('card').hidden) return gameOver(); }
+  if(S.remaining===0 && !S.timeUp){ S.timeUp = true; sfx('warn'); renderCenter(); if(S.phase==='roll' && !busy && $('card').hidden) return timeUpCard(); }
   renderTimer();
 }, 250);
 setInterval(()=>{ if(S && !S.over){ const sv = store.get(SAVE_KEY); if(sv){ sv.remaining = S.remaining; store.set(SAVE_KEY,sv); } } }, 3000);
@@ -561,15 +591,20 @@ function land(){
     if(o===-1){
       const can = t.money>=s.p, lo = Math.round(s.p*DISC_OK), hi = Math.round(s.p*DISC_BAD), canQ = t.money>=hi;
       return card(`<div class="kick">星球</div><div class="buyrow">${planetSVG(s.n,'planet-big')}<div><h2>${esc(s.n)}</h2><div class="body">${esc(P.f)}</div></div></div>
-        <div class="sci">購買探測站 <b>${s.p}</b> 星幣，別隊踩到要付燃料費 <b>${s.p/2}</b>。${chipT(t)} 目前有 <b>${t.money}</b> 星幣。<br>
-        答題拚折扣：答對只要 <b>${lo}</b>（8 折），答錯要付 <b>${hi}</b>（加價 20%），答錯也一定要買。${canQ?'':'<br>星幣不足以付加價後的價格，不能答題拚折扣。'}${can?'':'<br>星幣不足，無法購買。'}</div>`,
+        <div class="facts">
+          <div class="fact"><span class="fi">${ICO.coin}</span><span class="fl">購買價</span><b>${s.p}</b></div>
+          <div class="fact"><span class="fi">${ICO.fuel}</span><span class="fl">燃料費<small>別隊踩到付給你</small></span><b>${s.p/2}</b></div>
+          <div class="fact"><span class="fi">${tdot(t)}</span><span class="fl">${esc(t.name)}<small>目前星幣</small></span><b>${t.money}</b></div>
+        </div>
+        <div class="disc"><span class="dl">答題拚折扣<small>答錯也一定要買</small></span><span class="ok">✓ 答對<b>${lo}</b><small>8 折</small></span><span class="no">✗ 答錯<b>${hi}</b><small>加價 20%</small></span></div>
+        ${!can?'<div class="warnline">星幣不足，無法購買</div>':!canQ?'<div class="warnline">星幣不夠付答錯的價格，不能答題拚折扣</div>':''}`,
         [{t:'不購買',fn:()=>{closeCard(); S.msg=`${t.name} 沒有購買${s.n}`; endTurn();}},
          {t:`答題拚折扣（${lo}／${hi}）`,dis:!canQ,fn:()=>{closeCard(); startQuiz('buy',{pos:t.pos,lo,hi});}},
          {t:`直接購買（−${s.p}）`,pri:1,dis:!can,fn:()=>{closeCard(); buyPlanet(i,t.pos,s.p);}}]);
     }
     if(o===i){ S.msg = `${t.name} 回到自己的${s.n}探測站`; return endTurn(); }
     const r = s.p/2; money(i,-r); money(o,r); sfx('pay'); renderScores([i,o]);
-    return info({kick:'燃料費',icon:planetSVG(s.n,'ev-ic'),title:`${s.n}是 ${S.teams[o].name} 的地盤`,body:`${chipT(t)} 付給 ${chipT(S.teams[o])} <b>${r}</b> 星幣燃料費。`,sci:P.f,then:endTurn});
+    return info({kick:'燃料費',icon:planetSVG(s.n,'ev-ic'),title:`${s.n}是 ${S.teams[o].name} 的地盤`,body:`<div class="facts"><div class="fact minus"><span class="fi">${tdot(t)}</span><span class="fl">${esc(t.name)}<small>付出燃料費</small></span><b>−${r}</b></div><div class="fact plus"><span class="fi">${tdot(S.teams[o])}</span><span class="fl">${esc(S.teams[o].name)}<small>收到燃料費</small></span><b>+${r}</b></div></div>`,sci:P.f,then:endTurn});
   }
   if(s.t==='quiz') return startQuiz('normal');
   if(s.t==='event') return doEvent();
@@ -595,9 +630,29 @@ function doEvent(){
 }
 function endTurn(again){
   busy=false; closeCard();
-  if(S.timeUp) return gameOver();
   if(!again) S.cur = (S.cur+1)%S.teams.length;
-  S.phase='roll'; save(); renderAll();
+  S.phase='roll';
+  if(S.timeUp){ renderAll(); return timeUpCard(); }
+  save(); renderAll();
+}
+function timeUpCard(){
+  S.phase='busy'; sfx('warn'); renderCenter();
+  card(`<div class="kick">時間到</div><h2>要進行延長賽嗎？</h2><div class="body">選擇延長時間繼續玩，或直接結算名次。</div>
+    <div class="otrow"><button class="btn sk" data-ot="10">延長 10 分鐘</button><button class="btn sk" data-ot="20">延長 20 分鐘</button><button class="btn sk" data-ot="30">延長 30 分鐘</button></div>
+    <div class="otrow"><span>自訂</span><input type="number" id="otInput" min="1" max="120" step="1" inputmode="numeric" placeholder="15" aria-label="自訂延長分鐘"><span>分鐘</span><button class="btn sk" data-ot="custom">延長</button></div>
+    <div class="warnline" id="otWarn" hidden>請輸入 1～120 分鐘</div>`,
+    [{t:'不延長，直接結算',fn:gameOver}]);
+  $('card').querySelectorAll('[data-ot]').forEach(b=>b.onclick=()=>{
+    const v = b.dataset.ot==='custom' ? Math.round(+$('otInput').value) : +b.dataset.ot;
+    if(!(v>=1 && v<=120)){ $('otWarn').hidden = false; $('otInput').focus(); return; }
+    overtime(v);
+  });
+  $('otInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('card').querySelector('[data-ot=custom]').click(); } });
+}
+function overtime(m){
+  S.remaining = m*60000; S.timeUp = false; S.warned = m<=1; S.ot = (S.ot||0)+1;
+  closeCard(); S.phase='roll'; S.msg = `延長賽 ${m} 分鐘開始！輪到 ${team().name}`; sfx('coin');
+  lastTs = performance.now(); save(); renderAll();
 }
 
 /* ---------- 天文題 ---------- */
@@ -712,7 +767,7 @@ $('muteBtn').onclick = () => { muted = !muted; store.set(MUTE_KEY, muted); rende
 renderMute();
 $('pauseBtn').onclick = () => { paused = true; $('pz').hidden = false; $('resumePz').focus(); };
 $('resumePz').onclick = () => { paused = false; $('pz').hidden = true; lastTs = performance.now();
-  if(S.timeUp && S.phase==='roll' && $('card').hidden) gameOver(); };
+  if(S.timeUp && S.phase==='roll' && $('card').hidden) timeUpCard(); };
 $('rulesBtn').onclick = () => { if(!$('card').hidden) return;
   card(`<div class="kick">規則說明</div><div class="rulebox body" style="font-size:19px">${$('rulesTpl').innerHTML}</div>`, [{t:'關閉',pri:1,fn:closeCard}]); };
 $('endBtn').onclick = () => { if(!$('card').hidden || busy) return;
