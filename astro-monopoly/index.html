@@ -160,7 +160,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
     <li><b>黑洞</b>：掉進去後，下一回合要答對一題才能逃出（答錯 −100）。連續答錯兩次，第三回合自動逃出。</li>
     <li><b>小行星帶</b>：太空船受損，付 100 修理費。</li>
     <li>星幣可以變成負數，但不會出局。時間到時完成當下這一回合，可選擇<b>延長賽</b>（10、20、30 分鐘或自訂），或直接結算。結算方式在設定頁二選一：<b>星幣＋探測站資產</b>，或<b>只看場上剩下的星幣</b>，最高的隊伍獲勝；計分板上的小皇冠代表依這個方式目前的第一名。</li>
-    <li>操作：<b>空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」可以開關聲音。</li>
+    <li>操作：<b>點骰子或按空白鍵</b>擲骰子，<b>Enter</b> 按下視窗中的主要按鈕；計時卡上的「音效」可以開關聲音。</li>
   </ul>
 </template>
 
@@ -168,45 +168,60 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 <style>
 #game{--gap:6px;--c:min(calc((100vw - 24px - 8*var(--gap))/9),calc((100vh - 24px - 4*var(--gap))/5));--b:calc(var(--c)*6);min-height:100vh;display:grid;place-items:center;padding:12px}
 #board{width:calc(var(--c)*9 + 8*var(--gap));height:calc(var(--c)*5 + 4*var(--gap));display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(9,minmax(0,1fr));gap:var(--gap)}
-.sq{border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px 4px calc(var(--c)*.2);overflow:visible;background-color:var(--paper)}
-.sq .ic{width:calc(var(--c)*.42);height:calc(var(--c)*.42);flex:none;display:block}
-.sq .nm{font-weight:900;font-size:calc(var(--c)*.145);line-height:1.15;margin-top:calc(var(--c)*.04)}
-.sq .pr{font-size:calc(var(--c)*.1);color:var(--ink2);line-height:1.2;font-weight:700}
-.sq .own{position:absolute;top:-2px;left:10%;right:10%;font-size:calc(var(--c)*.095);font-weight:900;color:var(--paper2);padding:1px 0;border-radius:0 0 8px 8px;z-index:3}
-.sq .tks{position:absolute;bottom:2px;left:0;right:0;display:flex;justify-content:center;z-index:4}
-.sq .tks .tk+.tk{margin-left:calc(var(--c)*-.05)}
-.tk{width:calc(var(--c)*.19);height:calc(var(--c)*.19);border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:calc(var(--c)*.11);color:var(--paper2)}
+.sq{--sqb:#b9a593;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px 4px;overflow:visible;background-color:#faf6e8;transition:box-shadow .2s}
+.sq::before{border-color:var(--sqb)}
+.sq::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;z-index:1}
+.sq .ic{width:calc(var(--c)*.46);height:calc(var(--c)*.46);flex:none;display:block;filter:saturate(.35) contrast(.9) opacity(.75);transition:filter .3s}
+.sq.has .ic{filter:saturate(.35) contrast(.9) opacity(.35)}
+.sq .nm{font-weight:900;font-size:calc(var(--c)*.145);line-height:1.15;margin-top:calc(var(--c)*.05);color:#8a7563}
+.sq .pr{font-size:calc(var(--c)*.1);color:#8a7563;line-height:1.2;font-weight:700}
+.sq.cur{--sqb:var(--pc);box-shadow:0 0 0 3px var(--pc),0 0 calc(var(--c)*.14) calc(var(--c)*.03) var(--pcg)}
+.sq.cur .nm{color:var(--ink)}.sq.cur .pr{color:var(--ink2)}
+.sq.stepflash{animation:sqpop .9s ease-out}
+.sq.stepflash::after{animation:sqglow .9s ease-out;box-shadow:0 0 0 3px var(--fc),0 0 calc(var(--c)*.2) calc(var(--c)*.05) var(--fc)}
+.sq.stepflash .ic{animation:sqcolor .9s ease-out}
+@keyframes sqpop{0%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes sqglow{0%{opacity:1}100%{opacity:0}}
+@keyframes sqcolor{0%{filter:none}100%{filter:saturate(.35) contrast(.9) opacity(.75)}}
+.sq .own{position:absolute;top:-2px;opacity:.9;left:10%;right:10%;font-size:calc(var(--c)*.095);font-weight:900;color:var(--paper2);padding:1px 0;border-radius:0 0 8px 8px;z-index:3}
+.sq .tks{--ts:.25;--tov:-.06;position:absolute;left:4px;right:4px;top:calc(var(--c)*.07);height:calc(var(--c)*.46);display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none}
+.sq .tks .tk+.tk{margin-left:calc(var(--c)*var(--tov))}
+.tk{flex:none;width:calc(var(--c)*var(--ts));height:calc(var(--c)*var(--ts));border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:calc(var(--c)*var(--ts)*.55);color:#fff;box-shadow:0 0 0 3px #fff,0 2px 5px #0006;position:relative}
+.tk.now{z-index:2}
 .tk.now{animation:bob .8s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-5px)}}
-.sq.quiz{background-color:var(--orange)}.sq.quiz .nm{color:var(--paper2)}
-.sq.event{background-color:var(--pink)}
-.sq.start{background-color:#8fc9bd}
-.sq.hole{background-color:#1d1a2b}.sq.hole .nm{color:var(--paper)}.sq.hole .pr{color:#cdbfa3}
-.sq.ast{background-color:#c9b48f}
+.sq.quiz{background-color:#fcefe7}
+.sq.event{background-color:#fbf1f3}
+.sq.start{background-color:#f0f6f1}
+.sq.hole{background-color:#f4f1fa}
+.sq.ast{background-color:#f1f5f9}
 #center{grid-area:2/2/5/9;display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(var(--c)*.18);padding:calc(var(--c)*.08) calc(var(--c)*.06)}
 .lcol{display:flex;flex-direction:column;justify-content:center;gap:calc(var(--c)*.12)}
 #stage{position:relative;display:grid;place-items:center;min-height:0}
 .mid{display:flex;flex-direction:column;align-items:center;gap:calc(var(--c)*.09);text-align:center}
 .mid h2{margin:0;font-size:calc(var(--c)*.34);line-height:1.1;font-weight:900;letter-spacing:.08em;color:var(--paper);text-shadow:calc(var(--c)*.025) calc(var(--c)*.025) 0 var(--orange);white-space:nowrap}
 #turnChip{font-size:calc(var(--c)*.19);font-weight:900;padding:3px 24px;border-radius:999px;color:var(--paper2);white-space:nowrap}
-#dice{width:calc(var(--c)*.68);height:calc(var(--c)*.68);background-color:var(--paper2);border-radius:18%}
-#dice span{position:absolute;width:calc(var(--c)*.13);height:calc(var(--c)*.13);transform:translate(-50%,-50%);border-radius:50%;background:var(--ink);visibility:hidden}
+#dice{width:calc(var(--c)*.82);height:calc(var(--c)*.82);background-color:var(--paper2);border-radius:18%;cursor:pointer;transition:transform .15s,opacity .2s;padding:0;border:0}
+#dice:hover:not(.dis){transform:scale(1.07)}
+#dice.dis{opacity:.55;cursor:default}
+#dice.roll{opacity:1}
+#hint{background:#e9e1ff;color:#5b46a8;font-weight:900;font-size:calc(var(--c)*.1);padding:3px 14px;border-radius:999px}
+#dice span{position:absolute;width:calc(var(--c)*.155);height:calc(var(--c)*.155);transform:translate(-50%,-50%);border-radius:50%;background:var(--ink);visibility:hidden}
 #dice span.v{visibility:visible}
 #dice.roll{animation:shake .12s linear infinite}
 @keyframes shake{50%{transform:rotate(8deg) scale(1.05)}}
-#rollBtn{border:0;border-radius:14px;background-color:var(--orange);color:var(--paper2);font-weight:900;font-size:calc(var(--c)*.16);padding:5px 26px;min-height:44px;white-space:nowrap}
-#rollBtn:disabled{opacity:.5;cursor:default}
 #msg{color:var(--paper);font-weight:700;font-size:calc(var(--c)*.11);min-height:1.4em}
 #timeUp{background:var(--bad);color:var(--paper2);font-weight:900;padding:3px 14px;border-radius:10px;font-size:calc(var(--c)*.11)}
 .mini{background-color:var(--paper);border-radius:14px;padding:calc(var(--c)*.08) calc(var(--c)*.12)}
-#tbox{text-align:center;width:calc(var(--c)*1.75)}
+#tbox{text-align:center;width:calc(var(--c)*2.1)}
 .tlabel{color:var(--ink2);font-size:calc(var(--c)*.09);font-weight:700}
 #timer{font-size:calc(var(--c)*.36);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
 #timer.low{color:var(--bad)}
 .mbtns{display:flex;gap:6px;justify-content:center;margin-top:calc(var(--c)*.06)}
 .mbtns .btn.off{opacity:.5;text-decoration:line-through}
 .mbtns .btn{padding:4px 8px;min-height:36px;font-size:calc(var(--c)*.09);border-radius:9px}
-#scores{width:calc(var(--c)*1.75)}
+#scores{width:calc(var(--c)*2.1)}
+#scores.many .sc{padding:0 6px;border-width:2px}.lcol.many{gap:calc(var(--c)*.07)}.lcol.many .mbtns .btn{min-height:30px;padding:2px 8px}.lcol.many #timer{font-size:calc(var(--c)*.3)}#scores.many .sc .n{font-size:calc(var(--c)*.09)}#scores.many .sc .m{font-size:calc(var(--c)*.105)}
 .sc{display:flex;align-items:center;gap:8px;padding:calc(var(--c)*.025) 6px;border-radius:9px;border:2.5px dashed transparent;position:relative;z-index:3}
 .sc.cur{border-color:var(--orange);background:var(--paper2)}
 .sc .dot{width:calc(var(--c)*.13);height:calc(var(--c)*.13);border-radius:50%;flex:none;border:2px solid var(--ink)}
@@ -232,8 +247,8 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
     <div class="mid" id="home">
       <h2>天文大富翁</h2>
       <div id="turnChip" class="sk"></div>
-      <div id="dice" class="sk" aria-label="骰子"></div>
-      <button id="rollBtn" class="sk">擲骰子</button>
+      <button id="dice" class="sk" aria-label="擲骰子（點骰子或按空白鍵）"></button>
+      <div id="hint" hidden></div>
       <div id="timeUp" class="sk" hidden>時間到！完成這一回合後結算</div>
       <div id="msg"></div>
     </div>
@@ -246,13 +261,14 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 <style>
 .ov{position:fixed;inset:0;background:#0d3b45cc;display:grid;place-items:center;padding:3vh 3vw;z-index:10;overflow:auto}
 .card{--f:1px;width:min(960px,100%);background-color:var(--paper);border-radius:20px;padding:calc(30*var(--f))}
-#card{--f:calc(var(--c)/150*var(--fs,1));position:absolute;inset:0;width:auto;overflow:auto;padding:calc(16*var(--f)) calc(24*var(--f));z-index:5}
+#card{--f:calc(var(--c)/150*var(--fs,1));position:absolute;inset:0;width:auto;overflow:auto;display:flex;flex-direction:column;padding:calc(16*var(--f)) calc(24*var(--f));z-index:5}
 .card>*{position:relative;z-index:3}
 .kick{display:inline-block;background:var(--orange);color:var(--paper2);font-weight:900;font-size:calc(15*var(--f));padding:2px 12px;border-radius:8px}
 .card h2{font-size:calc(32*var(--f));line-height:1.15;margin:calc(8*var(--f)) 0 calc(8*var(--f));font-weight:900}
 .card .body{font-size:calc(20*var(--f))}
 .card .sci{margin-top:calc(10*var(--f));padding:calc(8*var(--f)) calc(14*var(--f));background:var(--paper2);border:3px dashed #b89a6e;border-radius:12px;color:var(--ink2);font-size:calc(16*var(--f))}
-.card .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;margin-top:calc(12*var(--f))}
+.card .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:auto;padding-top:calc(12*var(--f))}
+.card .cbody{flex:none}
 .card .acts .btn{font-size:calc(18*var(--f));padding:calc(8*var(--f)) calc(24*var(--f));min-height:44px}
 .chipT{display:inline-block;padding:2px 14px;border-radius:999px;font-weight:900;color:var(--paper2);line-height:1.3;border:3px solid var(--ink)}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:calc(10*var(--f));margin:calc(8*var(--f)) 0 calc(4*var(--f))}
@@ -321,7 +337,7 @@ footer{text-align:center;color:#cfe3df;margin-top:30px;font-size:14px}
 const QB = window.QUESTION_BANK, EV = window.EVENT_CARDS;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLORS = ['#d9472b','#2f6fb3','#3f8a46','#d99a14','#7d4fa8','#d4588a'];
+const COLORS = ['#d9472b','#2f6fb3','#3f8a46','#d99a14','#7d4fa8','#d4588a','#1a9a94','#8a6a3c'];
 const REWARD = [200,300,400], PENALTY = [100,150,200];
 const DISC_OK = 0.8, DISC_BAD = 1.2;
 const START_MONEY = 1500, START_BONUS = 200, ASTEROID = 100, HOLE_PENALTY = 100;
@@ -421,7 +437,7 @@ function renderMute(){ const b=$('muteBtn'); if(b){ b.classList.toggle('off', mu
 
 /* ---------- 設定 ---------- */
 let cfg = Object.assign({endMode:'total',minutes:20,qsec:60,diff:'easy',teams:4,names:[],cats:QB.categories.map(c=>c.id)}, store.get(CFG_KEY)||{});
-const defName = i => `第${'一二三四五六'[i]}隊`;
+const defName = i => `第${'一二三四五六七八'[i]}隊`;
 const DIFF = {easy:'簡單',hard:'困難',mix:'綜合'};
 cfg.names = (cfg.names||[]).map(n => /^第\d隊$/.test((n||'').trim()) ? '' : n);
 const bankOf = d => d==='mix' ? QB.easy.concat(QB.hard) : (QB[d] || QB.easy);
@@ -437,7 +453,7 @@ function renderSetup(){
   $('secCust').hidden = !cfg.qcustom; if(cfg.qcustom && document.activeElement!==$('secInput')) $('secInput').value = cfg.qsec;
   $('minCust').hidden = !cfg.custom; if(cfg.custom && document.activeElement!==$('minInput')) $('minInput').value = cfg.minutes;
   chips('cDiff',['easy','hard','mix'],cfg.diff,v=>DIFF[v],v=>{cfg.diff=v;renderSetup();});
-  chips('cTeams',[2,3,4,5,6],cfg.teams,v=>v+' 隊',v=>{cfg.teams=v;renderSetup();});
+  chips('cTeams',[2,3,4,5,6,7,8],cfg.teams,v=>v+' 隊',v=>{cfg.teams=v;renderSetup();});
   $('teamNames').innerHTML = Array.from({length:cfg.teams},(_,i)=>`<label class="sk"><span class="dot" style="background:${COLORS[i]}"></span><input data-i="${i}" maxlength="10" value="${esc(cfg.names[i]||'')}" placeholder="${defName(i)}" aria-label="${defName(i)}的隊名"></label>`).join('');
   $('cCats').innerHTML = QB.categories.map(c=>{const n=bankOf(cfg.diff).filter(q=>q.cat===c.id).length;return `<label class="sk"><input type="checkbox" data-c="${c.id}"${cfg.cats.includes(c.id)?' checked':''}>${esc(c.name)}<small>${n} 題</small></label>`;}).join('');
   $('catWarn').hidden = cfg.cats.length>0; $('startBtn').disabled = cfg.cats.length===0;
@@ -473,7 +489,7 @@ const chipT = t => `<span class="chipT" style="background:${t.color}">${esc(t.na
 function newGame(){
   const B = bankOf(cfg.diff), pool = B.map((q,i)=>i).filter(i=>cfg.cats.includes(B[i].cat));
   S = { diff:cfg.diff, cats:[...cfg.cats], minutes:cfg.minutes, remaining:cfg.minutes*60000, timeUp:false, over:false, cur:0, phase:'roll',
-    owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'按「擲骰子」或空白鍵開始',
+    owner:Array(N).fill(-1), qDeck:shuffle(pool), evDeck:shuffle(EV.map((e,i)=>i)), msg:'點骰子或按空白鍵開始',
     qsec:cfg.qsec, endMode:cfg.endMode,
     teams:Array.from({length:cfg.teams},(_,i)=>({name:(cfg.names[i]||'').trim()||defName(i),color:COLORS[i],money:START_MONEY,pos:0,skip:false,hole:false,holeTries:0})) };
   enterGame(false);
@@ -506,9 +522,15 @@ function buildBoard(){
 function renderBoard(){
   SQ.forEach((s,i)=>{
     const d=$('sq'+i), o=S.owner[i], own=d.querySelector('.own');
-    d.style.boxShadow = o>=0 ? `inset 0 0 0 calc(var(--b)*.009) ${S.teams[o].color}` : '';
     own.textContent = o>=0 ? S.teams[o].name : ''; own.style.background = o>=0 ? S.teams[o].color : 'transparent';
-    d.querySelector('.tks').innerHTML = S.teams.map((t,k)=>t.pos===i?`<span class="tk${k===S.cur?' now':''}" style="background:${t.color}">${k+1}</span>`:'').join('');
+    const here = S.teams.map((t,k)=>k).filter(k=>S.teams[k].pos===i), n = here.length, tks = d.querySelector('.tks');
+    const [ts, tov] = n<=4 ? [.25,-.06] : n<=6 ? [.21,-.075] : [.18,-.08];
+    tks.style.setProperty('--ts', ts); tks.style.setProperty('--tov', tov);
+    tks.innerHTML = here.map(k=>`<span class="tk${k===S.cur?' now':''}" style="background:${S.teams[k].color}">${k+1}</span>`).join('');
+    d.classList.toggle('has', n>0);
+    const isCur = !S.over && S.teams[S.cur].pos===i;
+    d.classList.toggle('cur', isCur);
+    if(isCur){ d.style.setProperty('--pc', S.teams[S.cur].color); d.style.setProperty('--pcg', S.teams[S.cur].color+'99'); }
   });
 }
 const PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -516,6 +538,8 @@ function setDice(n){ $('dice').innerHTML = Array.from({length:9},(_,i)=>`<span c
 function renderScores(flash){
   const score = (x,k) => x.money + ((S.endMode||'total')==='total' ? S.owner.reduce((s,o,j)=>o===k?s+SQ[j].p:s,0) : 0);
   const sc = S.teams.map(score), top = Math.max(...sc), anyDiff = sc.some(v=>v!==top);
+  $('scores').classList.toggle('many', S.teams.length>6);
+  document.querySelector('.lcol').classList.toggle('many', S.teams.length>6);
   $('scores').innerHTML = S.teams.map((t,i)=>{
     const props = S.owner.map((o,k)=>o===i?SQ[k].n:null).filter(Boolean);
     const st = [t.hole?'黑洞':'', t.skip?'暫停':''].filter(Boolean).join('・');
@@ -524,10 +548,12 @@ function renderScores(flash){
 }
 function renderCenter(){
   const t = team(); $('turnChip').textContent = '輪到：'+t.name; $('turnChip').style.background = t.color;
-  let label = '擲骰子';
-  if(t.skip) label = '暫停一回合 → 換下一隊';
-  else if(t.hole) label = t.holeTries>=2 ? '自動逃出黑洞並擲骰' : '黑洞挑戰：答題逃脫';
-  $('rollBtn').textContent = label; $('rollBtn').disabled = S.phase!=='roll' || busy;
+  let hint = '';
+  if(t.skip) hint = '暫停一回合：點骰子換下一隊';
+  else if(t.hole) hint = t.holeTries>=2 ? '困在黑洞太久：點骰子自動逃出' : '困在黑洞：點骰子答題逃脫';
+  const can = S.phase==='roll' && !busy && !S.over && $('card').hidden;
+  $('dice').classList.toggle('dis', !can); $('dice').setAttribute('aria-disabled', String(!can));
+  $('hint').textContent = hint; $('hint').hidden = !hint || S.over;
   $('msg').textContent = S.msg || ''; $('timeUp').hidden = !S.timeUp;
 }
 function renderAll(flash){ renderBoard(); renderScores(flash); renderCenter(); renderTimer(); }
@@ -552,9 +578,9 @@ setInterval(()=>{ if(S && !S.over){ const sv = store.get(SAVE_KEY); if(sv){ sv.r
 
 /* ---------- 視窗 ---------- */
 function card(html, acts){
-  $('card').innerHTML = html + (acts&&acts.length ? `<div class="acts">${acts.map((a,i)=>`<button class="btn sk ${a.pri?'pri primary':''}" data-a="${i}"${a.dis?' disabled':''}>${esc(a.t)}</button>`).join('')}</div>` : '');
+  $('card').innerHTML = `<div class="cbody">${html}</div>` + (acts&&acts.length ? `<div class="acts">${acts.map((a,i)=>`<button class="btn sk ${a.pri?'pri primary':''}" data-a="${i}"${a.dis?' disabled':''}>${esc(a.t)}</button>`).join('')}</div>` : '');
   $('card').onclick = e => { const b=e.target.closest('[data-a]'); if(b && !b.disabled) acts[+b.dataset.a].fn(); };
-  $('home').hidden = true; $('card').hidden = false; $('card').scrollTop = 0;
+  $('home').hidden = true; $('card').hidden = false; $('card').scrollTop = 0; if(S) renderCenter();
   fitCard();
   const p = $('card').querySelector('.primary'); if(p) p.focus({preventScroll:true});
 }
@@ -563,7 +589,7 @@ function fitCard(){
   while(el.scrollHeight > el.clientHeight + 2 && s > 0.7){ s -= 0.05; el.style.setProperty('--fs', s.toFixed(2)); }
 }
 window.addEventListener('resize', () => { if(!$('card').hidden) fitCard(); });
-const closeCard = () => { qTimerStop(); $('card').hidden = true; $('card').innerHTML=''; $('home').hidden = false; };
+const closeCard = () => { qTimerStop(); $('card').hidden = true; $('card').innerHTML=''; $('home').hidden = false; if(S && !$('game').hidden) renderCenter(); };
 function info({kick,title,body,sci,btn='繼續',then,icon}){
   card(`${icon||''}<div class="kick">${esc(kick||'')}</div><h2>${esc(title)}</h2><div class="body">${body}</div>${sci?`<div class="sci">${esc(sci)}</div>`:''}`,
     [{t:btn,pri:1,fn:()=>{closeCard(); then&&then();}}]);
@@ -594,12 +620,18 @@ function doRoll(){
   };
   spin();
 }
+function stepFlash(i, color){
+  const d = $('sq'+i); if(!d) return;
+  d.classList.remove('stepflash'); void d.offsetWidth;
+  d.style.setProperty('--fc', color); d.classList.add('stepflash');
+  clearTimeout(d._sf); d._sf = setTimeout(()=>d.classList.remove('stepflash'), 950);
+}
 function step(n){
   const t = team(); let left = n;
   const iv = setInterval(()=>{
     t.pos = (t.pos+1)%N;
     if(t.pos===0){ money(S.cur,START_BONUS); sfx('coin'); S.msg = `${t.name} 經過地球太空站 +${START_BONUS}`; renderScores([S.cur]); renderCenter(); } else sfx('step');
-    renderBoard();
+    renderBoard(); stepFlash(t.pos, t.color);
     if(--left<=0){ clearInterval(iv); setTimeout(land, 650); }
   }, 480);
 }
@@ -816,7 +848,7 @@ function enterGame(resumed){
 $('startBtn').onclick = () => { if(cfg.cats.length) newGame(); };
 $('resumeGo').onclick = () => { const sv = store.get(SAVE_KEY); if(!sv) return showSetup(); S = sv; S.phase='roll'; enterGame(true); };
 $('resumeDel').onclick = () => { store.del(SAVE_KEY); showSetup(); };
-$('rollBtn').onclick = onRoll;
+$('dice').onclick = onRoll;
 $('muteBtn').onclick = () => { muted = !muted; store.set(MUTE_KEY, muted); renderMute(); if(!muted) sfx('coin'); };
 renderMute();
 $('pauseBtn').onclick = () => { paused = true; $('pz').hidden = false; $('resumePz').focus(); };
