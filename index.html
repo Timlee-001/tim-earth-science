@@ -42,6 +42,7 @@ a{color:#0e1a2b}
 .catbtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px 0 16px;border-radius:999px;border:1px solid #4b6283;background:transparent;color:#eef1f5;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .catbtn[aria-expanded="true"]{background:#eef1f5;color:#0e1a2b}
 .catbtn:focus-visible,.opt:focus-visible{outline:3px solid #f5c451;outline-offset:2px}
+.menu::before{content:'';position:absolute;left:0;right:0;top:-8px;height:8px}
 .menu{position:absolute;top:calc(100% + 6px);left:0;min-width:160px;margin:0;padding:6px;list-style:none;background:#ffffff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:30}
 .opt{display:block;width:100%;text-align:left;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#172131;font:inherit;font-size:16px;cursor:pointer}
 .opt:hover{background:#f0f2f5}
@@ -379,7 +380,7 @@ a{color:#0e1a2b}
     var b=document.createElement('button');
     b.type='button';b.setAttribute('role','menuitemradio');b.className='opt';
     b.textContent=sec.getAttribute('data-cat')+'（'+cards.length+'）';
-    b.addEventListener('click',function(){choose(i,false);closeMenu();btn.focus();});
+    b.addEventListener('click',function(){choose(i,false);closeMenu();if(!hoverDev.matches){btn.focus();}else{btn.blur();}});
     li.appendChild(b);menu.appendChild(li);
   });
 
@@ -425,7 +426,10 @@ a{color:#0e1a2b}
   window.addEventListener('resize',setBarH);
   function openMenu(){menu.hidden=false;btn.setAttribute('aria-expanded','true');}
   function closeMenu(){menu.hidden=true;btn.setAttribute('aria-expanded','false');}
-  btn.addEventListener('click',function(e){e.stopPropagation();if(menu.hidden){openMenu();}else{closeMenu();}});
+  var hoverDev=window.matchMedia('(hover: hover) and (pointer: fine)'),wrap=btn.parentNode,hideT=null;
+  wrap.addEventListener('mouseenter',function(){if(!hoverDev.matches)return;clearTimeout(hideT);openMenu();});
+  wrap.addEventListener('mouseleave',function(){if(!hoverDev.matches)return;clearTimeout(hideT);hideT=setTimeout(closeMenu,250);});
+  btn.addEventListener('click',function(e){e.stopPropagation();if(hoverDev.matches){openMenu();return;}if(menu.hidden){openMenu();}else{closeMenu();}});
   document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn){closeMenu();}});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){closeMenu();btn.focus();}});
 
