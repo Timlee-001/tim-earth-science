@@ -448,9 +448,11 @@ a{color:#0e1a2b}
   var pending=false;
   window.addEventListener('scroll',function(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;update();});},{passive:true});
 
-  var start=0,h=location.hash.slice(1);
-  if(h){secs.forEach(function(s,i){if(s.id===h||s.querySelector('#'+CSS.escape(h))){start=i;}});}
-  choose(start,true);
+  if('scrollRestoration' in history){history.scrollRestoration='manual';}
+  if(location.hash){history.replaceState(null,'',location.pathname+location.search);}
+  choose(0,true);
+  window.scrollTo(0,0);
+  window.addEventListener('pageshow',function(e){if(e.persisted){choose(0,true);window.scrollTo(0,0);}});
 })();
 </script>
 </body>
